@@ -1,0 +1,142 @@
+import type { Metadata } from "next";
+import { BRAND } from "@/lib/site-data";
+import { ContactForm } from "@/components/ContactForm";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+
+function InstagramIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
+
+export const metadata: Metadata = {
+  title: "Contact",
+  description:
+    "Contact Gruham Spaces & Design in Vadodara, Gujarat. Call, WhatsApp, email, or send an enquiry for residential and commercial interiors.",
+};
+
+export default function ContactPage() {
+  return (
+    <div className="pt-28 sm:pt-36 pb-24">
+      <div className="max-w-7xl mx-auto px-6 space-y-14">
+        <div className="max-w-3xl space-y-4">
+          <p className="text-xs tracking-[0.22em] uppercase text-[#837C48] font-medium">
+            Contact · {BRAND.location}
+          </p>
+          <h1 className="font-heading text-5xl sm:text-6xl text-[#2F1C18]">
+            Let&apos;s create your space.
+          </h1>
+          <p className="text-base text-[#5B4742] leading-relaxed">
+            Reach out for residential interiors, commercial spaces, or property
+            broker partnerships in {BRAND.location}.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          {/* Enquiry Form */}
+          <div className="lg:col-span-7">
+            <ContactForm />
+          </div>
+
+          {/* Direct Contact Details */}
+          <div className="lg:col-span-5 space-y-5">
+            <div className="bg-[#0D0C0A] text-[#F5F4F0] rounded-2xl p-8 space-y-6">
+              <p className="text-[11px] tracking-[0.22em] uppercase text-[#C6A464]">
+                Direct Channels
+              </p>
+
+              <div className="space-y-4">
+                <a
+                  href={`tel:${BRAND.phoneRaw}`}
+                  className="flex items-start gap-3.5 group"
+                >
+                  <Phone className="w-5 h-5 text-[#B8A24C] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs tracking-[0.14em] uppercase text-[#F3F3EE]/60">
+                      Call Us
+                    </p>
+                    <p className="text-base text-[#F3F3EE] group-hover:text-[#B8A24C] transition-colors">
+                      {BRAND.phoneDisplay}
+                    </p>
+                  </div>
+                </a>
+
+                <a
+                  href={BRAND.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-start gap-3.5 group"
+                >
+                  <MessageCircle className="w-5 h-5 text-[#B8A24C] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs tracking-[0.14em] uppercase text-[#F3F3EE]/60">
+                      WhatsApp
+                    </p>
+                    <p className="text-base text-[#F3F3EE] group-hover:text-[#B8A24C] transition-colors">
+                      {BRAND.phoneDisplay}
+                    </p>
+                  </div>
+                </a>
+
+                <a
+                  href={`mailto:${BRAND.email}`}
+                  className="flex items-start gap-3.5 group"
+                >
+                  <Mail className="w-5 h-5 text-[#B8A24C] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs tracking-[0.14em] uppercase text-[#F3F3EE]/60">
+                      Email
+                    </p>
+                    <p className="text-base text-[#F3F3EE] group-hover:text-[#B8A24C] transition-colors">
+                      {BRAND.email}
+                    </p>
+                  </div>
+                </a>
+
+                <a
+                  href={BRAND.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-start gap-3.5 group"
+                >
+                  <InstagramIcon className="w-5 h-5 text-[#B8A24C] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs tracking-[0.14em] uppercase text-[#F3F3EE]/60">
+                      Instagram
+                    </p>
+                    <p className="text-base text-[#F3F3EE] group-hover:text-[#B8A24C] transition-colors">
+                      {BRAND.instagramHandle}
+                    </p>
+                  </div>
+                </a>
+
+                <div className="flex items-start gap-3.5">
+                  <MapPin className="w-5 h-5 text-[#B8A24C] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs tracking-[0.14em] uppercase text-[#F3F3EE]/60">
+                      Studio Location
+                    </p>
+                    <p className="text-base text-[#F3F3EE]">{BRAND.location}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

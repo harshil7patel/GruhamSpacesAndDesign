@@ -1,0 +1,23 @@
+import { MessageCircle } from "lucide-react";
+import { BRAND } from "@/lib/site-data";
+
+export function FloatingWhatsApp() {
+  const message = encodeURIComponent(
+    "Hello Gruham Spaces & Design, I would like to discuss an interior design project."
+  );
+
+  return (
+    <a
+      href={`${BRAND.whatsappUrl}?text=${message}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat on WhatsApp"
+      className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2.5 rounded-full bg-[#131313] text-[#F5F5F5] pl-4 pr-5 py-3 shadow-2xl border border-[#6366F1]/50 hover:bg-[#6366F1] hover:border-[#6366F1] transition-colors"
+    >
+      <MessageCircle className="w-4 h-4 text-[#C6A464]" />
+      <span className="text-[11px] tracking-[0.16em] uppercase font-medium">
+        WhatsApp
+      </span>
+    </a>
+  );
+}
