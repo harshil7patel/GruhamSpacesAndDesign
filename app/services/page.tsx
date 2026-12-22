@@ -1,8 +1,11 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { connection } from "next/server";
 import { ArrowRight, Check } from "lucide-react";
-import { BRAND, SERVICES } from "@/lib/site-data";
+import { BRAND } from "@/lib/site-data";
+import { getLiveServices, getLiveSiteSettings } from "@/lib/live-data";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -27,7 +30,13 @@ const BROKER_STEPS = [
   "Referral reward provided if mutually agreed in writing and after agreed payment milestone",
 ];
 
-export default function ServicesPage() {
+async function LiveServicesContent() {
+  await connection();
+  const [services, settings] = await Promise.all([
+    getLiveServices(),
+    getLiveSiteSettings(),
+  ]);
+
   return (
     <div className="pt-28 sm:pt-36 pb-24">
       <div className="max-w-7xl mx-auto px-6 space-y-20">
@@ -35,7 +44,7 @@ export default function ServicesPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-5">
             <p className="text-xs tracking-[0.22em] uppercase text-[#837C48] font-medium">
-              Services · {BRAND.location}
+              Services · {settings.location}
             </p>
             <h1 className="font-heading text-5xl sm:text-6xl text-[#2F1C18] leading-[1.05]">
               Thoughtful interiors, planned from concept to coordination.
@@ -65,10 +74,10 @@ export default function ServicesPage() {
 
         {/* 8 Core Services */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {SERVICES.map((service) => (
+          {services.map((service) => (
             <div
               key={service.number}
-              className="bg-[#FAFAF7] rounded-2xl p-8 border border-[#2F1C18]/10 space-y-4"
+              className="bg-white/55 backdrop-blur-xl rounded-2xl p-8 border border-white/60 shadow-[0_8px_32px_rgba(19,19,19,0.06)] space-y-4"
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs tracking-[0.2em] text-[#B8A24C] font-semibold">
@@ -97,7 +106,7 @@ export default function ServicesPage() {
         </section>
 
         {/* Property Broker Partnership (from Broker Brochure PDF) */}
-        <section className="rounded-3xl bg-[#0D0C0A] text-[#F5F4F0] p-8 sm:p-12 lg:p-14 space-y-10">
+        <section className="rounded-3xl bg-[#0D0C0A]/85 backdrop-blur-2xl border border-white/15 text-[#F5F4F0] p-8 sm:p-12 lg:p-14 space-y-10 shadow-2xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-6 space-y-4">
               <p className="text-[11px] tracking-[0.24em] uppercase text-[#C6A464]">
@@ -147,7 +156,7 @@ export default function ServicesPage() {
               <div className="pt-2">
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#F3F3EE] text-[#2F1C18] px-6 py-3 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#B8A24C] transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-xl border border-white/25 text-[#F5F5F5] px-6 py-3 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#6366F1]/80 transition-colors"
                 >
                   Explore a Partnership
                   <ArrowRight className="w-4 h-4" />
@@ -158,5 +167,13 @@ export default function ServicesPage() {
         </section>
       </div>
     </div>
+  );
+}
+
+export default function ServicesPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen" />}>
+      <LiveServicesContent />
+    </Suspense>
   );
 }

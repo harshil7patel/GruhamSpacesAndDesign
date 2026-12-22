@@ -30,6 +30,11 @@
 
 body {
   background-color: var(--bg-chalk);
+  background-image:
+    radial-gradient(at 15% 15%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
+    radial-gradient(at 85% 30%, rgba(198, 164, 100, 0.09) 0px, transparent 50%),
+    radial-gradient(at 50% 85%, rgba(15, 23, 42, 0.05) 0px, transparent 55%);
+  background-attachment: fixed;
   color: var(--ink-dark);
   font-family: var(--font-montserrat), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -118,13 +123,15 @@ h4,
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.55rem 1.1rem;
+  padding: 0.55rem 1.15rem;
   border-radius: 9999px;
-  background: var(--color-dark);
+  background: rgba(19, 19, 19, 0.45);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   color: var(--color-neutral-100);
-  border: 1px solid rgba(245, 245, 245, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   cursor: pointer;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.15);
   transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
@@ -196,15 +203,18 @@ h4,
 .fullscreen-menu-container .backdrop-layer {
   position: absolute;
   inset: 0;
-  background: var(--color-dark);
+  background: rgba(19, 19, 19, 0.72);
+  backdrop-filter: blur(26px);
+  -webkit-backdrop-filter: blur(26px);
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .fullscreen-menu-container .backdrop-layer.first {
-  background: var(--color-primary);
+  background: rgba(99, 102, 241, 0.35);
 }
 
 .fullscreen-menu-container .backdrop-layer.second {
-  background: #1e1b4b;
+  background: rgba(30, 27, 75, 0.45);
 }
 
 .fullscreen-menu-container .ambient-background-shapes {

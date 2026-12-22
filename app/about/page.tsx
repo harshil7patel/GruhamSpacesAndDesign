@@ -1,8 +1,11 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import { ArrowRight, Check } from "lucide-react";
 import { BRAND, VALUES } from "@/lib/site-data";
+import { getLiveSiteSettings } from "@/lib/live-data";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -18,7 +21,10 @@ const COMMITMENTS = [
   "Consistent, straightforward communication",
 ];
 
-export default function AboutPage() {
+async function LiveAboutContent() {
+  await connection();
+  const settings = await getLiveSiteSettings();
+
   return (
     <div className="pt-28 sm:pt-36 pb-24">
       <div className="max-w-7xl mx-auto px-6 space-y-20">
@@ -26,7 +32,7 @@ export default function AboutPage() {
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 space-y-5">
             <p className="text-xs tracking-[0.22em] uppercase text-[#837C48] font-medium">
-              About Us · {BRAND.location}
+              About Us · {settings.location}
             </p>
             <h1 className="font-heading text-5xl sm:text-6xl text-[#2F1C18] leading-[1.05]">
               We believe beautiful spaces should also work beautifully.
@@ -62,22 +68,21 @@ export default function AboutPage() {
 
         {/* Mission & Vision */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="bg-[#0D0C0A] text-[#F5F4F0] rounded-2xl p-8 sm:p-10 space-y-4">
+          <div className="bg-[#0D0C0A]/85 backdrop-blur-2xl border border-white/15 text-[#F5F4F0] rounded-2xl p-8 sm:p-10 space-y-4 shadow-xl">
             <p className="text-[11px] tracking-[0.22em] uppercase text-[#C6A464]">
               Our Mission
             </p>
             <h2 className="font-heading text-3xl sm:text-4xl text-[#F5F4F0]">
-              Deliver design solutions that inspire and enhance lifestyles.
+              {settings.mission}
             </h2>
           </div>
 
-          <div className="bg-[#E9E7E0] text-[#141210] rounded-2xl p-8 sm:p-10 border border-[#141210]/10 space-y-4">
+          <div className="bg-white/55 backdrop-blur-xl text-[#141210] rounded-2xl p-8 sm:p-10 border border-white/60 shadow-[0_8px_32px_rgba(19,19,19,0.06)] space-y-4">
             <p className="text-[11px] tracking-[0.22em] uppercase text-[#2546F0] font-semibold">
               Our Vision
             </p>
             <h2 className="font-heading text-3xl sm:text-4xl text-[#141210]">
-              To be a trusted partner in space transformation across Vadodara
-              and beyond.
+              {settings.vision}
             </h2>
           </div>
         </section>
@@ -97,7 +102,7 @@ export default function AboutPage() {
             {VALUES.map((val) => (
               <div
                 key={val.number}
-                className="bg-[#FAFAF7] rounded-2xl p-6 border border-[#2F1C18]/10 space-y-3"
+                className="bg-white/55 backdrop-blur-xl rounded-2xl p-6 border border-white/60 shadow-[0_8px_32px_rgba(19,19,19,0.06)] space-y-3"
               >
                 <span className="text-xs tracking-[0.2em] text-[#B8A24C] font-semibold">
                   {val.number}
@@ -114,7 +119,7 @@ export default function AboutPage() {
         </section>
 
         {/* Why Choose Us */}
-        <section className="bg-[#FAFAF7] rounded-2xl p-8 sm:p-12 border border-[#2F1C18]/10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <section className="bg-white/55 backdrop-blur-xl rounded-2xl p-8 sm:p-12 border border-white/60 shadow-[0_8px_32px_rgba(19,19,19,0.06)] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-6 space-y-4">
             <p className="text-xs tracking-[0.22em] uppercase text-[#837C48] font-medium">
               Why Choose {BRAND.name}
@@ -137,7 +142,7 @@ export default function AboutPage() {
             <div className="pt-2">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 rounded-full bg-[#2F1C18] text-[#F3F3EE] px-6 py-3 text-xs tracking-[0.16em] uppercase hover:bg-[#837C48] transition-colors"
+                className="inline-flex items-center gap-2 rounded-full bg-[#131313]/80 backdrop-blur-xl border border-white/20 text-[#F5F5F5] px-6 py-3 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1]/85 transition-colors"
               >
                 Talk to Us
                 <ArrowRight className="w-4 h-4" />
@@ -147,5 +152,13 @@ export default function AboutPage() {
         </section>
       </div>
     </div>
+  );
+}
+
+export default function AboutPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen" />}>
+      <LiveAboutContent />
+    </Suspense>
   );
 }

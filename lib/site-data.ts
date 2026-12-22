@@ -31,6 +31,7 @@ export interface ProjectItem {
   description: string;
   highlights: string[];
   image: string;
+  galleryImages?: string[];
   beforeImage?: string;
   afterImage?: string;
   beforeCaption?: string;
@@ -64,8 +65,8 @@ export const PROJECTS: ProjectItem[] = [
       "Warm wood tones, soft drapery and layered lighting",
     ],
     image: "/images/studio/hero-lounge.jpg",
-    beforeImage: "/images/concepts/living-before.png",
-    afterImage: "/images/concepts/living-after.png",
+    beforeImage: "/images/studio/real-living-before.jpg",
+    afterImage: "/images/studio/real-living-after.jpg",
     beforeCaption:
       "A neutral shell with limited storage, no focal point and unresolved circulation.",
     afterCaption:
@@ -87,8 +88,8 @@ export const PROJECTS: ProjectItem[] = [
       "Durable, easy-to-maintain surface finishes",
     ],
     image: "/images/studio/hero-kitchen.jpg",
-    beforeImage: "/images/concepts/kitchen-before.png",
-    afterImage: "/images/concepts/kitchen-after.png",
+    beforeImage: "/images/studio/compare-kitchen-before.jpg",
+    afterImage: "/images/studio/compare-kitchen-after.jpg",
     beforeCaption:
       "An underused footprint with fragmented work surfaces and limited organisation.",
     afterCaption:
@@ -108,7 +109,7 @@ export const PROJECTS: ProjectItem[] = [
       "Layered focal wall with subtle texture",
       "Concealed storage for a neat everyday look",
     ],
-    image: "/images/concepts/living-warm-contemporary.png",
+    image: "/images/studio/living-warm-real.jpg",
     featured: true,
   },
   {
@@ -124,7 +125,7 @@ export const PROJECTS: ProjectItem[] = [
       "Floating console for visual lightness",
       "Restrained architectural lighting",
     ],
-    image: "/images/concepts/living-modern-minimal.png",
+    image: "/images/studio/living-minimal.jpg",
   },
   {
     slug: "wood-neutral-living",
@@ -139,7 +140,7 @@ export const PROJECTS: ProjectItem[] = [
       "Balanced furniture proportions",
       "Soft ambient cove and accent glow",
     ],
-    image: "/images/concepts/living-wood-neutral.png",
+    image: "/images/studio/living-wood-neutral.jpg",
   },
   {
     slug: "l-shaped-modular-kitchen",
@@ -154,22 +155,7 @@ export const PROJECTS: ProjectItem[] = [
       "Generous continuous prep counter",
       "Clean, durable laminate and stone surfaces",
     ],
-    image: "/images/concepts/kitchen-l-shaped.png",
-  },
-  {
-    slug: "parallel-modular-kitchen",
-    title: "Parallel Modular Kitchen",
-    category: "Kitchen",
-    status: "Design concept",
-    summary: "Efficient workflow with dual-sided storage and clear zoning.",
-    description:
-      "A parallel galley kitchen concept separating wet and dry zones for smooth everyday movement.",
-    highlights: [
-      "Efficient two-counter workflow",
-      "Dual-sided overhead and base storage",
-      "Dedicated tall appliance housing",
-    ],
-    image: "/images/concepts/kitchen-parallel.png",
+    image: "/images/studio/kitchen-l-shaped.jpg",
   },
   {
     slug: "u-shaped-modular-kitchen",
@@ -184,7 +170,7 @@ export const PROJECTS: ProjectItem[] = [
       "Integrated tall pantry and oven units",
       "Balanced task and ambient lighting",
     ],
-    image: "/images/concepts/kitchen-u-shaped.png",
+    image: "/images/studio/kitchen-u-shaped.jpg",
   },
   {
     slug: "master-bedroom-suite",
@@ -215,7 +201,7 @@ export const PROJECTS: ProjectItem[] = [
       "Warm neutral palette",
       "Practical wardrobe and study/vanity nook",
     ],
-    image: "/images/concepts/bedroom-guest.png",
+    image: "/images/studio/bedroom-guest.jpg",
   },
   {
     slug: "hinged-wardrobe-system",
@@ -230,22 +216,7 @@ export const PROJECTS: ProjectItem[] = [
       "Tailored internal drawers, hanging and shelving",
       "Refined handle profiles and durable laminates",
     ],
-    image: "/images/concepts/wardrobe-hinged.png",
-  },
-  {
-    slug: "sliding-wardrobe-system",
-    title: "Sliding Wardrobe System",
-    category: "Wardrobe",
-    status: "Design concept",
-    summary: "Space-efficient sliding shutters for compact bedrooms.",
-    description:
-      "A space-saving sliding wardrobe concept ideal for rooms where door swing clearance is limited.",
-    highlights: [
-      "Space-efficient smooth sliding tracks",
-      "Streamlined full-height facade",
-      "Customised internal zoning",
-    ],
-    image: "/images/concepts/wardrobe-sliding.png",
+    image: "/images/studio/wardrobe-hinged.jpg",
   },
   {
     slug: "walk-in-wardrobe-concept",
@@ -263,36 +234,6 @@ export const PROJECTS: ProjectItem[] = [
     image: "/images/studio/wardrobe-atelier.jpg",
   },
   {
-    slug: "loft-storage-wardrobe",
-    title: "Loft Storage Wardrobe",
-    category: "Wardrobe",
-    status: "Design concept",
-    summary: "Vertical capacity integrated seamlessly to ceiling height.",
-    description:
-      "Floor-to-ceiling wardrobe concept maximising vertical storage without feeling heavy.",
-    highlights: [
-      "Full-height vertical capacity",
-      "Coordinated loft shutters",
-      "Clean, dust-free ceiling integration",
-    ],
-    image: "/images/concepts/wardrobe-loft.png",
-  },
-  {
-    slug: "fluted-wood-tv-unit",
-    title: "Fluted Wood TV Unit",
-    category: "TV unit",
-    status: "Design concept",
-    summary: "Warm vertical rhythm with concealed cable management.",
-    description:
-      "A bespoke TV feature wall concept combining fluted timber panelling with discreet media storage.",
-    highlights: [
-      "Warm fluted wood rhythm",
-      "Concealed wiring and media routing",
-      "Low-profile base console",
-    ],
-    image: "/images/concepts/tv-fluted-wood.png",
-  },
-  {
     slug: "stone-panel-tv-unit",
     title: "Stone-Look Panel TV Unit",
     category: "TV unit",
@@ -306,21 +247,6 @@ export const PROJECTS: ProjectItem[] = [
       "Soft backlit display niches",
     ],
     image: "/images/studio/tv-architectural.jpg",
-  },
-  {
-    slug: "floating-console-tv-unit",
-    title: "Floating Console TV Unit",
-    category: "TV unit",
-    status: "Design concept",
-    summary: "Minimal storage with effortless visual lightness.",
-    description:
-      "A wall-mounted floating console concept keeping floor space open and easy to clean.",
-    highlights: [
-      "Wall-mounted floating profile",
-      "Minimalist concealed drawers",
-      "Visual lightness for contemporary rooms",
-    ],
-    image: "/images/concepts/tv-floating-console.png",
   },
   {
     slug: "office-reception-concept",
@@ -337,36 +263,6 @@ export const PROJECTS: ProjectItem[] = [
     ],
     image: "/images/studio/commercial-atelier.jpg",
     featured: true,
-  },
-  {
-    slug: "boutique-salon-concept",
-    title: "Boutique & Salon Concept",
-    category: "Commercial",
-    status: "Design concept",
-    summary: "Display clarity paired with flattering ambient light.",
-    description:
-      "A salon and boutique interior concept shaped around customer comfort, product visibility and calm luxury.",
-    highlights: [
-      "Flattering mirror and ambient lighting",
-      "Clear product display shelving",
-      "Comfortable client waiting and service zones",
-    ],
-    image: "/images/concepts/commercial-salon.png",
-  },
-  {
-    slug: "cafe-interior-concept",
-    title: "Café Interior Concept",
-    category: "Commercial",
-    status: "Design concept",
-    summary: "Comfortable flow and a warm, memorable atmosphere.",
-    description:
-      "A hospitality concept balancing seating density, service counter flow and warm material textures.",
-    highlights: [
-      "Comfortable customer seating flow",
-      "Warm, inviting lighting and finishes",
-      "Practical counter and prep layout",
-    ],
-    image: "/images/concepts/commercial-cafe.png",
   },
 ];
 

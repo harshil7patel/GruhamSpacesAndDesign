@@ -12,7 +12,7 @@ export function FloatingWhatsApp() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"
-      className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2.5 rounded-full bg-[#131313] text-[#F5F5F5] pl-4 pr-5 py-3 shadow-2xl border border-[#6366F1]/50 hover:bg-[#6366F1] hover:border-[#6366F1] transition-colors"
+      className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2.5 rounded-full bg-[#131313]/55 backdrop-blur-xl text-[#F5F5F5] pl-4 pr-5 py-3 shadow-2xl border border-white/20 hover:bg-[#6366F1]/80 hover:border-[#6366F1] transition-colors"
     >
       <MessageCircle className="w-4 h-4 text-[#C6A464]" />
       <span className="text-[11px] tracking-[0.16em] uppercase font-medium">

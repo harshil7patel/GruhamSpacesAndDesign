@@ -1,22 +1,40 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { ArrowRight } from "lucide-react";
-import { BRAND, PROJECTS, SERVICES } from "@/lib/site-data";
+import { BRAND, PROJECTS } from "@/lib/site-data";
+import {
+  getLiveProjects,
+  getLiveServices,
+  getLiveSiteSettings,
+} from "@/lib/live-data";
 import { WalkthroughHero } from "@/components/WalkthroughHero";
 import { EditorialProjectIndex } from "@/components/EditorialProjectIndex";
+import { CylindricalGallery3D } from "@/components/CylindricalGallery3D";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { Reveal, StaggerItem } from "@/components/MotionPrimitives";
 
-export default function HomePage() {
-  const featuredProjects = PROJECTS.filter((p) => p.featured);
-  const livingTransform = PROJECTS[0];
+async function LiveHomeContent() {
+  await connection();
+  const [projects, services, settings] = await Promise.all([
+    getLiveProjects(),
+    getLiveServices(),
+    getLiveSiteSettings(),
+  ]);
+
+  const featuredProjects = projects.filter((p) => p.featured);
+  const displayFeatured =
+    featuredProjects.length > 0 ? featuredProjects : projects.slice(0, 5);
+  const livingTransform =
+    projects.find((p) => p.beforeImage && p.afterImage) ?? PROJECTS[0];
 
   return (
     <div>
-      {/* 1. Continuous Camera-Pan Walkthrough Hero (matching reference video) */}
+      {/* 1. Continuous Camera-Pan Walkthrough Hero */}
       <WalkthroughHero />
 
-      {/* 2. Architectural Manifesto Band (inspired by dsgninterior.se) */}
-      <section className="py-24 sm:py-32 bg-[#F5F4F0]">
+      {/* 2. Architectural Manifesto Band */}
+      <section className="py-24 sm:py-32 bg-[#F5F5F5]/80">
         <div className="max-w-7xl mx-auto px-6">
           <Reveal>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
@@ -33,7 +51,7 @@ export default function HomePage() {
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4 border-t border-[#141210]/15">
                   <p className="text-sm sm:text-base text-[#5A554E] leading-relaxed">
-                    {BRAND.name} is a {BRAND.location} interior design studio
+                    {BRAND.name} is a {settings.location} interior design studio
                     creating thoughtful residential and commercial environments
                     tailored to each client&apos;s routines, context and budget.
                   </p>
@@ -45,7 +63,7 @@ export default function HomePage() {
                     </p>
                     <Link
                       href="/studio"
-                      className="inline-flex items-center gap-2 text-xs tracking-[0.18em] uppercase text-[#141210] border-b border-[#141210] pb-1 hover:text-[#6366F1] hover:border-[#2546F0] transition-colors"
+                      className="inline-flex items-center gap-2 text-xs tracking-[0.18em] uppercase text-[#141210] border-b border-[#141210] pb-1 hover:text-[#6366F1] hover:border-[#6366F1] transition-colors"
                     >
                       Explore Our Studio &amp; Process
                       <ArrowRight className="w-4 h-4" />
@@ -58,36 +76,31 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. Editorial Project Index (dsgninterior.se hover-preview style) */}
-      <section className="py-24 sm:py-32 bg-[#E9E7E0]/55 border-y border-[#141210]/10">
+      {/* 3. Scroll-Locked 3D Curved Spiral Gallery + Editorial Index */}
+      <section className="bg-[#0B1A33] text-[#F5F5F5]">
+        <CylindricalGallery3D projects={projects.slice(0, 10)} scrollLocked />
+      </section>
+
+      <section className="py-24 sm:py-32 bg-white/30 backdrop-blur-sm border-y border-[#131313]/10">
         <div className="max-w-7xl mx-auto px-6 space-y-14">
           <Reveal>
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-              <div className="space-y-3">
-                <p className="text-[11px] tracking-[0.24em] uppercase text-[#6366F1] font-semibold">
-                  02 / Selected Concepts
-                </p>
-                <h2 className="font-heading text-4xl sm:text-5xl lg:text-6xl text-[#141210]">
-                  Featured spaces
-                </h2>
-              </div>
-              <Link
-                href="/projects"
-                className="inline-flex items-center gap-2 rounded-full bg-[#0D0C0A] text-[#F5F4F0] px-6 py-3 text-[11px] tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors self-start md:self-auto"
-              >
-                All 20 Concepts
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+            <div className="space-y-3">
+              <p className="text-[11px] tracking-[0.24em] uppercase text-[#6366F1] font-semibold">
+                02 / Selected Concepts
+              </p>
+              <h2 className="font-heading text-4xl sm:text-5xl lg:text-6xl text-[#131313]">
+                Featured spaces
+              </h2>
             </div>
           </Reveal>
 
-          <EditorialProjectIndex projects={featuredProjects} />
+          <EditorialProjectIndex projects={displayFeatured} />
         </div>
       </section>
 
       {/* 4. Interactive Before / After Slider */}
-      {livingTransform.beforeImage && livingTransform.afterImage && (
-        <section className="py-24 sm:py-32 bg-[#F5F4F0]">
+      {livingTransform?.beforeImage && livingTransform?.afterImage && (
+        <section className="py-24 sm:py-32 bg-[#F5F5F5]/80">
           <div className="max-w-7xl mx-auto px-6 space-y-10">
             <Reveal>
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
@@ -119,7 +132,7 @@ export default function HomePage() {
       )}
 
       {/* 5. Services Architectural Grid */}
-      <section className="py-24 sm:py-32 bg-[#E9E7E0]/55 border-t border-[#141210]/10">
+      <section className="py-24 sm:py-32 bg-white/30 backdrop-blur-sm border-t border-[#141210]/10">
         <div className="max-w-7xl mx-auto px-6 space-y-14">
           <Reveal>
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -133,7 +146,7 @@ export default function HomePage() {
               </div>
               <Link
                 href="/services"
-                className="inline-flex items-center gap-2 text-xs tracking-[0.18em] uppercase text-[#141210] border-b border-[#141210] pb-1 hover:text-[#6366F1] hover:border-[#2546F0] transition-colors self-start md:self-auto"
+                className="inline-flex items-center gap-2 text-xs tracking-[0.18em] uppercase text-[#141210] border-b border-[#141210] pb-1 hover:text-[#6366F1] hover:border-[#6366F1] transition-colors self-start md:self-auto"
               >
                 Explore Services &amp; Broker Partnership
                 <ArrowRight className="w-4 h-4" />
@@ -142,9 +155,9 @@ export default function HomePage() {
           </Reveal>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {SERVICES.map((service, idx) => (
+            {services.map((service, idx) => (
               <StaggerItem key={service.number} index={idx}>
-                <div className="h-full bg-white rounded-2xl p-6 border border-[#141210]/10 hover:border-[#6366F1]/40 transition-colors space-y-3">
+                <div className="h-full bg-white/55 backdrop-blur-xl rounded-2xl p-6 border border-white/60 shadow-[0_8px_32px_rgba(19,19,19,0.06)] hover:bg-white/75 hover:border-[#6366F1]/40 transition-all space-y-3">
                   <span className="text-xs tracking-[0.2em] text-[#C6A464] font-semibold">
                     {service.number}
                   </span>
@@ -161,41 +174,49 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 6. Obsidian Enquiry CTA */}
-      <section className="py-24 sm:py-32 bg-[#0D0C0A] text-[#F5F4F0]">
+      {/* 6. Obsidian Glass Enquiry CTA */}
+      <section className="py-24 sm:py-32 bg-[#0D0C0A]/90 backdrop-blur-2xl text-[#F5F4F0] border-t border-white/10">
         <div className="max-w-5xl mx-auto px-6 text-center space-y-7">
           <Reveal>
             <p className="text-[11px] tracking-[0.26em] uppercase text-[#C6A464]">
-              {BRAND.tagline}
+              {settings.tagline}
             </p>
             <h2 className="font-heading text-5xl sm:text-6xl lg:text-7xl text-[#F5F4F0] mt-3">
               Let&apos;s shape your space.
             </h2>
             <p className="text-sm sm:text-base text-[#F5F4F0]/75 max-w-2xl mx-auto leading-relaxed mt-5">
               Tell us about your residential or commercial project in{" "}
-              {BRAND.location}. We begin every conversation with active
+              {settings.location}. We begin every conversation with active
               listening and transparent estimates.
             </p>
             <div className="pt-6 flex flex-wrap items-center justify-center gap-4">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 rounded-full bg-[#F5F4F0] text-[#0D0C0A] px-7 py-3.5 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#C6A464] transition-colors"
+                className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-xl border border-white/25 text-[#F5F4F0] px-7 py-3.5 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#6366F1]/80 transition-colors"
               >
                 Start an Enquiry
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <a
-                href={BRAND.whatsappUrl}
+                href={settings.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-[#F5F4F0]/30 text-[#F5F4F0] px-7 py-3.5 text-xs tracking-[0.16em] uppercase hover:bg-[#F5F4F0]/10 transition-colors"
+                className="inline-flex items-center gap-2 rounded-full bg-white/5 backdrop-blur-xl border border-white/25 text-[#F5F4F0] px-7 py-3.5 text-xs tracking-[0.16em] uppercase hover:bg-white/15 transition-colors"
               >
-                WhatsApp {BRAND.phoneDisplay}
+                WhatsApp {settings.phoneDisplay}
               </a>
             </div>
           </Reveal>
         </div>
       </section>
     </div>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#131313]" />}>
+      <LiveHomeContent />
+    </Suspense>
   );
 }

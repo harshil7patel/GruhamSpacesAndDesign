@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { BRAND } from "@/lib/site-data";
+import { connection } from "next/server";
 import { ContactForm } from "@/components/ContactForm";
+import { getLiveSiteSettings } from "@/lib/live-data";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
 function InstagramIcon({ className }: { className?: string }) {
@@ -28,20 +30,23 @@ export const metadata: Metadata = {
     "Contact Gruham Spaces & Design in Vadodara, Gujarat. Call, WhatsApp, email, or send an enquiry for residential and commercial interiors.",
 };
 
-export default function ContactPage() {
+async function LiveContactContent() {
+  await connection();
+  const settings = await getLiveSiteSettings();
+
   return (
     <div className="pt-28 sm:pt-36 pb-24">
       <div className="max-w-7xl mx-auto px-6 space-y-14">
         <div className="max-w-3xl space-y-4">
           <p className="text-xs tracking-[0.22em] uppercase text-[#837C48] font-medium">
-            Contact · {BRAND.location}
+            Contact · {settings.location}
           </p>
           <h1 className="font-heading text-5xl sm:text-6xl text-[#2F1C18]">
             Let&apos;s create your space.
           </h1>
           <p className="text-base text-[#5B4742] leading-relaxed">
             Reach out for residential interiors, commercial spaces, or property
-            broker partnerships in {BRAND.location}.
+            broker partnerships in {settings.location}.
           </p>
         </div>
 
@@ -53,14 +58,14 @@ export default function ContactPage() {
 
           {/* Direct Contact Details */}
           <div className="lg:col-span-5 space-y-5">
-            <div className="bg-[#0D0C0A] text-[#F5F4F0] rounded-2xl p-8 space-y-6">
+            <div className="bg-[#0D0C0A]/85 backdrop-blur-2xl border border-white/15 text-[#F5F4F0] rounded-2xl p-8 space-y-6 shadow-xl">
               <p className="text-[11px] tracking-[0.22em] uppercase text-[#C6A464]">
                 Direct Channels
               </p>
 
               <div className="space-y-4">
                 <a
-                  href={`tel:${BRAND.phoneRaw}`}
+                  href={`tel:${settings.phoneRaw}`}
                   className="flex items-start gap-3.5 group"
                 >
                   <Phone className="w-5 h-5 text-[#B8A24C] shrink-0 mt-0.5" />
@@ -69,13 +74,13 @@ export default function ContactPage() {
                       Call Us
                     </p>
                     <p className="text-base text-[#F3F3EE] group-hover:text-[#B8A24C] transition-colors">
-                      {BRAND.phoneDisplay}
+                      {settings.phoneDisplay}
                     </p>
                   </div>
                 </a>
 
                 <a
-                  href={BRAND.whatsappUrl}
+                  href={settings.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-start gap-3.5 group"
@@ -86,13 +91,13 @@ export default function ContactPage() {
                       WhatsApp
                     </p>
                     <p className="text-base text-[#F3F3EE] group-hover:text-[#B8A24C] transition-colors">
-                      {BRAND.phoneDisplay}
+                      {settings.phoneDisplay}
                     </p>
                   </div>
                 </a>
 
                 <a
-                  href={`mailto:${BRAND.email}`}
+                  href={`mailto:${settings.email}`}
                   className="flex items-start gap-3.5 group"
                 >
                   <Mail className="w-5 h-5 text-[#B8A24C] shrink-0 mt-0.5" />
@@ -101,13 +106,13 @@ export default function ContactPage() {
                       Email
                     </p>
                     <p className="text-base text-[#F3F3EE] group-hover:text-[#B8A24C] transition-colors">
-                      {BRAND.email}
+                      {settings.email}
                     </p>
                   </div>
                 </a>
 
                 <a
-                  href={BRAND.instagramUrl}
+                  href={settings.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-start gap-3.5 group"
@@ -118,7 +123,7 @@ export default function ContactPage() {
                       Instagram
                     </p>
                     <p className="text-base text-[#F3F3EE] group-hover:text-[#B8A24C] transition-colors">
-                      {BRAND.instagramHandle}
+                      {settings.instagramHandle}
                     </p>
                   </div>
                 </a>
@@ -129,7 +134,7 @@ export default function ContactPage() {
                     <p className="text-xs tracking-[0.14em] uppercase text-[#F3F3EE]/60">
                       Studio Location
                     </p>
-                    <p className="text-base text-[#F3F3EE]">{BRAND.location}</p>
+                    <p className="text-base text-[#F3F3EE]">{settings.location}</p>
                   </div>
                 </div>
               </div>
@@ -138,5 +143,13 @@ export default function ContactPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ContactPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen" />}>
+      <LiveContactContent />
+    </Suspense>
   );
 }

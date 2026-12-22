@@ -32,17 +32,17 @@ const MATERIALS = [
   {
     title: "Substrates",
     items: "Plywood, MDF and HDHMR—subject to specification.",
-    image: "/images/concepts/materials-substrates.png",
+    image: "/images/studio/wardrobe-atelier.jpg",
   },
   {
     title: "Surface Finishes",
     items: "Laminates, veneer and acrylic finishes.",
-    image: "/images/concepts/materials-surfaces.png",
+    image: "/images/studio/tv-architectural.jpg",
   },
   {
     title: "Details & Accents",
     items: "Hardware, stone, tile, glass, fabrics and lighting.",
-    image: "/images/concepts/materials-accents.png",
+    image: "/images/studio/living-warm-real.jpg",
   },
 ];
 
@@ -85,7 +85,7 @@ const QUOTATION_POINTS = [
 
 export default function StudioPage() {
   return (
-    <div className="pt-28 sm:pt-36 bg-[#F5F4F0] text-[#141210]">
+    <div className="pt-28 sm:pt-36 bg-transparent text-[#141210]">
       {/* Header */}
       <section className="max-w-7xl mx-auto px-6 pb-16 sm:pb-20">
         <div className="max-w-3xl space-y-5">
@@ -119,7 +119,7 @@ export default function StudioPage() {
             {PHILOSOPHY.map((item) => (
               <div
                 key={item.number}
-                className="bg-[#FAFAF7] rounded-2xl p-8 border border-[#2F1C18]/10 space-y-3"
+                className="bg-white/55 backdrop-blur-xl rounded-2xl p-8 border border-white/60 shadow-[0_8px_32px_rgba(19,19,19,0.06)] space-y-3"
               >
                 <span className="text-xs tracking-[0.2em] text-[#B8A24C] font-semibold">
                   {item.number}
@@ -152,7 +152,7 @@ export default function StudioPage() {
             {PROCESS_STEPS.map((item) => (
               <div
                 key={item.step}
-                className="rounded-2xl bg-[#FAFAF7] border border-[#2F1C18]/10 p-6 space-y-3"
+                className="rounded-2xl bg-white/55 backdrop-blur-xl border border-white/60 shadow-[0_8px_32px_rgba(19,19,19,0.06)] p-6 space-y-3"
               >
                 <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#2F1C18] text-[#F3F3EE] text-xs font-medium">
                   {item.step}
@@ -245,7 +245,7 @@ export default function StudioPage() {
 
             <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-[#2F1C18]/10">
               <Image
-                src="/images/concepts/studio-process.png"
+                src="/images/studio/commercial-atelier.jpg"
                 alt="Client collaboration and interior planning concept"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
@@ -254,7 +254,7 @@ export default function StudioPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-6 bg-[#FAFAF7] rounded-2xl p-8 sm:p-10 border border-[#2F1C18]/10 space-y-6">
+          <div className="lg:col-span-6 bg-white/55 backdrop-blur-xl rounded-2xl p-8 sm:p-10 border border-white/60 shadow-[0_8px_32px_rgba(19,19,19,0.06)] space-y-6">
             <div className="space-y-2">
               <p className="text-xs tracking-[0.22em] uppercase text-[#837C48] font-medium">
                 Project Planning & Quotation
@@ -283,7 +283,7 @@ export default function StudioPage() {
             <div className="pt-2">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 rounded-full bg-[#2F1C18] text-[#F3F3EE] px-6 py-3 text-xs tracking-[0.16em] uppercase hover:bg-[#837C48] transition-colors"
+                className="inline-flex items-center gap-2 rounded-full bg-[#131313]/80 backdrop-blur-xl border border-white/20 text-[#F5F5F5] px-6 py-3 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1]/85 transition-colors"
               >
                 Book a Consultation
                 <ArrowRight className="w-4 h-4" />

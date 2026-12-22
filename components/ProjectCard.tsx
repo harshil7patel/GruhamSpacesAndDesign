@@ -7,7 +7,7 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
   return (
     <Link
       href={`/projects/${project.slug}`}
-      className="group block bg-white rounded-2xl overflow-hidden border border-[#141210]/10 hover:border-[#6366F1]/50 transition-all shadow-sm hover:shadow-xl"
+      className="group block bg-white/55 backdrop-blur-xl rounded-2xl overflow-hidden border border-white/60 shadow-[0_8px_32px_rgba(19,19,19,0.06)] hover:bg-white/75 hover:border-[#6366F1]/50 transition-all hover:shadow-xl"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-[#E9E7E0]">
         <Image

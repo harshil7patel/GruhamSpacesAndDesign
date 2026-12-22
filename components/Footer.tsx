@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { BRAND } from "@/lib/site-data";
 import { Mail, Phone, MapPin, ArrowUpRight } from "lucide-react";
 
@@ -22,13 +25,16 @@ function InstagramIcon({ className }: { className?: string }) {
 }
 
 export function Footer() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/projects")) return null;
+
   return (
-    <footer className="bg-[#0D0C0A] text-[#F5F4F0] pt-20 pb-10 border-t border-[#F5F4F0]/10">
+    <footer className="relative bg-[#0D0C0A]/75 backdrop-blur-2xl text-[#F5F4F0] pt-20 pb-12 border-t border-white/15 shadow-[0_-10px_40px_rgba(0,0,0,0.12)]">
       <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-16 border-b border-[#F5F4F0]/15">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-16 border-b border-white/15">
           {/* Oversized editorial brand block */}
           <div className="md:col-span-6 space-y-5">
-            <p className="text-[11px] tracking-[0.26em] uppercase text-[#C6A464]">
+            <p className="text-[11px] tracking-[0.26em] uppercase text-[#a5b4fc]">
               {BRAND.tagline}
             </p>
             <h2 className="font-heading text-4xl sm:text-5xl lg:text-6xl leading-[1.02] text-[#F5F4F0]">
@@ -42,7 +48,7 @@ export function Footer() {
 
           {/* Navigation */}
           <div className="md:col-span-3 space-y-4">
-            <p className="text-[11px] tracking-[0.22em] uppercase text-[#C6A464]">
+            <p className="text-[11px] tracking-[0.22em] uppercase text-[#a5b4fc]">
               Index
             </p>
             <ul className="space-y-2.5 text-sm text-[#F5F4F0]/75">
@@ -68,12 +74,12 @@ export function Footer() {
 
           {/* Direct Contact */}
           <div className="md:col-span-3 space-y-4">
-            <p className="text-[11px] tracking-[0.22em] uppercase text-[#C6A464]">
+            <p className="text-[11px] tracking-[0.22em] uppercase text-[#a5b4fc]">
               Connect
             </p>
             <ul className="space-y-3 text-sm text-[#F5F4F0]/75">
               <li className="flex items-center gap-2.5">
-                <MapPin className="w-4 h-4 text-[#C6A464] shrink-0" />
+                <MapPin className="w-4 h-4 text-[#a5b4fc] shrink-0" />
                 <span>{BRAND.location}</span>
               </li>
               <li>
@@ -81,7 +87,7 @@ export function Footer() {
                   href={`tel:${BRAND.phoneRaw}`}
                   className="flex items-center gap-2.5 hover:text-[#F5F4F0] transition-colors"
                 >
-                  <Phone className="w-4 h-4 text-[#C6A464] shrink-0" />
+                  <Phone className="w-4 h-4 text-[#a5b4fc] shrink-0" />
                   <span>{BRAND.phoneDisplay}</span>
                 </a>
               </li>
@@ -90,7 +96,7 @@ export function Footer() {
                   href={`mailto:${BRAND.email}`}
                   className="flex items-center gap-2.5 hover:text-[#F5F4F0] transition-colors"
                 >
-                  <Mail className="w-4 h-4 text-[#C6A464] shrink-0" />
+                  <Mail className="w-4 h-4 text-[#a5b4fc] shrink-0" />
                   <span>{BRAND.email}</span>
                 </a>
               </li>
@@ -101,7 +107,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="flex items-center gap-2.5 hover:text-[#F5F4F0] transition-colors"
                 >
-                  <InstagramIcon className="w-4 h-4 text-[#C6A464] shrink-0" />
+                  <InstagramIcon className="w-4 h-4 text-[#a5b4fc] shrink-0" />
                   <span>{BRAND.instagramHandle}</span>
                   <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
                 </a>
@@ -110,7 +116,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#F5F4F0]/50">
+        <div className="pt-8 sm:pr-36 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#F5F4F0]/55">
           <p>© 2026 {BRAND.name}. All rights reserved.</p>
           <p>
             {BRAND.domain} · All current portfolio visuals are design concepts.

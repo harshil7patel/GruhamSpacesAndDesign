@@ -17,7 +17,8 @@ export function BeforeAfterSlider({
   afterLabel?: string;
   alt: string;
 }) {
-  const [position, setPosition] = useState(52);
+  const [position, setPosition] = useState(50);
+  const [hasInteracted, setHasInteracted] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const updateFromClientX = (clientX: number) => {
@@ -26,68 +27,77 @@ export function BeforeAfterSlider({
     const rect = el.getBoundingClientRect();
     const pct = ((clientX - rect.left) / rect.width) * 100;
     setPosition(Math.max(4, Math.min(96, pct)));
+    if (!hasInteracted) setHasInteracted(true);
   };
 
   return (
-    <div
-      ref={containerRef}
-      role="slider"
-      tabIndex={0}
-      aria-label={`Before and after comparison for ${alt}`}
-      aria-valuemin={4}
-      aria-valuemax={96}
-      aria-valuenow={Math.round(position)}
-      onKeyDown={(e) => {
-        if (e.key === "ArrowLeft") setPosition((p) => Math.max(4, p - 4));
-        if (e.key === "ArrowRight") setPosition((p) => Math.min(96, p + 4));
-      }}
-      onPointerDown={(e) => {
-        e.currentTarget.setPointerCapture(e.pointerId);
-        updateFromClientX(e.clientX);
-      }}
-      onPointerMove={(e) => {
-        if (e.buttons === 1) updateFromClientX(e.clientX);
-      }}
-      className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#141210] select-none cursor-ew-resize border border-[#141210]/15 focus:outline-none focus:ring-2 focus:ring-[#C6A464]"
-    >
-      {/* After image (full background) */}
-      <Image
-        src={afterSrc}
-        alt={`${alt} — ${afterLabel}`}
-        fill
-        sizes="(max-width: 1200px) 100vw, 1100px"
-        className="object-cover pointer-events-none"
-      />
-
-      {/* Before image (clipped) */}
+    <div className="rounded-3xl bg-white/45 backdrop-blur-xl p-2 sm:p-3 border border-white/70 shadow-[0_20px_60px_rgba(19,19,19,0.12)]">
       <div
-        className="absolute inset-0 overflow-hidden pointer-events-none"
-        style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
+        ref={containerRef}
+        role="slider"
+        tabIndex={0}
+        aria-label={`Before and after comparison for ${alt}`}
+        aria-valuemin={4}
+        aria-valuemax={96}
+        aria-valuenow={Math.round(position)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft") setPosition((p) => Math.max(4, p - 4));
+          if (e.key === "ArrowRight") setPosition((p) => Math.min(96, p + 4));
+        }}
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          updateFromClientX(e.clientX);
+        }}
+        onPointerMove={(e) => {
+          if (e.buttons === 1) updateFromClientX(e.clientX);
+        }}
+        className="relative aspect-[1656/1160] max-h-[76vh] mx-auto w-full overflow-hidden rounded-2xl bg-[#131313] select-none cursor-ew-resize focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
       >
+        {/* After image (full background) */}
         <Image
-          src={beforeSrc}
-          alt={`${alt} — ${beforeLabel}`}
+          src={afterSrc}
+          alt={`${alt} — ${afterLabel}`}
           fill
-          sizes="(max-width: 1200px) 100vw, 1100px"
-          className="object-cover"
+          sizes="(max-width: 1200px) 100vw, 1152px"
+          className="object-cover pointer-events-none"
         />
-      </div>
 
-      {/* Labels */}
-      <span className="absolute top-4 left-4 rounded-full bg-[#0D0C0A]/80 backdrop-blur-md text-[#F5F4F0] px-3.5 py-1 text-[10px] tracking-[0.18em] uppercase pointer-events-none">
-        {beforeLabel}
-      </span>
-      <span className="absolute top-4 right-4 rounded-full bg-[#C6A464] text-[#0D0C0A] px-3.5 py-1 text-[10px] tracking-[0.18em] uppercase font-semibold pointer-events-none">
-        {afterLabel}
-      </span>
+        {/* Before image (clipped) */}
+        <div
+          className="absolute inset-0 overflow-hidden pointer-events-none"
+          style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
+        >
+          <Image
+            src={beforeSrc}
+            alt={`${alt} — ${beforeLabel}`}
+            fill
+            sizes="(max-width: 1200px) 100vw, 1152px"
+            className="object-cover"
+          />
+        </div>
 
-      {/* Divider line & handle */}
-      <div
-        className="absolute inset-y-0 w-px bg-[#F5F4F0]/90 pointer-events-none"
-        style={{ left: `${position}%` }}
-      >
-        <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0D0C0A]/90 border border-[#C6A464] text-[#F5F4F0] flex items-center justify-center shadow-lg">
-          <MoveHorizontal className="w-4 h-4 text-[#C6A464]" />
+        {/* Bottom frosted-glass labels (clear of top-right MENU button) */}
+        <span className="absolute bottom-4 left-4 rounded-full bg-[#131313]/65 backdrop-blur-xl border border-white/20 text-[#F5F5F5] px-4 py-1.5 text-[10px] tracking-[0.2em] uppercase pointer-events-none">
+          {beforeLabel}
+        </span>
+        <span className="absolute bottom-4 right-4 rounded-full bg-[#6366F1]/85 backdrop-blur-xl border border-white/25 text-white px-4 py-1.5 text-[10px] tracking-[0.2em] uppercase font-medium pointer-events-none">
+          {afterLabel}
+        </span>
+
+        {!hasInteracted && (
+          <span className="hidden sm:inline-block absolute top-4 left-1/2 -translate-x-1/2 rounded-full bg-[#131313]/55 backdrop-blur-xl border border-white/20 text-white/90 px-4 py-1 text-[10px] tracking-[0.18em] uppercase pointer-events-none">
+            Drag to compare
+          </span>
+        )}
+
+        {/* Glassmorphic divider line & handle */}
+        <div
+          className="absolute inset-y-0 w-[2px] bg-white/85 shadow-[0_0_16px_rgba(255,255,255,0.6)] pointer-events-none"
+          style={{ left: `${position}%` }}
+        >
+          <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#131313]/70 backdrop-blur-xl border border-white/60 text-white flex items-center justify-center shadow-2xl">
+            <MoveHorizontal className="w-4 h-4 text-white" />
+          </div>
         </div>
       </div>
     </div>

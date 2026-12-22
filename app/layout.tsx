@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import {
   Anton,
   Montserrat,
@@ -50,11 +51,13 @@ export default function RootLayout({
       lang="en"
       className={`${anton.variable} ${montserrat.variable} ${albertSans.variable}`}
     >
-      <body className="min-h-screen flex flex-col bg-[#F5F4F0] text-[#141210]">
+      <body className="min-h-screen flex flex-col bg-[#F5F5F5] text-[#131313]">
         <SmoothScroll>
           <SterlingGateKineticNavigation />
           <main className="flex-1">{children}</main>
-          <Footer />
+          <Suspense fallback={null}>
+            <Footer />
+          </Suspense>
           <FloatingWhatsApp />
         </SmoothScroll>
       </body>
