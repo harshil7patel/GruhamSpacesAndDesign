@@ -15,6 +15,7 @@ import { Footer } from "@/components/Footer";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { DeferredFluidCursor } from "@/components/DeferredFluidCursor";
+import { SitePreloader } from "@/components/SitePreloader";
 
 const anton = Anton({
   variable: "--font-display",
@@ -147,6 +148,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen flex flex-col bg-[#F5F5F5] text-[#131313]">
+        <SitePreloader />
         <DeferredFluidCursor />
         <SmoothScroll>
           <Suspense fallback={<SterlingGateKineticNavigation />}>

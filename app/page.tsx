@@ -15,6 +15,7 @@ import { GlossaryBackdrop } from "@/components/GlossaryShell";
 import { CustomSectionsBlock } from "@/components/CustomSectionsBlock";
 import { FloatingGlassBox } from "@/components/FloatingGlassBox";
 import { Reveal, StaggerItem } from "@/components/MotionPrimitives";
+import { AnimatedLoadingSvgTextShimmer } from "@/components/ui/animated-loading-svg-text-shimmer";
 
 async function LiveHomeContent() {
   await connection();
@@ -219,22 +220,8 @@ async function LiveHomeContent() {
 
 function HomeLoadingFallback() {
   return (
-    <div className="relative min-h-screen bg-[#11100d] overflow-hidden">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="https://cdn.21st.dev/assets/mirror/95/95c4186c76ab5d51e83e0c8ba312f095ef5d0e01e452a775752bd717fe8a4108.webp"
-        alt="Gruham Spaces & Design"
-        className="absolute inset-0 w-full h-full object-cover"
-        loading="eager"
-        decoding="sync"
-      />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-[#11100d]/60" />
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2.5 text-[#f5efe6]">
-        <span className="text-[11px] font-medium tracking-[0.22em] uppercase opacity-85">
-          {BRAND.name}
-        </span>
-        <span className="w-px h-6 bg-gradient-to-b from-[#f5efe6]/80 to-transparent animate-pulse" />
-      </div>
+    <div className="relative min-h-screen bg-black flex items-center justify-center px-4 overflow-hidden">
+      <AnimatedLoadingSvgTextShimmer text="Cooking" />
     </div>
   );
 }

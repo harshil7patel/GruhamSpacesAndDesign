@@ -641,3 +641,29 @@ h4,
   background-color: #19130f;
   color: #f5f4f0;
 }
+
+/* ===== Animated Loading Text Shimmer (Raycast / Vercel style) ===== */
+@keyframes gruhamTextShimmer {
+  0% {
+    background-position: 150% 0;
+  }
+  100% {
+    background-position: -150% 0;
+  }
+}
+
+.shimmer-loading-text {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.42) 34%,
+    rgba(255, 255, 255, 1) 50%,
+    rgba(255, 255, 255, 0.42) 66%,
+    rgba(255, 255, 255, 0.42) 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gruhamTextShimmer 1.65s linear infinite;
+}
