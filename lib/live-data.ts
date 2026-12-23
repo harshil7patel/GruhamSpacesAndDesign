@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import {
   BRAND,
   PROJECTS,
+  PROJECT_CATEGORIES,
   SERVICES,
   ProjectCategory,
   ProjectItem,
@@ -149,12 +150,70 @@ export interface LiveSiteSettings {
   location: string;
   phoneDisplay: string;
   phoneRaw: string;
+  whatsappDisplay: string;
   whatsappUrl: string;
   email: string;
   instagramHandle: string;
   instagramUrl: string;
+  footerBio: string;
+  copyrightText: string;
+  contactHeading: string;
+  contactSubtitle: string;
+  aboutHeading: string;
+  aboutStory1: string;
+  aboutStory2: string;
   mission: string;
   vision: string;
+  commitments: string[];
+}
+
+export interface CustomSectionItem {
+  id: string;
+  page: "home" | "studio" | "services" | "about" | "contact";
+  eyebrow: string;
+  title: string;
+  body: string;
+  image_url?: string | null;
+  cta_label?: string | null;
+  cta_href?: string | null;
+  published: boolean;
+  sort_order: number;
+}
+
+export async function getLiveProjectCategories(): Promise<string[]> {
+  const fallback = PROJECT_CATEGORIES.filter((c) => c !== "All");
+  const supabase = getPublicClient();
+  if (!supabase) return fallback;
+
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", "project_categories")
+    .maybeSingle();
+
+  if (error || !data?.value || !Array.isArray(data.value)) return fallback;
+  const cleaned = (data.value as unknown[])
+    .filter((v): v is string => typeof v === "string" && v.trim().length > 0)
+    .map((v) => v.trim());
+  return cleaned.length > 0 ? cleaned : fallback;
+}
+
+export async function getLiveCustomSections(
+  page?: CustomSectionItem["page"]
+): Promise<CustomSectionItem[]> {
+  const supabase = getPublicClient();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", "custom_sections")
+    .maybeSingle();
+
+  if (error || !data?.value || !Array.isArray(data.value)) return [];
+  return (data.value as CustomSectionItem[])
+    .filter((s) => s && s.published && (!page || s.page === page))
+    .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
 }
 
 export async function getLiveSiteSettings(): Promise<LiveSiteSettings> {
@@ -164,13 +223,29 @@ export async function getLiveSiteSettings(): Promise<LiveSiteSettings> {
     location: BRAND.location,
     phoneDisplay: BRAND.phoneDisplay,
     phoneRaw: BRAND.phoneRaw,
+    whatsappDisplay: BRAND.phoneDisplay,
     whatsappUrl: BRAND.whatsappUrl,
     email: BRAND.email,
     instagramHandle: BRAND.instagramHandle,
     instagramUrl: BRAND.instagramUrl,
+    footerBio: `Residential and commercial interior architecture in ${BRAND.location}, shaped around real needs, context and budget.`,
+    copyrightText: `© 2026 ${BRAND.name}. All rights reserved.`,
+    contactHeading: "Let's create your space.",
+    contactSubtitle: `Reach out for residential interiors, commercial spaces, or property broker partnerships in ${BRAND.location}.`,
+    aboutHeading: "We believe beautiful spaces should also work beautifully.",
+    aboutStory1: `${BRAND.name} is a ${BRAND.location}-based interior design brand creating thoughtful, functional and personalised environments tailored to each client. Creativity and practicality move together—from the first idea to every considered detail.`,
+    aboutStory2:
+      "Our focus is residential and commercial interiors shaped around real needs, context and budget, using design-led thinking that balances aesthetics, functionality and confident decision-making.",
     mission: "Deliver design solutions that inspire and enhance lifestyles.",
     vision:
       "To be a trusted partner in space transformation across Vadodara and beyond.",
+    commitments: [
+      "A personalised design approach",
+      "Thoughtful space planning",
+      "Clear 2D and 3D visualisation",
+      "Budget-conscious material guidance",
+      "Consistent, straightforward communication",
+    ],
   };
 
   const supabase = getPublicClient();
@@ -184,27 +259,63 @@ export async function getLiveSiteSettings(): Promise<LiveSiteSettings> {
 
   if (error || !data?.value) return defaults;
 
-  const v = data.value as Record<string, string>;
-  const phoneDisplay = v.phone || defaults.phoneDisplay;
-  const digits = phoneDisplay.replace(/[^0-9]/g, "");
-  const phoneRaw = digits ? `+${digits}` : defaults.phoneRaw;
-  const whatsappUrl = digits ? `https://wa.me/${digits}` : defaults.whatsappUrl;
-  const instagramHandle = v.instagram || defaults.instagramHandle;
+  const v = data.value as Record<string, unknown>;
+  const str = (k: string, fb: string) =>
+    typeof v[k] === "string" && (v[k] as string).trim()
+      ? (v[k] as string).trim()
+      : fb;
+
+  const phoneDisplay = str("phone", defaults.phoneDisplay);
+  const phoneDigits = phoneDisplay.replace(/[^0-9]/g, "");
+  const phoneRaw = phoneDigits ? `+${phoneDigits}` : defaults.phoneRaw;
+
+  const whatsappDisplay = str("whatsapp", phoneDisplay);
+  const waDigits = whatsappDisplay.replace(/[^0-9]/g, "");
+  const whatsappUrl = waDigits ? `https://wa.me/${waDigits}` : defaults.whatsappUrl;
+
+  const instagramHandle = str("instagram", defaults.instagramHandle);
   const igClean = instagramHandle.replace(/^@/, "");
 
+  const commitments = Array.isArray(v.commitments)
+    ? (v.commitments as unknown[])
+        .filter((c): c is string => typeof c === "string" && c.trim().length > 0)
+        .map((c) => c.trim())
+    : defaults.commitments;
+
+  const studioName = str("name", defaults.name);
+  const location = str("location", defaults.location);
+
   return {
-    name: BRAND.name,
-    tagline: v.tagline || defaults.tagline,
-    location: v.location || defaults.location,
+    name: studioName,
+    tagline: str("tagline", defaults.tagline),
+    location,
     phoneDisplay,
     phoneRaw,
+    whatsappDisplay,
     whatsappUrl,
-    email: v.email || defaults.email,
+    email: str("email", defaults.email),
     instagramHandle,
     instagramUrl: igClean
       ? `https://instagram.com/${igClean}`
       : defaults.instagramUrl,
-    mission: v.mission || defaults.mission,
-    vision: v.vision || defaults.vision,
+    footerBio: str(
+      "footerBio",
+      `Residential and commercial interior architecture in ${location}, shaped around real needs, context and budget.`
+    ),
+    copyrightText: str(
+      "copyrightText",
+      `© 2026 ${studioName}. All rights reserved.`
+    ),
+    contactHeading: str("contactHeading", defaults.contactHeading),
+    contactSubtitle: str(
+      "contactSubtitle",
+      `Reach out for residential interiors, commercial spaces, or property broker partnerships in ${location}.`
+    ),
+    aboutHeading: str("aboutHeading", defaults.aboutHeading),
+    aboutStory1: str("aboutStory1", defaults.aboutStory1),
+    aboutStory2: str("aboutStory2", defaults.aboutStory2),
+    mission: str("mission", defaults.mission),
+    vision: str("vision", defaults.vision),
+    commitments: commitments.length > 0 ? commitments : defaults.commitments,
   };
 }

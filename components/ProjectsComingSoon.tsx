@@ -42,14 +42,14 @@ export function ProjectsComingSoon() {
         <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-xl border border-white/25 text-white px-6 py-3 text-xs tracking-[0.16em] uppercase font-medium hover:bg-white/20 transition-colors"
+            className="inline-flex items-center gap-2 rounded-t-xl rounded-b-md bg-white/10 backdrop-blur-xl border border-white/25 text-white px-6 py-3 text-xs tracking-[0.16em] uppercase font-medium hover:bg-white/20 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back Home
           </Link>
           <Link
             href="/contact"
-            className="inline-flex items-center gap-2 rounded-full bg-[#F5F5F5] text-[#131313] px-6 py-3 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#6366F1] hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 rounded-t-xl rounded-b-md bg-[#F5F5F5] text-[#131313] px-6 py-3 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#6366F1] hover:text-white transition-colors"
           >
             Enquire Now
             <ArrowRight className="w-4 h-4" />

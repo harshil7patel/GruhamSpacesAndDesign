@@ -1,14 +1,16 @@
 import { MessageCircle } from "lucide-react";
 import { BRAND } from "@/lib/site-data";
 
-export function FloatingWhatsApp() {
+export function FloatingWhatsApp({ whatsappUrl }: { whatsappUrl?: string }) {
   const message = encodeURIComponent(
     "Hello Gruham Spaces & Design, I would like to discuss an interior design project."
   );
 
+  const base = whatsappUrl || BRAND.whatsappUrl;
+
   return (
     <a
-      href={`${BRAND.whatsappUrl}?text=${message}`}
+      href={`${base}?text=${message}`}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"

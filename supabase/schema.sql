@@ -76,7 +76,7 @@ create table if not exists public.projects (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   title text not null,
-  category text not null check (category in ('Living', 'Kitchen', 'Bedroom', 'Wardrobe', 'TV unit', 'Commercial')),
+  category text not null check (char_length(trim(category)) between 1 and 60),
   status text not null default 'Design concept' check (status in ('Design concept', 'Completed project')),
   summary text not null default '',
   description text not null default '',
@@ -96,6 +96,9 @@ create table if not exists public.projects (
 
 alter table public.projects
   add column if not exists gallery_images jsonb not null default '[]'::jsonb;
+
+alter table public.projects
+  drop constraint if exists projects_category_check;
 
 alter table public.projects enable row level security;
 
@@ -181,7 +184,7 @@ create policy "Only admins can manage site settings"
   using (public.is_admin())
   with check (public.is_admin());
 
--- 5. Visitor Enquiries (Contact Form)
+-- 5. Visitor Enquiries (Contact Form & Studio CRM)
 create table if not exists public.enquiries (
   id uuid primary key default gen_random_uuid(),
   name text not null check (char_length(trim(name)) between 1 and 120),
@@ -190,8 +193,22 @@ create table if not exists public.enquiries (
   space_type text not null default 'Residential',
   message text not null check (char_length(trim(message)) between 1 and 3000),
   is_read boolean not null default false,
+  stage text not null default 'new',
+  priority text not null default 'normal',
+  starred boolean not null default false,
+  follow_up_at date,
+  budget_range text,
+  admin_notes text not null default '',
   created_at timestamptz not null default now()
 );
+
+-- Safe upgrade for existing databases (run if upgrading an older schema)
+alter table public.enquiries add column if not exists stage text not null default 'new';
+alter table public.enquiries add column if not exists priority text not null default 'normal';
+alter table public.enquiries add column if not exists starred boolean not null default false;
+alter table public.enquiries add column if not exists follow_up_at date;
+alter table public.enquiries add column if not exists budget_range text;
+alter table public.enquiries add column if not exists admin_notes text not null default '';
 
 alter table public.enquiries enable row level security;
 

@@ -1,7 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Reorder } from "framer-motion";
 import { createClient } from "@/lib/supabase/client";
+import { SpringPillTabs } from "@/components/SpringPillTabs";
+import {
+  EnquiriesCrmTab,
+  type EnquiryPatch,
+  type EnquiryRow,
+  type NewManualEnquiryInput,
+} from "@/components/EnquiriesCrmTab";
+import type { CustomSectionItem } from "@/lib/live-data";
 import {
   BRAND,
   PROJECTS,
@@ -11,18 +20,18 @@ import {
   ProjectStatus,
 } from "@/lib/site-data";
 import {
-  Check,
-  Download,
+  ArrowUpToLine,
   ExternalLink,
   Eye,
   EyeOff,
   FolderKanban,
+  GripVertical,
   Layers,
+  LayoutTemplate,
   Lock,
   LogOut,
   Mail,
   Pencil,
-  Phone,
   Plus,
   Search,
   Settings,
@@ -33,7 +42,13 @@ import {
   Users,
 } from "lucide-react";
 
-type AdminTab = "projects" | "services" | "settings" | "enquiries" | "admins";
+type AdminTab =
+  | "projects"
+  | "services"
+  | "sections"
+  | "settings"
+  | "enquiries"
+  | "admins";
 
 interface ProjectRow {
   id: string;
@@ -71,18 +86,30 @@ interface AdminUserRow {
   created_at: string;
 }
 
-interface EnquiryRow {
-  id: string;
-  name: string;
-  phone: string;
-  email: string | null;
-  space_type: string;
-  message: string;
-  is_read: boolean;
-  created_at: string;
+const ENQUIRY_CRM_STORAGE_KEY = "gruham_enquiry_crm_fallback_v1";
+
+function readLocalCrmMap(): Record<string, EnquiryPatch> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(ENQUIRY_CRM_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, EnquiryPatch>) : {};
+  } catch {
+    return {};
+  }
 }
 
-const CATEGORIES = PROJECT_CATEGORIES.filter(
+function writeLocalCrmPatch(id: string, patch: EnquiryPatch) {
+  if (typeof window === "undefined") return;
+  try {
+    const map = readLocalCrmMap();
+    map[id] = { ...(map[id] ?? {}), ...patch };
+    window.localStorage.setItem(ENQUIRY_CRM_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+const DEFAULT_CATEGORIES = PROJECT_CATEGORIES.filter(
   (c): c is ProjectCategory => c !== "All"
 );
 
@@ -111,7 +138,10 @@ export function AdminPortalClient() {
   // Data state
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [services, setServices] = useState<ServiceRow[]>([]);
+  const servicesOrderRef = useRef<ServiceRow[]>([]);
+  servicesOrderRef.current = services;
   const [enquiries, setEnquiries] = useState<EnquiryRow[]>([]);
+  const [crmSchemaNeedsUpgrade, setCrmSchemaNeedsUpgrade] = useState(false);
   const [admins, setAdmins] = useState<AdminUserRow[]>([]);
   const [newAdminEmail, setNewAdminEmail] = useState("");
   const [addingAdmin, setAddingAdmin] = useState(false);
@@ -119,8 +149,6 @@ export function AdminPortalClient() {
   // Search & filters
   const [projectSearch, setProjectSearch] = useState("");
   const [projectFilterCat, setProjectFilterCat] = useState<string>("All");
-  const [enquiryFilter, setEnquiryFilter] = useState<"all" | "unread" | "read">("all");
-  const [enquirySearch, setEnquirySearch] = useState("");
 
   // Project form state
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
@@ -150,19 +178,73 @@ export function AdminPortalClient() {
   const [sDetails, setSDetails] = useState("");
   const [savingService, setSavingService] = useState(false);
 
-  // Site Settings state
+  // Site Settings state (Brand, Footer, Contact Us & About Us)
+  const [siteName, setSiteName] = useState(BRAND.name);
   const [siteTagline, setSiteTagline] = useState(BRAND.tagline);
+  const [siteLocation, setSiteLocation] = useState(BRAND.location);
   const [sitePhone, setSitePhone] = useState(BRAND.phoneDisplay);
+  const [siteWhatsapp, setSiteWhatsapp] = useState(BRAND.phoneDisplay);
   const [siteEmail, setSiteEmail] = useState(BRAND.email);
   const [siteInstagram, setSiteInstagram] = useState(BRAND.instagramHandle);
-  const [siteLocation, setSiteLocation] = useState(BRAND.location);
+  const [siteFooterBio, setSiteFooterBio] = useState(
+    `Residential and commercial interior architecture in ${BRAND.location}, shaped around real needs, context and budget.`
+  );
+  const [siteCopyright, setSiteCopyright] = useState(
+    `© 2026 ${BRAND.name}`
+  );
+  const [siteContactHeading, setSiteContactHeading] = useState(
+    "Let's create your space."
+  );
+  const [siteContactSubtitle, setSiteContactSubtitle] = useState(
+    `Reach out for residential interiors, commercial spaces, or property broker partnerships in ${BRAND.location}.`
+  );
+  const [siteAboutHeading, setSiteAboutHeading] = useState(
+    "We believe beautiful spaces should also work beautifully."
+  );
+  const [siteAboutStory1, setSiteAboutStory1] = useState(
+    `${BRAND.name} is a ${BRAND.location}-based interior design brand creating thoughtful, functional and personalised environments tailored to each client. Creativity and practicality move together—from the first idea to every considered detail.`
+  );
+  const [siteAboutStory2, setSiteAboutStory2] = useState(
+    "Our focus is residential and commercial interiors shaped around real needs, context and budget, using design-led thinking that balances aesthetics, functionality and confident decision-making."
+  );
   const [siteMission, setSiteMission] = useState(
     "Deliver design solutions that inspire and enhance lifestyles."
   );
   const [siteVision, setSiteVision] = useState(
     "To be a trusted partner in space transformation across Vadodara and beyond."
   );
+  const [siteCommitments, setSiteCommitments] = useState(
+    [
+      "A personalised design approach",
+      "Thoughtful space planning",
+      "Clear 2D and 3D visualisation",
+      "Budget-conscious material guidance",
+      "Consistent, straightforward communication",
+    ].join("\n")
+  );
   const [savingSettings, setSavingSettings] = useState(false);
+
+  // Dynamic Project Sections (Categories)
+  const [categories, setCategories] = useState<string[]>(DEFAULT_CATEGORIES);
+  const [newSectionName, setNewSectionName] = useState("");
+  const [editingCategoryOld, setEditingCategoryOld] = useState<string | null>(null);
+  const [editingCategoryValue, setEditingCategoryValue] = useState("");
+  const [showManageSections, setShowManageSections] = useState(false);
+  const [savingSectionsMeta, setSavingSectionsMeta] = useState(false);
+
+  // Website Page Sections CRUD (site_settings: custom_sections)
+  const [customSections, setCustomSections] = useState<CustomSectionItem[]>([]);
+  const [editingSectionId, setEditingSectionId] = useState<string | null>(null);
+  const [secPage, setSecPage] = useState<CustomSectionItem["page"]>("home");
+  const [secEyebrow, setSecEyebrow] = useState("");
+  const [secTitle, setSecTitle] = useState("");
+  const [secBody, setSecBody] = useState("");
+  const [secImageUrl, setSecImageUrl] = useState("");
+  const [secCtaLabel, setSecCtaLabel] = useState("");
+  const [secCtaHref, setSecCtaHref] = useState("/contact");
+  const [secPublished, setSecPublished] = useState(true);
+  const [uploadingSectionPhoto, setUploadingSectionPhoto] = useState(false);
+  const [savingCustomSection, setSavingCustomSection] = useState(false);
 
   const showNotice = (msg: string) => {
     setNotice(msg);
@@ -194,21 +276,63 @@ export function AdminPortalClient() {
 
     if (projRes.data) setProjects(projRes.data as ProjectRow[]);
     if (servRes.data) setServices(servRes.data as ServiceRow[]);
-    if (enqRes.data) setEnquiries(enqRes.data as EnquiryRow[]);
+    if (enqRes.data) {
+      const localMap = readLocalCrmMap();
+      const rows = (enqRes.data as EnquiryRow[]).map((row) =>
+        row.stage === undefined && localMap[row.id]
+          ? { ...row, ...localMap[row.id] }
+          : row
+      );
+      setEnquiries(rows);
+      if (rows.length > 0 && rows[0].stage === undefined) {
+        setCrmSchemaNeedsUpgrade(true);
+      } else if (rows.length > 0 && rows[0].stage !== undefined) {
+        setCrmSchemaNeedsUpgrade(false);
+      }
+    }
     if (admRes.data) setAdmins(admRes.data as AdminUserRow[]);
     if (setRes.data) {
       for (const row of setRes.data as Array<{
         key: string;
-        value: Record<string, string>;
+        value: unknown;
       }>) {
-        if (row.key === "contact" && row.value) {
-          if (row.value.tagline) setSiteTagline(row.value.tagline);
-          if (row.value.phone) setSitePhone(row.value.phone);
-          if (row.value.email) setSiteEmail(row.value.email);
-          if (row.value.instagram) setSiteInstagram(row.value.instagram);
-          if (row.value.location) setSiteLocation(row.value.location);
-          if (row.value.mission) setSiteMission(row.value.mission);
-          if (row.value.vision) setSiteVision(row.value.vision);
+        if (row.key === "contact" && row.value && typeof row.value === "object") {
+          const val = row.value as Record<string, unknown>;
+          const str = (k: string) =>
+            typeof val[k] === "string" && (val[k] as string).trim()
+              ? (val[k] as string)
+              : null;
+          if (str("name")) setSiteName(str("name")!);
+          if (str("tagline")) setSiteTagline(str("tagline")!);
+          if (str("location")) setSiteLocation(str("location")!);
+          if (str("phone")) setSitePhone(str("phone")!);
+          if (str("whatsapp")) setSiteWhatsapp(str("whatsapp")!);
+          else if (str("phone")) setSiteWhatsapp(str("phone")!);
+          if (str("email")) setSiteEmail(str("email")!);
+          if (str("instagram")) setSiteInstagram(str("instagram")!);
+          if (str("footerBio")) setSiteFooterBio(str("footerBio")!);
+          if (str("copyrightText")) setSiteCopyright(str("copyrightText")!);
+          if (str("contactHeading")) setSiteContactHeading(str("contactHeading")!);
+          if (str("contactSubtitle")) setSiteContactSubtitle(str("contactSubtitle")!);
+          if (str("aboutHeading")) setSiteAboutHeading(str("aboutHeading")!);
+          if (str("aboutStory1")) setSiteAboutStory1(str("aboutStory1")!);
+          if (str("aboutStory2")) setSiteAboutStory2(str("aboutStory2")!);
+          if (str("mission")) setSiteMission(str("mission")!);
+          if (str("vision")) setSiteVision(str("vision")!);
+          if (Array.isArray(val.commitments)) {
+            const list = val.commitments
+              .filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+            if (list.length > 0) setSiteCommitments(list.join("\n"));
+          }
+        }
+        if (row.key === "project_categories" && Array.isArray(row.value)) {
+          const list = (row.value as unknown[])
+            .filter((v): v is string => typeof v === "string" && v.trim().length > 0)
+            .map((v) => v.trim());
+          if (list.length > 0) setCategories(list);
+        }
+        if (row.key === "custom_sections" && Array.isArray(row.value)) {
+          setCustomSections(row.value as CustomSectionItem[]);
         }
       }
     }
@@ -446,8 +570,11 @@ export function AdminPortalClient() {
     }
 
     if (error) {
-      setProjectFormError(error.message);
-      showNotice(`Save failed: ${error.message}`);
+      const msg = error.message.includes("projects_category_check")
+        ? "Database constraint only allows default categories right now. Run this once in Supabase SQL Editor: alter table public.projects drop constraint if exists projects_category_check;"
+        : error.message;
+      setProjectFormError(msg);
+      showNotice(`Save failed: ${msg}`);
     } else {
       showNotice(editingProjectId ? "Project updated!" : "Project added!");
       resetProjectForm();
@@ -611,6 +738,63 @@ export function AdminPortalClient() {
     showNotice("Service deleted.");
   };
 
+  const reorderServices = async (nextOrder: ServiceRow[], msg: string) => {
+    if (!supabase) return;
+    const withOrder = nextOrder.map((item, idx) => ({
+      ...item,
+      sort_order: idx + 1,
+    }));
+    setServices(withOrder);
+
+    await Promise.all(
+      withOrder.map((item) =>
+        supabase
+          .from("services")
+          .update({ sort_order: item.sort_order })
+          .eq("id", item.id)
+      )
+    );
+    showNotice(msg);
+  };
+
+  const moveService = async (
+    idx: number,
+    direction: "first" | "up" | "down"
+  ) => {
+    if (services.length < 2) return;
+    const next = [...services];
+    if (direction === "first" && idx > 0) {
+      const [picked] = next.splice(idx, 1);
+      next.unshift(picked);
+      await reorderServices(next, `Moved "${picked.title}" to #1.`);
+    } else if (direction === "up" && idx > 0) {
+      [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+      await reorderServices(next, "Updated service order.");
+    } else if (direction === "down" && idx < next.length - 1) {
+      [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+      await reorderServices(next, "Updated service order.");
+    }
+  };
+
+  const renumberServicesSequentially = async () => {
+    if (!supabase || services.length === 0) return;
+    const updated = services.map((s, idx) => ({
+      ...s,
+      number: String(idx + 1).padStart(2, "0"),
+      sort_order: idx + 1,
+    }));
+    setServices(updated);
+    await Promise.all(
+      updated.map((s) =>
+        supabase
+          .from("services")
+          .update({ number: s.number, sort_order: s.sort_order })
+          .eq("id", s.id)
+      )
+    );
+    showNotice("Renumbered services sequentially (01..).");
+  };
+
   const seedDefaultServices = async () => {
     if (!supabase) return;
     const rows = SERVICES.map((s, idx) => ({
@@ -635,17 +819,32 @@ export function AdminPortalClient() {
     if (!supabase) return;
     setSavingSettings(true);
 
+    const parsedCommitments = siteCommitments
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+
     const { error } = await supabase.from("site_settings").upsert(
       {
         key: "contact",
         value: {
+          name: siteName,
           tagline: siteTagline,
+          location: siteLocation,
           phone: sitePhone,
+          whatsapp: siteWhatsapp,
           email: siteEmail,
           instagram: siteInstagram,
-          location: siteLocation,
+          footerBio: siteFooterBio,
+          copyrightText: siteCopyright,
+          contactHeading: siteContactHeading,
+          contactSubtitle: siteContactSubtitle,
+          aboutHeading: siteAboutHeading,
+          aboutStory1: siteAboutStory1,
+          aboutStory2: siteAboutStory2,
           mission: siteMission,
           vision: siteVision,
+          commitments: parsedCommitments,
         },
         updated_at: new Date().toISOString(),
       },
@@ -653,48 +852,328 @@ export function AdminPortalClient() {
     );
 
     if (error) showNotice(`Save error: ${error.message}`);
-    else showNotice("Page text & contact details saved.");
+    else showNotice("All website contact, footer & about text updated live.");
     setSavingSettings(false);
   };
 
-  // ===== Enquiries =====
-  const toggleEnquiryRead = async (enq: EnquiryRow) => {
+  // ===== Enquiries CRM =====
+  const handleUpdateEnquiry = async (id: string, patch: EnquiryPatch) => {
+    setEnquiries((prev) =>
+      prev.map((row) => (row.id === id ? { ...row, ...patch } : row))
+    );
     if (!supabase) return;
-    await supabase
-      .from("enquiries")
-      .update({ is_read: !enq.is_read })
-      .eq("id", enq.id);
-    await loadAllAdminData();
+
+    const { error } = await supabase.from("enquiries").update(patch).eq("id", id);
+    if (!error) return;
+
+    const isMissingColumn =
+      error.code === "42703" ||
+      error.code === "PGRST204" ||
+      /column|schema cache/i.test(error.message);
+
+    if (isMissingColumn) {
+      setCrmSchemaNeedsUpgrade(true);
+      writeLocalCrmPatch(id, patch);
+      if (typeof patch.is_read === "boolean") {
+        await supabase
+          .from("enquiries")
+          .update({ is_read: patch.is_read })
+          .eq("id", id);
+      }
+      return;
+    }
+
+    showNotice(`Update error: ${error.message}`);
   };
 
-  const deleteEnquiry = async (enq: EnquiryRow) => {
+  const handleBulkMarkRead = async (ids: string[], isRead: boolean) => {
+    if (!supabase || ids.length === 0) return;
+    setEnquiries((prev) =>
+      prev.map((row) => (ids.includes(row.id) ? { ...row, is_read: isRead } : row))
+    );
+    const { error } = await supabase
+      .from("enquiries")
+      .update({ is_read: isRead })
+      .in("id", ids);
+    if (error) showNotice(`Update error: ${error.message}`);
+    else showNotice(`Marked ${ids.length} enquiry(s) as ${isRead ? "read" : "unread"}.`);
+  };
+
+  const handleDeleteEnquiryById = async (id: string) => {
     if (!supabase) return;
-    await supabase.from("enquiries").delete().eq("id", enq.id);
-    await loadAllAdminData();
+    const { error } = await supabase.from("enquiries").delete().eq("id", id);
+    if (error) {
+      showNotice(`Delete error: ${error.message}`);
+      return;
+    }
+    setEnquiries((prev) => prev.filter((row) => row.id !== id));
     showNotice("Enquiry deleted.");
   };
 
-  const exportEnquiriesCsv = () => {
-    const header = ["Date", "Name", "Phone", "Email", "Space Type", "Status", "Message"];
-    const rows = enquiries.map((e) => [
-      new Date(e.created_at).toISOString(),
-      e.name,
-      e.phone,
-      e.email ?? "",
-      e.space_type,
-      e.is_read ? "Read" : "New",
-      e.message.replace(/"/g, '""'),
-    ]);
-    const csv = [header, ...rows]
-      .map((r) => r.map((cell) => `"${cell}"`).join(","))
-      .join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `gruham-enquiries-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const handleBulkDeleteEnquiries = async (ids: string[]) => {
+    if (!supabase || ids.length === 0) return;
+    const { error } = await supabase.from("enquiries").delete().in("id", ids);
+    if (error) {
+      showNotice(`Delete error: ${error.message}`);
+      return;
+    }
+    setEnquiries((prev) => prev.filter((row) => !ids.includes(row.id)));
+    showNotice(`Deleted ${ids.length} enquiry(s).`);
+  };
+
+  const handleCreateManualEnquiry = async (
+    input: NewManualEnquiryInput
+  ): Promise<boolean> => {
+    if (!supabase) return false;
+    const fullPayload = {
+      name: input.name,
+      phone: input.phone,
+      email: input.email || null,
+      space_type: input.space_type,
+      message: input.message,
+      is_read: true,
+      stage: "contacted" as const,
+      priority: input.priority ?? ("normal" as const),
+      budget_range: input.budget_range || null,
+    };
+
+    const res = await supabase
+      .from("enquiries")
+      .insert(fullPayload)
+      .select()
+      .single();
+
+    if (!res.error && res.data) {
+      setEnquiries((prev) => [res.data as EnquiryRow, ...prev]);
+      showNotice("Walk-in / phone lead saved.");
+      return true;
+    }
+
+    const isMissingColumn =
+      res.error?.code === "42703" ||
+      res.error?.code === "PGRST204" ||
+      /column|schema cache/i.test(res.error?.message ?? "");
+
+    if (isMissingColumn) {
+      setCrmSchemaNeedsUpgrade(true);
+      const basicRes = await supabase
+        .from("enquiries")
+        .insert({
+          name: input.name,
+          phone: input.phone,
+          email: input.email || null,
+          space_type: input.space_type,
+          message: input.message,
+          is_read: true,
+        })
+        .select()
+        .single();
+
+      if (!basicRes.error && basicRes.data) {
+        const crmPatch: EnquiryPatch = {
+          stage: "contacted",
+          priority: input.priority ?? "normal",
+          budget_range: input.budget_range || null,
+        };
+        writeLocalCrmPatch((basicRes.data as EnquiryRow).id, crmPatch);
+        setEnquiries((prev) => [
+          { ...(basicRes.data as EnquiryRow), ...crmPatch },
+          ...prev,
+        ]);
+        showNotice("Lead saved to Enquiries.");
+        return true;
+      }
+    }
+
+    showNotice(`Could not save lead: ${res.error?.message ?? "Unknown error"}`);
+    return false;
+  };
+
+  // ===== Project Sections (Categories) CRUD =====
+  const persistCategories = async (next: string[], msg: string) => {
+    if (!supabase) return;
+    setSavingSectionsMeta(true);
+    const { error } = await supabase.from("site_settings").upsert({
+      key: "project_categories",
+      value: next,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) {
+      showNotice(error.message);
+    } else {
+      setCategories(next);
+      showNotice(msg);
+    }
+    setSavingSectionsMeta(false);
+  };
+
+  const handleAddProjectSection = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = newSectionName.trim();
+    if (!clean) return;
+    if (categories.some((c) => c.toLowerCase() === clean.toLowerCase())) {
+      showNotice("That section already exists.");
+      return;
+    }
+    await persistCategories([...categories, clean], `Added section "${clean}".`);
+    setNewSectionName("");
+  };
+
+  const handleRenameProjectSection = async (oldName: string) => {
+    const clean = editingCategoryValue.trim();
+    if (!clean || clean === oldName) {
+      setEditingCategoryOld(null);
+      return;
+    }
+    if (categories.some((c) => c.toLowerCase() === clean.toLowerCase())) {
+      showNotice("Another section already has that name.");
+      return;
+    }
+    if (!supabase) return;
+    setSavingSectionsMeta(true);
+
+    // Update projects using the old section name if allowed by DB
+    const { error: projErr } = await supabase
+      .from("projects")
+      .update({ category: clean })
+      .eq("category", oldName);
+
+    if (projErr && projErr.message.includes("projects_category_check")) {
+      showNotice(
+        "To rename/add custom categories in projects, run once in Supabase SQL Editor: alter table public.projects drop constraint if exists projects_category_check;"
+      );
+      setSavingSectionsMeta(false);
+      return;
+    }
+
+    const next = categories.map((c) => (c === oldName ? clean : c));
+    await persistCategories(next, `Renamed "${oldName}" to "${clean}".`);
+    if (pCategory === oldName) setPCategory(clean);
+    if (projectFilterCat === oldName) setProjectFilterCat(clean);
+    setEditingCategoryOld(null);
+    await loadAllAdminData();
+    setSavingSectionsMeta(false);
+  };
+
+  const handleDeleteProjectSection = async (name: string) => {
+    if (categories.length <= 1) {
+      showNotice("Keep at least one project section.");
+      return;
+    }
+    const next = categories.filter((c) => c !== name);
+    await persistCategories(next, `Removed section "${name}".`);
+    if (projectFilterCat === name) setProjectFilterCat("All");
+  };
+
+  // ===== Website Page Sections CRUD =====
+  const resetSectionForm = () => {
+    setEditingSectionId(null);
+    setSecPage("home");
+    setSecEyebrow("");
+    setSecTitle("");
+    setSecBody("");
+    setSecImageUrl("");
+    setSecCtaLabel("");
+    setSecCtaHref("/contact");
+    setSecPublished(true);
+  };
+
+  const persistCustomSections = async (next: CustomSectionItem[], msg: string) => {
+    if (!supabase) return false;
+    setSavingCustomSection(true);
+    const { error } = await supabase.from("site_settings").upsert({
+      key: "custom_sections",
+      value: next,
+      updated_at: new Date().toISOString(),
+    });
+    setSavingCustomSection(false);
+    if (error) {
+      showNotice(error.message);
+      return false;
+    }
+    setCustomSections(next);
+    showNotice(msg);
+    return true;
+  };
+
+  const handleSectionPhotoUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file || !supabase) return;
+    setUploadingSectionPhoto(true);
+    const ext = file.name.split(".").pop() ?? "jpg";
+    const fileName = `sections/${Date.now()}-${Math.random()
+      .toString(36)
+      .slice(2, 7)}.${ext}`;
+    const { error } = await supabase.storage
+      .from("project-photos")
+      .upload(fileName, file, { upsert: true });
+    if (error) {
+      showNotice(`Upload failed: ${error.message}`);
+    } else {
+      const { data } = supabase.storage
+        .from("project-photos")
+        .getPublicUrl(fileName);
+      setSecImageUrl(data.publicUrl);
+      showNotice("Section image uploaded.");
+    }
+    setUploadingSectionPhoto(false);
+  };
+
+  const handleSaveCustomSection = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!secTitle.trim()) return;
+    const item: CustomSectionItem = {
+      id: editingSectionId ?? `sec-${Date.now()}`,
+      page: secPage,
+      eyebrow: secEyebrow.trim(),
+      title: secTitle.trim(),
+      body: secBody.trim(),
+      image_url: secImageUrl.trim() || null,
+      cta_label: secCtaLabel.trim() || null,
+      cta_href: secCtaHref.trim() || null,
+      published: secPublished,
+      sort_order: editingSectionId
+        ? customSections.find((s) => s.id === editingSectionId)?.sort_order ??
+          customSections.length
+        : customSections.length,
+    };
+    const next = editingSectionId
+      ? customSections.map((s) => (s.id === editingSectionId ? item : s))
+      : [...customSections, item];
+    const ok = await persistCustomSections(
+      next,
+      editingSectionId ? "Section updated!" : "New page section added!"
+    );
+    if (ok) resetSectionForm();
+  };
+
+  const startEditCustomSection = (sec: CustomSectionItem) => {
+    setEditingSectionId(sec.id);
+    setSecPage(sec.page);
+    setSecEyebrow(sec.eyebrow);
+    setSecTitle(sec.title);
+    setSecBody(sec.body);
+    setSecImageUrl(sec.image_url ?? "");
+    setSecCtaLabel(sec.cta_label ?? "");
+    setSecCtaHref(sec.cta_href ?? "/contact");
+    setSecPublished(sec.published);
+  };
+
+  const toggleCustomSectionPublished = async (sec: CustomSectionItem) => {
+    const next = customSections.map((s) =>
+      s.id === sec.id ? { ...s, published: !s.published } : s
+    );
+    await persistCustomSections(
+      next,
+      sec.published ? "Section hidden from website." : "Section published."
+    );
+  };
+
+  const deleteCustomSection = async (sec: CustomSectionItem) => {
+    const next = customSections.filter((s) => s.id !== sec.id);
+    await persistCustomSections(next, "Section deleted.");
   };
 
   // ===== Admins =====
@@ -813,7 +1292,7 @@ export function AdminPortalClient() {
         <button
           type="submit"
           disabled={signingIn}
-          className="w-full rounded-full bg-[#131313]/85 backdrop-blur-xl border border-white/20 text-[#F5F5F5] py-3.5 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#6366F1] transition-colors disabled:opacity-50"
+          className="w-full rounded-t-xl rounded-b-md bg-[#131313]/85 backdrop-blur-xl border border-white/20 text-[#F5F5F5] py-3.5 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#6366F1] transition-colors disabled:opacity-50"
         >
           {signingIn ? "Signing In..." : "Sign In"}
         </button>
@@ -832,7 +1311,7 @@ export function AdminPortalClient() {
         <button
           type="button"
           onClick={handleSignOut}
-          className="rounded-full bg-[#131313] text-white px-6 py-2.5 text-xs tracking-[0.16em] uppercase"
+          className="rounded-t-xl rounded-b-md bg-[#131313] text-white px-6 py-2.5 text-xs tracking-[0.16em] uppercase"
         >
           Sign Out
         </button>
@@ -856,22 +1335,6 @@ export function AdminPortalClient() {
           ? !p.published
           : p.category === projectFilterCat;
     return matchesSearch && matchesCat;
-  });
-
-  const filteredEnquiries = enquiries.filter((item) => {
-    const matchesRead =
-      enquiryFilter === "all"
-        ? true
-        : enquiryFilter === "unread"
-          ? !item.is_read
-          : item.is_read;
-    const q = enquirySearch.toLowerCase().trim();
-    const matchesQuery =
-      !q ||
-      item.name.toLowerCase().includes(q) ||
-      item.phone.toLowerCase().includes(q) ||
-      item.message.toLowerCase().includes(q);
-    return matchesRead && matchesQuery;
   });
 
   return (
@@ -914,7 +1377,7 @@ export function AdminPortalClient() {
         <button
           type="button"
           onClick={handleSignOut}
-          className="inline-flex items-center gap-2 rounded-full bg-[#131313]/85 text-white px-5 py-2.5 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors self-start lg:self-auto"
+          className="inline-flex items-center gap-2 rounded-t-xl rounded-b-md bg-[#131313]/85 text-white px-5 py-2.5 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors self-start lg:self-auto"
         >
           <LogOut className="w-4 h-4" />
           Sign Out
@@ -928,52 +1391,70 @@ export function AdminPortalClient() {
       )}
 
       {/* Navigation Tabs */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        {[
+      <SpringPillTabs
+        groupId="admin-main-tabs"
+        ariaLabel="Admin sections"
+        value={activeTab}
+        onChange={setActiveTab}
+        className="border-b border-[#131313]/15 pb-4"
+        options={[
           {
-            id: "projects" as AdminTab,
-            label: `Projects (${projects.length})`,
-            Icon: FolderKanban,
+            id: "projects",
+            label: (
+              <>
+                <FolderKanban className="w-3.5 h-3.5" />
+                [01] Projects ({projects.length})
+              </>
+            ),
           },
           {
-            id: "services" as AdminTab,
-            label: `Services (${services.length})`,
-            Icon: Layers,
+            id: "services",
+            label: (
+              <>
+                <Layers className="w-3.5 h-3.5" />
+                [02] Services ({services.length})
+              </>
+            ),
           },
           {
-            id: "settings" as AdminTab,
-            label: "Page Text & Contact",
-            Icon: Settings,
+            id: "sections",
+            label: (
+              <>
+                <LayoutTemplate className="w-3.5 h-3.5" />
+                [03] Sections ({customSections.length})
+              </>
+            ),
           },
           {
-            id: "enquiries" as AdminTab,
-            label: `Enquiries (${enquiries.length}${unreadCount ? ` · ${unreadCount} new` : ""})`,
-            Icon: Mail,
+            id: "settings",
+            label: (
+              <>
+                <Settings className="w-3.5 h-3.5" />
+                [04] Page Text &amp; Contact
+              </>
+            ),
           },
           {
-            id: "admins" as AdminTab,
-            label: `Admins (${admins.length})`,
-            Icon: Users,
+            id: "enquiries",
+            label: (
+              <>
+                <Mail className="w-3.5 h-3.5" />
+                [05] Enquiries ({enquiries.length}
+                {unreadCount ? ` · ${unreadCount} new` : ""})
+              </>
+            ),
           },
-        ].map(({ id, label, Icon }) => {
-          const active = activeTab === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setActiveTab(id)}
-              className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs tracking-[0.14em] uppercase backdrop-blur-xl transition-colors ${
-                active
-                  ? "bg-[#131313]/85 text-white border border-white/20"
-                  : "bg-white/55 text-[#131313]/80 border border-white/60 hover:bg-white/80"
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              {label}
-            </button>
-          );
-        })}
-      </div>
+          {
+            id: "admins",
+            label: (
+              <>
+                <Users className="w-3.5 h-3.5" />
+                [06] Admins ({admins.length})
+              </>
+            ),
+          },
+        ]}
+      />
 
       {/* TAB 1: PROJECTS CRUD */}
       {activeTab === "projects" && (
@@ -1025,7 +1506,7 @@ export function AdminPortalClient() {
                   onChange={(e) => setPCategory(e.target.value as ProjectCategory)}
                   className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3 py-2.5 text-sm"
                 >
-                  {CATEGORIES.map((c) => (
+                  {categories.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
@@ -1079,7 +1560,7 @@ export function AdminPortalClient() {
                 <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
                   Project Photos (Cover First + Side Row)
                 </label>
-                <label className="inline-flex items-center gap-1.5 rounded-full bg-white/80 border border-[#131313]/15 px-3 py-1 text-[10px] uppercase tracking-wider cursor-pointer hover:border-[#6366F1]">
+                <label className="inline-flex items-center gap-1.5 rounded-t-xl rounded-b-md bg-white/80 border border-[#131313]/15 px-3 py-1 text-[10px] uppercase tracking-wider cursor-pointer hover:border-[#6366F1]">
                   <Upload className="w-3 h-3" />
                   <span>{uploadingPhoto ? "Uploading..." : "+ Add Photos"}</span>
                   <input
@@ -1101,7 +1582,7 @@ export function AdminPortalClient() {
                         alt="Cover photo"
                         className="w-full h-full object-cover"
                       />
-                      <span className="absolute bottom-1 left-1 rounded-full bg-[#6366F1] text-white px-2 py-0.5 text-[9px] uppercase tracking-wider">
+                      <span className="absolute bottom-1 left-1 rounded-t-xl rounded-b-md bg-[#6366F1] text-white px-2 py-0.5 text-[9px] uppercase tracking-wider">
                         Front
                       </span>
                     </div>
@@ -1127,7 +1608,7 @@ export function AdminPortalClient() {
                             ...prev.filter((_, i) => i !== idx),
                           ]);
                         }}
-                        className="absolute bottom-1 left-1 rounded-full bg-black/75 text-white px-2 py-0.5 text-[9px] uppercase tracking-wider opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute bottom-1 left-1 rounded-t-xl rounded-b-md bg-black/75 text-white px-2 py-0.5 text-[9px] uppercase tracking-wider opacity-0 group-hover:opacity-100 transition-opacity"
                       >
                         Front
                       </button>
@@ -1138,7 +1619,7 @@ export function AdminPortalClient() {
                             prev.filter((_, i) => i !== idx)
                           )
                         }
-                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 text-white text-[10px] flex items-center justify-center"
+                        className="absolute top-1 right-1 w-5 h-5 rounded-t-xl rounded-b-md bg-black/75 text-white text-[10px] flex items-center justify-center"
                       >
                         ×
                       </button>
@@ -1243,7 +1724,7 @@ export function AdminPortalClient() {
             <button
               type="submit"
               disabled={savingProject}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#131313]/85 text-white py-3.5 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-t-xl rounded-b-md bg-[#131313]/85 text-white py-3.5 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors disabled:opacity-50"
             >
               <Plus className="w-4 h-4" />
               {savingProject
@@ -1263,24 +1744,124 @@ export function AdminPortalClient() {
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
+                  onClick={() => setShowManageSections((prev) => !prev)}
+                  className="rounded-t-xl rounded-b-md bg-white/80 border border-[#131313]/15 text-[#131313] px-4 py-2 text-[11px] tracking-[0.14em] uppercase hover:border-[#6366F1] transition-colors"
+                >
+                  {showManageSections ? "Close Sections" : "Edit Sections"}
+                </button>
+                <button
+                  type="button"
                   onClick={createSampleProject}
-                  className="rounded-full bg-[#131313]/85 text-white px-4 py-2 text-[11px] tracking-[0.14em] uppercase hover:bg-[#6366F1] transition-colors"
+                  className="rounded-t-xl rounded-b-md bg-[#131313]/85 text-white px-4 py-2 text-[11px] tracking-[0.14em] uppercase hover:bg-[#6366F1] transition-colors"
                 >
                   + Sample Project
                 </button>
                 <button
                   type="button"
                   onClick={seedDefaultProjects}
-                  className="rounded-full bg-[#6366F1] text-white px-4 py-2 text-[11px] tracking-[0.14em] uppercase"
+                  className="rounded-t-xl rounded-b-md bg-[#6366F1] text-white px-4 py-2 text-[11px] tracking-[0.14em] uppercase"
                 >
                   Import All Concepts
                 </button>
               </div>
             </div>
 
-            {/* Search & Filter Bar */}
-            <div className="flex flex-col sm:flex-row gap-3">
-              <div className="relative flex-1">
+            {/* Inline Project Sections Manager (Add / Rename / Delete Sections) */}
+            {showManageSections && (
+              <div className="rounded-2xl bg-white/75 border border-[#131313]/12 p-5 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs tracking-[0.16em] uppercase font-semibold text-[#131313]">
+                    Manage Project Sections
+                  </p>
+                  <span className="text-[11px] text-[#525252]">
+                    Add new space categories or rename existing ones
+                  </span>
+                </div>
+
+                <form
+                  onSubmit={handleAddProjectSection}
+                  className="flex flex-col sm:flex-row gap-2.5"
+                >
+                  <input
+                    type="text"
+                    value={newSectionName}
+                    onChange={(e) => setNewSectionName(e.target.value)}
+                    placeholder="e.g. Dining, Balcony, Pooja Room"
+                    className="flex-1 rounded-xl bg-white border border-[#131313]/15 px-3.5 py-2 text-sm"
+                  />
+                  <button
+                    type="submit"
+                    disabled={savingSectionsMeta}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-t-xl rounded-b-md bg-[#131313]/90 text-white px-4 py-2 text-[11px] tracking-[0.14em] uppercase hover:bg-[#6366F1]"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add Section
+                  </button>
+                </form>
+
+                <div className="flex flex-wrap gap-2">
+                  {categories.map((cat) => (
+                    <div
+                      key={cat}
+                      className="inline-flex items-center gap-1.5 rounded-t-xl rounded-b-md bg-white border border-[#131313]/15 px-3 py-1.5 text-xs"
+                    >
+                      {editingCategoryOld === cat ? (
+                        <>
+                          <input
+                            type="text"
+                            value={editingCategoryValue}
+                            onChange={(e) => setEditingCategoryValue(e.target.value)}
+                            className="w-28 bg-black/5 rounded px-2 py-0.5 text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRenameProjectSection(cat)}
+                            disabled={savingSectionsMeta}
+                            className="rounded-t-xl rounded-b-md bg-[#6366F1] text-white px-2 py-0.5 text-[10px] uppercase"
+                          >
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingCategoryOld(null)}
+                            className="text-[10px] text-[#525252] px-1"
+                          >
+                            Cancel
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <span className="font-medium text-[#131313]">{cat}</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingCategoryOld(cat);
+                              setEditingCategoryValue(cat);
+                            }}
+                            title={`Rename ${cat}`}
+                            className="p-1 text-[#525252] hover:text-[#6366F1]"
+                          >
+                            <Pencil className="w-3 h-3" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteProjectSection(cat)}
+                            title={`Remove ${cat}`}
+                            className="p-1 text-[#525252] hover:text-red-600"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Search & Smooth Filter Pills */}
+            <div className="space-y-3">
+              <div className="relative">
                 <Search className="w-4 h-4 text-[#525252] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
@@ -1290,19 +1871,18 @@ export function AdminPortalClient() {
                   className="w-full rounded-xl bg-white/75 border border-[#131313]/15 pl-10 pr-4 py-2 text-sm"
                 />
               </div>
-              <select
+              <SpringPillTabs
+                groupId="admin-project-cat"
+                ariaLabel="Filter admin projects"
+                variant="compact"
                 value={projectFilterCat}
-                onChange={(e) => setProjectFilterCat(e.target.value)}
-                className="rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2 text-sm"
-              >
-                <option value="All">All Categories</option>
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-                <option value="Hidden">Hidden Only</option>
-              </select>
+                onChange={setProjectFilterCat}
+                options={[
+                  { id: "All", label: "All" },
+                  ...categories.map((c) => ({ id: c, label: c })),
+                  { id: "Hidden", label: "Hidden" },
+                ]}
+              />
             </div>
 
             {filteredProjects.length === 0 ? (
@@ -1328,11 +1908,11 @@ export function AdminPortalClient() {
                           <span className="font-medium text-[#131313] truncate">
                             {p.title}
                           </span>
-                          <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#131313]/10 text-[#131313]">
+                          <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-[#131313]/10 text-[#131313]">
                             {p.category}
                           </span>
                           {!p.published && (
-                            <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-900">
+                            <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-amber-500/20 text-amber-900">
                               Hidden
                             </span>
                           )}
@@ -1349,7 +1929,7 @@ export function AdminPortalClient() {
                         target="_blank"
                         rel="noopener noreferrer"
                         title="Open live page"
-                        className="p-2 rounded-full bg-white/70 border border-[#131313]/15 hover:border-[#6366F1]"
+                        className="p-2 rounded-t-xl rounded-b-md bg-white/70 border border-[#131313]/15 hover:border-[#6366F1]"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
@@ -1357,7 +1937,7 @@ export function AdminPortalClient() {
                         type="button"
                         onClick={() => toggleProjectFeatured(p)}
                         title={p.featured ? "Unfeature" : "Feature on Home"}
-                        className={`p-2 rounded-full border transition-colors ${
+                        className={`p-2 rounded-t-xl rounded-b-md border transition-colors ${
                           p.featured
                             ? "bg-[#6366F1] border-[#6366F1] text-white"
                             : "bg-white/70 border-[#131313]/15 hover:border-[#6366F1]"
@@ -1369,7 +1949,7 @@ export function AdminPortalClient() {
                         type="button"
                         onClick={() => startEditProject(p)}
                         title="Edit"
-                        className="p-2 rounded-full bg-white/70 border border-[#131313]/15 hover:border-[#6366F1]"
+                        className="p-2 rounded-t-xl rounded-b-md bg-white/70 border border-[#131313]/15 hover:border-[#6366F1]"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
@@ -1377,7 +1957,7 @@ export function AdminPortalClient() {
                         type="button"
                         onClick={() => toggleProjectPublished(p)}
                         title={p.published ? "Hide" : "Show"}
-                        className="p-2 rounded-full bg-white/70 border border-[#131313]/15 hover:border-[#6366F1]"
+                        className="p-2 rounded-t-xl rounded-b-md bg-white/70 border border-[#131313]/15 hover:border-[#6366F1]"
                       >
                         {p.published ? (
                           <Eye className="w-3.5 h-3.5" />
@@ -1390,14 +1970,14 @@ export function AdminPortalClient() {
                           <button
                             type="button"
                             onClick={() => deleteProject(p)}
-                            className="rounded-full bg-red-600 text-white px-3 py-1 text-[10px] tracking-wider uppercase"
+                            className="rounded-t-xl rounded-b-md bg-red-600 text-white px-3 py-1 text-[10px] tracking-wider uppercase"
                           >
                             Confirm
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(null)}
-                            className="rounded-full bg-white/80 border border-[#131313]/15 px-2.5 py-1 text-[10px] tracking-wider uppercase"
+                            className="rounded-t-xl rounded-b-md bg-white/80 border border-[#131313]/15 px-2.5 py-1 text-[10px] tracking-wider uppercase"
                           >
                             Cancel
                           </button>
@@ -1407,7 +1987,7 @@ export function AdminPortalClient() {
                           type="button"
                           onClick={() => setConfirmDeleteId(p.id)}
                           title="Delete"
-                          className="p-2 rounded-full bg-white/70 border border-[#131313]/15 hover:border-red-500 text-red-700"
+                          className="p-2 rounded-t-xl rounded-b-md bg-white/70 border border-[#131313]/15 hover:border-red-500 text-red-700"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1481,7 +2061,7 @@ export function AdminPortalClient() {
             <button
               type="submit"
               disabled={savingService}
-              className="w-full rounded-full bg-[#131313]/85 text-white py-3 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors"
+              className="w-full rounded-t-xl rounded-b-md bg-[#131313]/85 text-white py-3 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors"
             >
               {savingService
                 ? "Saving..."
@@ -1492,51 +2072,111 @@ export function AdminPortalClient() {
           </form>
 
           <div className="xl:col-span-7 bg-white/60 backdrop-blur-xl rounded-3xl p-7 sm:p-9 border border-white/60 shadow-lg space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="font-heading text-3xl text-[#131313]">
-                Services ({services.length})
-              </h2>
-              {services.length === 0 && (
-                <button
-                  type="button"
-                  onClick={seedDefaultServices}
-                  className="rounded-full bg-[#6366F1] text-white px-4 py-2 text-[11px] tracking-[0.14em] uppercase"
-                >
-                  Import Default 8 Services
-                </button>
-              )}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-heading text-3xl text-[#131313]">
+                  Services ({services.length})
+                </h2>
+                {services.length > 1 && (
+                  <p className="text-[11px] text-[#525252] mt-0.5">
+                    Press, hold &amp; drag any service row to change its order live
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {services.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={renumberServicesSequentially}
+                    className="rounded-t-xl rounded-b-md bg-white/80 border border-[#131313]/15 text-[#131313] px-3.5 py-2 text-[11px] tracking-[0.14em] uppercase hover:border-[#6366F1]"
+                  >
+                    Renumber 01–{String(services.length).padStart(2, "0")}
+                  </button>
+                )}
+                {services.length === 0 && (
+                  <button
+                    type="button"
+                    onClick={seedDefaultServices}
+                    className="rounded-t-xl rounded-b-md bg-[#6366F1] text-white px-4 py-2 text-[11px] tracking-[0.14em] uppercase"
+                  >
+                    Import Default 8 Services
+                  </button>
+                )}
+              </div>
             </div>
 
-            <div className="divide-y divide-[#131313]/10">
-              {services.map((s) => (
-                <div
+            <Reorder.Group
+              axis="y"
+              values={services}
+              onReorder={(next) => {
+                setServices(next);
+                servicesOrderRef.current = next;
+              }}
+              className="space-y-2.5"
+            >
+              {services.map((s, idx) => (
+                <Reorder.Item
                   key={s.id}
-                  className="py-4 flex items-center justify-between gap-3"
+                  value={s}
+                  whileDrag={{
+                    scale: 1.018,
+                    boxShadow: "0 18px 38px rgba(19,19,19,0.14)",
+                    backgroundColor: "rgba(255,255,255,0.96)",
+                  }}
+                  onDragEnd={() => {
+                    void reorderServices(
+                      servicesOrderRef.current,
+                      "Saved new service order."
+                    );
+                  }}
+                  className="rounded-2xl bg-white/70 border border-[#131313]/10 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-grab active:cursor-grabbing select-none hover:border-[#6366F1]/40 transition-colors"
                 >
-                  <div>
-                    <p className="font-medium text-[#131313]">
-                      <span className="text-[#6366F1] mr-2">{s.number}</span>
-                      {s.title}
-                      {!s.published && (
-                        <span className="ml-2 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-900">
-                          Hidden
-                        </span>
-                      )}
-                    </p>
-                    <p className="text-xs text-[#525252]">{s.summary}</p>
+                  <div className="flex items-start gap-3 min-w-0">
+                    <GripVertical className="w-4 h-4 text-[#525252]/65 shrink-0 mt-1" />
+                    <div className="min-w-0">
+                      <p className="font-medium text-[#131313]">
+                        <span className="text-[#6366F1] mr-2">{s.number}</span>
+                        {s.title}
+                        {idx === 0 && (
+                          <span className="ml-2 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-[#6366F1]/15 text-[#6366F1] font-semibold">
+                            First
+                          </span>
+                        )}
+                        {!s.published && (
+                          <span className="ml-2 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-amber-500/20 text-amber-900">
+                            Hidden
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-xs text-[#525252]">{s.summary}</p>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div
+                    onPointerDown={(e) => e.stopPropagation()}
+                    className="flex items-center gap-1.5 shrink-0"
+                  >
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => moveService(idx, "first")}
+                      title="Show First (#1)"
+                      className="p-2 rounded-t-xl rounded-b-md bg-white/85 border border-[#131313]/15 hover:border-[#6366F1] disabled:opacity-35"
+                    >
+                      <ArrowUpToLine className="w-3.5 h-3.5" />
+                    </button>
                     <button
                       type="button"
                       onClick={() => startEditService(s)}
-                      className="p-2 rounded-full bg-white/70 border border-[#131313]/15"
+                      title="Edit Service"
+                      className="p-2 rounded-t-xl rounded-b-md bg-white/85 border border-[#131313]/15 hover:border-[#6366F1]"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => toggleServicePublished(s)}
-                      className="p-2 rounded-full bg-white/70 border border-[#131313]/15"
+                      title={s.published ? "Hide" : "Show"}
+                      className="p-2 rounded-t-xl rounded-b-md bg-white/85 border border-[#131313]/15 hover:border-[#6366F1]"
                     >
                       {s.published ? (
                         <Eye className="w-3.5 h-3.5" />
@@ -1547,228 +2187,504 @@ export function AdminPortalClient() {
                     <button
                       type="button"
                       onClick={() => deleteService(s)}
-                      className="p-2 rounded-full bg-white/70 border border-[#131313]/15 text-red-700"
+                      title="Delete Service"
+                      className="p-2 rounded-t-xl rounded-b-md bg-white/85 border border-[#131313]/15 text-red-700 hover:border-red-500"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                </div>
+                </Reorder.Item>
               ))}
-            </div>
+            </Reorder.Group>
           </div>
         </div>
       )}
 
-      {/* TAB 3: PAGE TEXT & CONTACT DETAILS */}
+      {/* TAB 3: WEBSITE PAGE SECTIONS BUILDER */}
+      {activeTab === "sections" && (
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+          <form
+            onSubmit={handleSaveCustomSection}
+            className="xl:col-span-5 bg-white/60 backdrop-blur-xl rounded-3xl p-7 sm:p-9 border border-white/60 shadow-lg space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-heading text-3xl text-[#131313]">
+                {editingSectionId ? "Edit Section" : "Add New Section"}
+              </h2>
+              {editingSectionId && (
+                <button
+                  type="button"
+                  onClick={resetSectionForm}
+                  className="text-xs uppercase tracking-wider text-[#6366F1]"
+                >
+                  Cancel Edit
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  Page
+                </label>
+                <select
+                  value={secPage}
+                  onChange={(e) =>
+                    setSecPage(e.target.value as CustomSectionItem["page"])
+                  }
+                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3 py-2.5 text-sm"
+                >
+                  <option value="home">Home</option>
+                  <option value="studio">Studio</option>
+                  <option value="services">Services</option>
+                  <option value="about">About Us</option>
+                  <option value="contact">Contact</option>
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  Eyebrow Label
+                </label>
+                <input
+                  type="text"
+                  value={secEyebrow}
+                  onChange={(e) => setSecEyebrow(e.target.value)}
+                  placeholder="05 / Material Studio"
+                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3 py-2.5 text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                Section Heading *
+              </label>
+              <input
+                type="text"
+                required
+                value={secTitle}
+                onChange={(e) => setSecTitle(e.target.value)}
+                placeholder="Bespoke Finishes & Detailing"
+                className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                Body Text
+              </label>
+              <textarea
+                rows={4}
+                value={secBody}
+                onChange={(e) => setSecBody(e.target.value)}
+                placeholder="Write the section content..."
+                className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                Optional Image (Upload or URL)
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={secImageUrl}
+                  onChange={(e) => setSecImageUrl(e.target.value)}
+                  placeholder="/images/studio/living-warm-real.jpg"
+                  className="flex-1 rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                />
+                <label className="inline-flex items-center gap-1.5 rounded-t-xl rounded-b-md bg-[#131313]/85 text-white px-3.5 py-2.5 text-xs uppercase tracking-wider cursor-pointer hover:bg-[#6366F1] transition-colors shrink-0">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{uploadingSectionPhoto ? "..." : "Upload"}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleSectionPhotoUpload}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <input
+                type="text"
+                value={secCtaLabel}
+                onChange={(e) => setSecCtaLabel(e.target.value)}
+                placeholder="Button label (optional)"
+                className="rounded-xl bg-white/75 border border-[#131313]/15 px-3 py-2.5 text-sm"
+              />
+              <input
+                type="text"
+                value={secCtaHref}
+                onChange={(e) => setSecCtaHref(e.target.value)}
+                placeholder="/contact"
+                className="rounded-xl bg-white/75 border border-[#131313]/15 px-3 py-2.5 text-sm"
+              />
+            </div>
+
+            <label className="inline-flex items-center gap-2 text-xs text-[#131313]">
+              <input
+                type="checkbox"
+                checked={secPublished}
+                onChange={(e) => setSecPublished(e.target.checked)}
+              />
+              Published on website
+            </label>
+
+            <button
+              type="submit"
+              disabled={savingCustomSection}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-t-xl rounded-b-md bg-[#131313]/85 text-white py-3.5 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors disabled:opacity-50"
+            >
+              <Plus className="w-4 h-4" />
+              {savingCustomSection
+                ? "Saving..."
+                : editingSectionId
+                  ? "Update Section"
+                  : "Add Section"}
+            </button>
+          </form>
+
+          <div className="xl:col-span-7 bg-white/60 backdrop-blur-xl rounded-3xl p-7 sm:p-9 border border-white/60 shadow-lg space-y-4">
+            <h2 className="font-heading text-3xl text-[#131313]">
+              Website Sections ({customSections.length})
+            </h2>
+
+            {customSections.length === 0 ? (
+              <p className="text-sm text-[#525252] py-8 text-center">
+                No custom sections added yet. Use the form on the left to add a new section to Home, Studio, Services, About Us, or Contact.
+              </p>
+            ) : (
+              <div className="divide-y divide-[#131313]/10">
+                {customSections.map((sec) => (
+                  <div
+                    key={sec.id}
+                    className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-[#6366F1]/15 text-[#6366F1] font-semibold">
+                          {sec.page}
+                        </span>
+                        <span className="font-medium text-[#131313]">
+                          {sec.title}
+                        </span>
+                        {!sec.published && (
+                          <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-amber-500/20 text-amber-900">
+                            Hidden
+                          </span>
+                        )}
+                      </div>
+                      {sec.body && (
+                        <p className="text-xs text-[#525252] line-clamp-2">
+                          {sec.body}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => startEditCustomSection(sec)}
+                        title="Edit Section"
+                        className="p-2 rounded-t-xl rounded-b-md bg-white/70 border border-[#131313]/15 hover:border-[#6366F1]"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleCustomSectionPublished(sec)}
+                        title={sec.published ? "Hide" : "Show"}
+                        className="p-2 rounded-t-xl rounded-b-md bg-white/70 border border-[#131313]/15 hover:border-[#6366F1]"
+                      >
+                        {sec.published ? (
+                          <Eye className="w-3.5 h-3.5" />
+                        ) : (
+                          <EyeOff className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteCustomSection(sec)}
+                        title="Delete Section"
+                        className="p-2 rounded-t-xl rounded-b-md bg-white/70 border border-[#131313]/15 hover:border-red-500 text-red-700"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: PAGE TEXT & CONTACT DETAILS */}
       {activeTab === "settings" && (
         <form
           onSubmit={handleSaveSettings}
-          className="max-w-4xl bg-white/60 backdrop-blur-xl rounded-3xl p-7 sm:p-9 border border-white/60 shadow-lg space-y-5"
+          className="max-w-5xl bg-white/60 backdrop-blur-xl rounded-3xl p-7 sm:p-9 border border-white/60 shadow-lg space-y-8"
         >
-          <h2 className="font-heading text-3xl text-[#131313]">
-            Page Text &amp; Contact Details
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#131313]/10 pb-5">
+            <div>
+              <h2 className="font-heading text-3xl text-[#131313]">
+                Website Text, Contact Us, About Us &amp; Footer
+              </h2>
+              <p className="text-xs text-[#525252] mt-1">
+                Changes saved here update the bottom navbar (footer), WhatsApp button, Contact Us page, and About Us page across the whole website.
+              </p>
+            </div>
+            <button
+              type="submit"
+              disabled={savingSettings}
+              className="rounded-t-xl rounded-b-md bg-[#131313]/85 text-white px-7 py-3 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors shrink-0"
+            >
+              {savingSettings ? "Saving..." : "Save All Changes"}
+            </button>
+          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
-                Tagline
-              </label>
-              <input
-                type="text"
-                value={siteTagline}
-                onChange={(e) => setSiteTagline(e.target.value)}
-                className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
-              />
+          {/* 1. Brand & Bottom Navbar (Footer) */}
+          <div className="space-y-4">
+            <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#6366F1] font-semibold">
+              [ 01 · Brand &amp; Bottom Navbar (Footer) ]
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  Studio / Brand Name (Footer &amp; Headings)
+                </label>
+                <input
+                  type="text"
+                  value={siteName}
+                  onChange={(e) => setSiteName(e.target.value)}
+                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  Tagline (Top of Footer)
+                </label>
+                <input
+                  type="text"
+                  value={siteTagline}
+                  onChange={(e) => setSiteTagline(e.target.value)}
+                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div className="space-y-1 sm:col-span-2">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  Footer Studio Bio
+                </label>
+                <textarea
+                  rows={2}
+                  value={siteFooterBio}
+                  onChange={(e) => setSiteFooterBio(e.target.value)}
+                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div className="space-y-1 sm:col-span-2">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  Footer Bottom Copyright Text
+                </label>
+                <input
+                  type="text"
+                  value={siteCopyright}
+                  onChange={(e) => setSiteCopyright(e.target.value)}
+                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                />
+              </div>
             </div>
-            <div className="space-y-1">
-              <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
-                Location
-              </label>
-              <input
-                type="text"
-                value={siteLocation}
-                onChange={(e) => setSiteLocation(e.target.value)}
-                className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
-              />
+          </div>
+
+          {/* 2. Contact Us Page & Connect Links */}
+          <div className="space-y-4 pt-4 border-t border-[#131313]/10">
+            <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#6366F1] font-semibold">
+              [ 02 · Contact Us Page, Footer Connect &amp; WhatsApp ]
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  Studio Location (Footer, Contact &amp; About)
+                </label>
+                <input
+                  type="text"
+                  value={siteLocation}
+                  onChange={(e) => setSiteLocation(e.target.value)}
+                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  Call Phone Number (Footer &amp; Contact)
+                </label>
+                <input
+                  type="text"
+                  value={sitePhone}
+                  onChange={(e) => setSitePhone(e.target.value)}
+                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  WhatsApp Number (Floating Button &amp; Contact)
+                </label>
+                <input
+                  type="text"
+                  value={siteWhatsapp}
+                  onChange={(e) => setSiteWhatsapp(e.target.value)}
+                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  Email Address (Footer &amp; Contact)
+                </label>
+                <input
+                  type="email"
+                  value={siteEmail}
+                  onChange={(e) => setSiteEmail(e.target.value)}
+                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div className="space-y-1 sm:col-span-2">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  Instagram Handle (e.g. @Rushita_interiors)
+                </label>
+                <input
+                  type="text"
+                  value={siteInstagram}
+                  onChange={(e) => setSiteInstagram(e.target.value)}
+                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div className="space-y-1 sm:col-span-2">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  Contact Us Hero Heading
+                </label>
+                <input
+                  type="text"
+                  value={siteContactHeading}
+                  onChange={(e) => setSiteContactHeading(e.target.value)}
+                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div className="space-y-1 sm:col-span-2">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  Contact Us Subtitle
+                </label>
+                <textarea
+                  rows={2}
+                  value={siteContactSubtitle}
+                  onChange={(e) => setSiteContactSubtitle(e.target.value)}
+                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                />
+              </div>
             </div>
-            <div className="space-y-1">
-              <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
-                Phone &amp; WhatsApp
-              </label>
-              <input
-                type="text"
-                value={sitePhone}
-                onChange={(e) => setSitePhone(e.target.value)}
-                className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
-                Email
-              </label>
-              <input
-                type="email"
-                value={siteEmail}
-                onChange={(e) => setSiteEmail(e.target.value)}
-                className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
-              />
-            </div>
-            <div className="space-y-1 sm:col-span-2">
-              <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
-                Instagram Handle
-              </label>
-              <input
-                type="text"
-                value={siteInstagram}
-                onChange={(e) => setSiteInstagram(e.target.value)}
-                className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
-              />
-            </div>
-            <div className="space-y-1 sm:col-span-2">
-              <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
-                Mission Statement
-              </label>
-              <textarea
-                rows={2}
-                value={siteMission}
-                onChange={(e) => setSiteMission(e.target.value)}
-                className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
-              />
-            </div>
-            <div className="space-y-1 sm:col-span-2">
-              <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
-                Vision Statement
-              </label>
-              <textarea
-                rows={2}
-                value={siteVision}
-                onChange={(e) => setSiteVision(e.target.value)}
-                className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
-              />
+          </div>
+
+          {/* 3. About Us Page */}
+          <div className="space-y-4 pt-4 border-t border-[#131313]/10">
+            <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#6366F1] font-semibold">
+              [ 03 · About Us Story, Mission, Vision &amp; Commitments ]
+            </p>
+            <div className="grid grid-cols-1 gap-4">
+              <div className="space-y-1">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  About Us Hero Heading
+                </label>
+                <input
+                  type="text"
+                  value={siteAboutHeading}
+                  onChange={(e) => setSiteAboutHeading(e.target.value)}
+                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  About Us Story — Paragraph 1
+                </label>
+                <textarea
+                  rows={3}
+                  value={siteAboutStory1}
+                  onChange={(e) => setSiteAboutStory1(e.target.value)}
+                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  About Us Story — Paragraph 2
+                </label>
+                <textarea
+                  rows={3}
+                  value={siteAboutStory2}
+                  onChange={(e) => setSiteAboutStory2(e.target.value)}
+                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                    Mission Statement
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={siteMission}
+                    onChange={(e) => setSiteMission(e.target.value)}
+                    className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                    Vision Statement
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={siteVision}
+                    onChange={(e) => setSiteVision(e.target.value)}
+                    className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                  />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  Why Choose Us — Commitments (one per line)
+                </label>
+                <textarea
+                  rows={4}
+                  value={siteCommitments}
+                  onChange={(e) => setSiteCommitments(e.target.value)}
+                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                />
+              </div>
             </div>
           </div>
 
           <button
             type="submit"
             disabled={savingSettings}
-            className="rounded-full bg-[#131313]/85 text-white px-7 py-3 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors"
+            className="rounded-t-xl rounded-b-md bg-[#131313]/85 text-white px-7 py-3 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors"
           >
-            {savingSettings ? "Saving..." : "Save Changes"}
+            {savingSettings ? "Saving..." : "Save All Changes"}
           </button>
         </form>
       )}
 
-      {/* TAB 4: ENQUIRIES INBOX */}
+      {/* TAB 4: ENQUIRIES CRM WORKSPACE */}
       {activeTab === "enquiries" && (
-        <div className="bg-white/60 backdrop-blur-xl rounded-3xl p-7 sm:p-9 border border-white/60 shadow-lg space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <h2 className="font-heading text-3xl text-[#131313]">
-              All Enquiries ({filteredEnquiries.length})
-            </h2>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="relative">
-                <Search className="w-4 h-4 text-[#525252] absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={enquirySearch}
-                  onChange={(e) => setEnquirySearch(e.target.value)}
-                  placeholder="Search enquiries..."
-                  className="rounded-xl bg-white/75 border border-[#131313]/15 pl-9 pr-3 py-2 text-xs"
-                />
-              </div>
-              <select
-                value={enquiryFilter}
-                onChange={(e) =>
-                  setEnquiryFilter(e.target.value as "all" | "unread" | "read")
-                }
-                className="rounded-xl bg-white/75 border border-[#131313]/15 px-3 py-2 text-xs"
-              >
-                <option value="all">All</option>
-                <option value="unread">Unread Only</option>
-                <option value="read">Read</option>
-              </select>
-              {enquiries.length > 0 && (
-                <button
-                  type="button"
-                  onClick={exportEnquiriesCsv}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#131313]/85 text-white px-4 py-2 text-[11px] tracking-[0.14em] uppercase hover:bg-[#6366F1]"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  Export CSV
-                </button>
-              )}
-            </div>
-          </div>
-
-          {filteredEnquiries.length === 0 ? (
-            <p className="text-sm text-[#525252] py-6">No matching enquiries.</p>
-          ) : (
-            <div className="divide-y divide-[#131313]/10">
-              {filteredEnquiries.map((item) => (
-                <div
-                  key={item.id}
-                  className="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="font-medium text-[#131313]">
-                        {item.name}
-                      </span>
-                      <span className="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#6366F1]/15 text-[#6366F1] font-medium">
-                        {item.space_type}
-                      </span>
-                      {!item.is_read && (
-                        <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#131313] text-white">
-                          New
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-[#525252]">
-                      {item.phone} {item.email ? `· ${item.email}` : ""} ·{" "}
-                      {new Date(item.created_at).toLocaleString()}
-                    </p>
-                    <p className="text-sm text-[#131313]/90">{item.message}</p>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <a
-                      href={`tel:${item.phone}`}
-                      title="Call"
-                      className="p-2 rounded-full bg-white/70 border border-[#131313]/15 hover:border-[#6366F1]"
-                    >
-                      <Phone className="w-3.5 h-3.5" />
-                    </a>
-                    <a
-                      href={`https://wa.me/${item.phone.replace(/[^0-9]/g, "")}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="rounded-full bg-[#131313]/85 text-white px-4 py-2 text-[10px] tracking-[0.14em] uppercase hover:bg-[#6366F1] transition-colors"
-                    >
-                      WhatsApp
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => toggleEnquiryRead(item)}
-                      title={item.is_read ? "Mark Unread" : "Mark Read"}
-                      className="p-2 rounded-full bg-white/70 border border-[#131313]/15 hover:border-[#6366F1]"
-                    >
-                      <Check className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => deleteEnquiry(item)}
-                      title="Delete Enquiry"
-                      className="p-2 rounded-full bg-white/70 border border-[#131313]/15 text-red-700 hover:border-red-500"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <EnquiriesCrmTab
+          enquiries={enquiries}
+          studioName={siteName}
+          crmSchemaNeedsUpgrade={crmSchemaNeedsUpgrade}
+          onUpdateEnquiry={handleUpdateEnquiry}
+          onBulkMarkRead={handleBulkMarkRead}
+          onDeleteEnquiry={handleDeleteEnquiryById}
+          onBulkDeleteEnquiries={handleBulkDeleteEnquiries}
+          onCreateManualEnquiry={handleCreateManualEnquiry}
+          onNotify={showNotice}
+        />
       )}
 
       {/* TAB 5: ADMINS */}
@@ -1796,7 +2712,7 @@ export function AdminPortalClient() {
             <button
               type="submit"
               disabled={addingAdmin}
-              className="rounded-full bg-[#131313]/85 text-white px-6 py-2.5 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors disabled:opacity-50"
+              className="rounded-t-xl rounded-b-md bg-[#131313]/85 text-white px-6 py-2.5 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors disabled:opacity-50"
             >
               {addingAdmin ? "Adding..." : "+ Add Admin"}
             </button>
@@ -1822,7 +2738,7 @@ export function AdminPortalClient() {
                   <button
                     type="button"
                     onClick={() => handleRemoveAdmin(adm)}
-                    className="rounded-full bg-white/70 border border-[#131313]/15 px-3.5 py-1.5 text-[10px] uppercase tracking-wider text-red-700 hover:border-red-500"
+                    className="rounded-t-xl rounded-b-md bg-white/70 border border-[#131313]/15 px-3.5 py-1.5 text-[10px] uppercase tracking-wider text-red-700 hover:border-red-500"
                   >
                     Remove
                   </button>

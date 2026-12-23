@@ -159,7 +159,7 @@ async function LiveProjectDetail({
             </p>
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-xl border border-white/25 text-[#F5F5F5] px-6 py-3 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#6366F1]/80 transition-colors"
+              className="inline-flex items-center gap-2 rounded-t-xl rounded-b-md bg-white/15 backdrop-blur-xl border border-white/25 text-[#F5F5F5] px-6 py-3 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#6366F1]/80 transition-colors"
             >
               Enquire About This Concept
               <ArrowRight className="w-4 h-4" />

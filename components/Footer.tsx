@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BRAND } from "@/lib/site-data";
+import type { LiveSiteSettings } from "@/lib/live-data";
 import { Mail, Phone, MapPin, ArrowUpRight } from "lucide-react";
 
 function InstagramIcon({ className }: { className?: string }) {
@@ -24,9 +25,23 @@ function InstagramIcon({ className }: { className?: string }) {
   );
 }
 
-export function Footer() {
+export function Footer({ settings }: { settings?: LiveSiteSettings }) {
   const pathname = usePathname();
   if (pathname?.startsWith("/projects")) return null;
+
+  const tagline = settings?.tagline ?? BRAND.tagline;
+  const name = settings?.name ?? BRAND.name;
+  const location = settings?.location ?? BRAND.location;
+  const phoneDisplay = settings?.phoneDisplay ?? BRAND.phoneDisplay;
+  const phoneRaw = settings?.phoneRaw ?? BRAND.phoneRaw;
+  const email = settings?.email ?? BRAND.email;
+  const instagramHandle = settings?.instagramHandle ?? BRAND.instagramHandle;
+  const instagramUrl = settings?.instagramUrl ?? BRAND.instagramUrl;
+  const footerBio =
+    settings?.footerBio ??
+    `Residential and commercial interior architecture in ${location}, shaped around real needs, context and budget.`;
+  const copyrightText =
+    settings?.copyrightText ?? `© 2026 ${name}. All rights reserved.`;
 
   return (
     <footer className="relative bg-[#0D0C0A]/75 backdrop-blur-2xl text-[#F5F4F0] pt-20 pb-12 border-t border-white/15 shadow-[0_-10px_40px_rgba(0,0,0,0.12)]">
@@ -35,14 +50,13 @@ export function Footer() {
           {/* Oversized editorial brand block */}
           <div className="md:col-span-6 space-y-5">
             <p className="text-[11px] tracking-[0.26em] uppercase text-[#a5b4fc]">
-              {BRAND.tagline}
+              {tagline}
             </p>
             <h2 className="font-heading text-4xl sm:text-5xl lg:text-6xl leading-[1.02] text-[#F5F4F0]">
-              {BRAND.name}
+              {name}
             </h2>
             <p className="text-sm text-[#F5F4F0]/65 max-w-md leading-relaxed">
-              Residential and commercial interior architecture in{" "}
-              {BRAND.location}, shaped around real needs, context and budget.
+              {footerBio}
             </p>
           </div>
 
@@ -80,35 +94,35 @@ export function Footer() {
             <ul className="space-y-3 text-sm text-[#F5F4F0]/75">
               <li className="flex items-center gap-2.5">
                 <MapPin className="w-4 h-4 text-[#a5b4fc] shrink-0" />
-                <span>{BRAND.location}</span>
+                <span>{location}</span>
               </li>
               <li>
                 <a
-                  href={`tel:${BRAND.phoneRaw}`}
+                  href={`tel:${phoneRaw}`}
                   className="flex items-center gap-2.5 hover:text-[#F5F4F0] transition-colors"
                 >
                   <Phone className="w-4 h-4 text-[#a5b4fc] shrink-0" />
-                  <span>{BRAND.phoneDisplay}</span>
+                  <span>{phoneDisplay}</span>
                 </a>
               </li>
               <li>
                 <a
-                  href={`mailto:${BRAND.email}`}
+                  href={`mailto:${email}`}
                   className="flex items-center gap-2.5 hover:text-[#F5F4F0] transition-colors"
                 >
                   <Mail className="w-4 h-4 text-[#a5b4fc] shrink-0" />
-                  <span>{BRAND.email}</span>
+                  <span>{email}</span>
                 </a>
               </li>
               <li>
                 <a
-                  href={BRAND.instagramUrl}
+                  href={instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2.5 hover:text-[#F5F4F0] transition-colors"
                 >
                   <InstagramIcon className="w-4 h-4 text-[#a5b4fc] shrink-0" />
-                  <span>{BRAND.instagramHandle}</span>
+                  <span>{instagramHandle}</span>
                   <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
                 </a>
               </li>
@@ -117,10 +131,7 @@ export function Footer() {
         </div>
 
         <div className="pt-8 sm:pr-36 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#F5F4F0]/55">
-          <p>© 2026 {BRAND.name}. All rights reserved.</p>
-          <p>
-            {BRAND.domain} · All current portfolio visuals are design concepts.
-          </p>
+          <p>{copyrightText}</p>
         </div>
       </div>
     </footer>

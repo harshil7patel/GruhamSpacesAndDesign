@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export function ProjectPhotoCarousel({
@@ -36,7 +37,7 @@ export function ProjectPhotoCarousel({
               type="button"
               onClick={prev}
               aria-label="Previous photo"
-              className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#131313]/55 backdrop-blur-xl border border-white/25 text-white flex items-center justify-center hover:bg-[#6366F1]/85 transition-colors"
+              className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-t-xl rounded-b-md bg-[#131313]/55 backdrop-blur-xl border border-white/25 text-white flex items-center justify-center hover:bg-[#6366F1]/85 transition-colors"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -44,7 +45,7 @@ export function ProjectPhotoCarousel({
               type="button"
               onClick={next}
               aria-label="Next photo"
-              className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#131313]/55 backdrop-blur-xl border border-white/25 text-white flex items-center justify-center hover:bg-[#6366F1]/85 transition-colors"
+              className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-t-xl rounded-b-md bg-[#131313]/55 backdrop-blur-xl border border-white/25 text-white flex items-center justify-center hover:bg-[#6366F1]/85 transition-colors"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -62,12 +63,19 @@ export function ProjectPhotoCarousel({
               key={`${url}-${idx}`}
               type="button"
               onClick={() => setIndex(idx)}
-              className={`relative w-24 sm:w-28 aspect-[16/10] shrink-0 rounded-xl overflow-hidden border transition-all ${
+              className={`relative w-24 sm:w-28 aspect-[16/10] shrink-0 rounded-xl overflow-hidden transition-opacity ${
                 idx === index
-                  ? "border-[#6366F1] ring-2 ring-[#6366F1]/40 opacity-100"
-                  : "border-white/60 opacity-60 hover:opacity-100"
+                  ? "opacity-100"
+                  : "border border-white/60 opacity-60 hover:opacity-100"
               }`}
             >
+              {idx === index && (
+                <motion.span
+                  layoutId="carousel-thumb-ring"
+                  transition={{ type: "spring", stiffness: 320, damping: 30 }}
+                  className="pointer-events-none absolute inset-0 z-10 rounded-xl ring-2 ring-[#6366F1] border-2 border-[#6366F1]"
+                />
+              )}
               <Image
                 src={url}
                 alt={`${title} thumbnail ${idx + 1}`}

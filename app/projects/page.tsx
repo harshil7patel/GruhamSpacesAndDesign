@@ -1,7 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { getLiveDbProjectsOnly } from "@/lib/live-data";
+import {
+  getLiveDbProjectsOnly,
+  getLiveProjectCategories,
+} from "@/lib/live-data";
 import { ProjectsBrowser } from "@/components/ProjectsBrowser";
 import { ProjectsComingSoon } from "@/components/ProjectsComingSoon";
 
@@ -13,13 +16,16 @@ export const metadata: Metadata = {
 
 async function LiveProjectsContent() {
   await connection();
-  const dbProjects = await getLiveDbProjectsOnly();
+  const [dbProjects, categories] = await Promise.all([
+    getLiveDbProjectsOnly(),
+    getLiveProjectCategories(),
+  ]);
 
   if (dbProjects.length === 0) {
     return <ProjectsComingSoon />;
   }
 
-  return <ProjectsBrowser projects={dbProjects} />;
+  return <ProjectsBrowser projects={dbProjects} categories={categories} />;
 }
 
 export default function ProjectsPage() {

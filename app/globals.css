@@ -296,3 +296,221 @@ h4,
   color: #131313;
   transform: translateX(0.25rem);
 }
+
+/* Global smooth spring-like button micro-motion across website & admin portal */
+@media (prefers-reduced-motion: no-preference) {
+  button:not(.nav-close-btn):not(.no-kinetic) {
+    transition:
+      transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.26s ease;
+  }
+
+  button:not(.nav-close-btn):not(.no-kinetic):not(:disabled):hover {
+    transform: translateY(-1.5px);
+  }
+
+  button:not(.nav-close-btn):not(.no-kinetic):not(:disabled):active {
+    transform: scale(0.965);
+  }
+}
+
+/* ===== Apple Liquid Glass Switcher ===== */
+@keyframes scaleToggle {
+  0% {
+    scale: 1 1;
+  }
+  50% {
+    scale: 1.1 1;
+  }
+  100% {
+    scale: 1 1;
+  }
+}
+
+@keyframes scaleToggle2 {
+  0% {
+    scale: 1 1;
+  }
+  50% {
+    scale: 1.2 1;
+  }
+  100% {
+    scale: 1 1;
+  }
+}
+
+@keyframes scaleToggle3 {
+  0% {
+    scale: 1 1;
+  }
+  50% {
+    scale: 1.1 1;
+  }
+  100% {
+    scale: 1 1;
+  }
+}
+
+.switcher {
+  --c-glass: #bbbbbc;
+  --c-light: #ffffff;
+  --c-dark: #000000;
+  --c-content: #222222;
+  --c-action: #131313;
+  --glass-reflex-dark: 1;
+  --glass-reflex-light: 1;
+  --c: var(--c-content);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 176px;
+  height: 46px;
+  box-sizing: border-box;
+  padding: 5px;
+  margin: 0;
+  border: none;
+  border-radius: 99em;
+  background-color: color-mix(in srgb, var(--c-glass) 16%, transparent);
+  backdrop-filter: blur(10px) saturate(180%);
+  -webkit-backdrop-filter: blur(10px) saturate(180%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--c-light) calc(var(--glass-reflex-light) * 18%), transparent),
+    inset 1.5px 2px 0px -1.5px color-mix(in srgb, var(--c-light) calc(var(--glass-reflex-light) * 90%), transparent),
+    inset -1.5px -1.5px 0px -1.5px color-mix(in srgb, var(--c-light) calc(var(--glass-reflex-light) * 75%), transparent),
+    inset -1px -4px 4px -3px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 12%), transparent),
+    0px 4px 14px 0px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 10%), transparent);
+  transition: background-color 400ms cubic-bezier(1, 0, 0.4, 1), box-shadow 400ms cubic-bezier(1, 0, 0.4, 1);
+}
+
+.switcher--binary {
+  width: 112px;
+  height: 40px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.switcher--dark {
+  --c-glass: #222224;
+  --c-light: #ffffff;
+  --c-dark: #000000;
+  --c-content: #f5f5f5;
+  --c-action: #ffffff;
+  --glass-reflex-light: 0.35;
+  --glass-reflex-dark: 1.4;
+}
+
+.switcher__legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  border: 0;
+  padding: 0;
+  white-space: nowrap;
+  clip-path: inset(100%);
+  clip: rect(0 0 0 0);
+  overflow: hidden;
+}
+
+.switcher__filter {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.switcher__input {
+  clip: rect(0 0 0 0);
+  clip-path: inset(100%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.switcher__icon {
+  display: block;
+  width: 17px;
+  height: 17px;
+  color: var(--c);
+  transition: scale 200ms cubic-bezier(0.5, 0, 0, 1), color 200ms ease;
+}
+
+.switcher__option {
+  --c: var(--c-content);
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1 1 0;
+  height: 100%;
+  border-radius: 99em;
+  cursor: pointer;
+  transition: all 160ms;
+}
+
+.switcher__option:hover .switcher__icon {
+  scale: 1.15;
+}
+
+.switcher__option:has(input:checked) {
+  --c: var(--c-action);
+  cursor: auto;
+}
+
+.switcher::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  z-index: 1;
+  display: block;
+  width: calc((100% - 8px) / 3);
+  height: calc(100% - 8px);
+  border-radius: 99em;
+  background-color: color-mix(in srgb, var(--c-glass) 36%, rgba(255, 255, 255, 0.72));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--c-light) calc(var(--glass-reflex-light) * 35%), transparent),
+    inset 1.5px 2.5px 0px -1.5px color-mix(in srgb, var(--c-light) calc(var(--glass-reflex-light) * 95%), transparent),
+    inset -1.5px -2px 0px -1.5px color-mix(in srgb, var(--c-light) calc(var(--glass-reflex-light) * 80%), transparent),
+    0px 3px 8px 0px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 12%), transparent);
+  transition:
+    background-color 400ms cubic-bezier(1, 0, 0.4, 1),
+    box-shadow 400ms cubic-bezier(1, 0, 0.4, 1),
+    translate 400ms cubic-bezier(1, 0, 0.4, 1);
+}
+
+.switcher--binary::after {
+  width: calc((100% - 8px) / 2);
+}
+
+.switcher--dark::after {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.switcher:has(input[data-option="1"]:checked)::after {
+  translate: 0 0;
+  transform-origin: right;
+  animation: scaleToggle 440ms ease;
+}
+
+.switcher:has(input[data-option="2"]:checked)::after {
+  translate: 100% 0;
+  transform-origin: left;
+  animation: scaleToggle2 440ms ease;
+}
+
+.switcher:has(input[data-option="3"]:checked)::after {
+  translate: 200% 0;
+  transform-origin: left;
+  animation: scaleToggle3 440ms ease;
+}

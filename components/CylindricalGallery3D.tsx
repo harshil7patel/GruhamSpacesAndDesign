@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import * as THREE from "three";
 import { useReducedMotion } from "framer-motion";
 import { ProjectCategory, ProjectItem } from "@/lib/site-data";
+import { ViewModeToggle } from "@/components/ViewModeToggle";
 
 const THEME_BY_CATEGORY: Record<
-  ProjectCategory,
+  string,
   { base: string; glowA: string; glowB: string }
 > = {
   Living: {
@@ -431,29 +432,13 @@ export function CylindricalGallery3D({
       </div>
 
       {onViewModeChange && (
-        <div className="absolute bottom-7 left-6 sm:left-10 z-20 flex flex-col gap-1 text-[11px] tracking-[0.18em] uppercase">
-          <button
-            type="button"
-            onClick={() => onViewModeChange("gallery")}
-            className={`text-left transition-colors ${
-              viewMode === "gallery"
-                ? "text-white font-medium"
-                : "text-white/45 hover:text-white/80"
-            }`}
-          >
-            {viewMode === "gallery" ? "[•]" : "[ ]"} Gallery
-          </button>
-          <button
-            type="button"
-            onClick={() => onViewModeChange("list")}
-            className={`text-left transition-colors ${
-              viewMode === "list"
-                ? "text-white font-medium"
-                : "text-white/45 hover:text-white/80"
-            }`}
-          >
-            {viewMode === "list" ? "[•]" : "[ ]"} List
-          </button>
+        <div className="absolute bottom-7 left-6 sm:left-10 z-20">
+          <ViewModeToggle
+            groupId="gallery-3d-view"
+            value={viewMode}
+            onChange={onViewModeChange}
+            tone="dark"
+          />
         </div>
       )}
     </div>

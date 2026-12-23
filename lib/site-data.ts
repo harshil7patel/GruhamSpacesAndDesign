@@ -3,22 +3,16 @@ export const BRAND = {
   tagline: "Design. Build. Transform.",
   location: "Vadodara, Gujarat",
   domain: "rushitainteriors.in",
-  phoneDisplay: "+91 63537 45922",
-  phoneRaw: "+916353745922",
-  whatsappUrl: "https://wa.me/916353745922",
+  phoneDisplay: "+91 92657 34738",
+  phoneRaw: "+919265734738",
+  whatsappUrl: "https://wa.me/919265734738",
   email: "rushitainteriors@gmail.com",
   instagramHandle: "@Rushita_interiors",
   instagramUrl: "https://instagram.com/Rushita_interiors",
   logoPath: "/assets/logo.png",
 };
 
-export type ProjectCategory =
-  | "Living"
-  | "Kitchen"
-  | "Bedroom"
-  | "Wardrobe"
-  | "TV unit"
-  | "Commercial";
+export type ProjectCategory = string;
 
 export type ProjectStatus = "Design concept" | "Completed project";
 

@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { ContactForm } from "@/components/ContactForm";
 import { getLiveSiteSettings } from "@/lib/live-data";
+import { GlossaryBackdrop } from "@/components/GlossaryShell";
+import { CustomSectionsBlock } from "@/components/CustomSectionsBlock";
+import { Reveal } from "@/components/MotionPrimitives";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
 function InstagramIcon({ className }: { className?: string }) {
@@ -35,20 +38,25 @@ async function LiveContactContent() {
   const settings = await getLiveSiteSettings();
 
   return (
-    <div className="pt-28 sm:pt-36 pb-24">
-      <div className="max-w-7xl mx-auto px-6 space-y-14">
-        <div className="max-w-3xl space-y-4">
-          <p className="text-xs tracking-[0.22em] uppercase text-[#837C48] font-medium">
-            Contact · {settings.location}
-          </p>
-          <h1 className="font-heading text-5xl sm:text-6xl text-[#2F1C18]">
-            Let&apos;s create your space.
-          </h1>
-          <p className="text-base text-[#5B4742] leading-relaxed">
-            Reach out for residential interiors, commercial spaces, or property
-            broker partnerships in {settings.location}.
-          </p>
-        </div>
+    <div className="pt-28 sm:pt-36 pb-24 relative">
+      <GlossaryBackdrop />
+      <div className="max-w-7xl mx-auto px-6 pb-12">
+        <Reveal>
+          <div className="max-w-3xl space-y-4">
+            <p className="font-mono text-[11px] tracking-[0.24em] uppercase text-[#6366F1] font-semibold">
+              [ Contact · {settings.location} ]
+            </p>
+            <h1 className="font-heading text-5xl sm:text-7xl text-[#131313] leading-[0.95]">
+              {settings.contactHeading}
+            </h1>
+            <p className="text-base text-[#525252] leading-relaxed">
+              {settings.contactSubtitle}
+            </p>
+          </div>
+        </Reveal>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-6 pt-6 space-y-14">
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Enquiry Form */}
@@ -74,7 +82,7 @@ async function LiveContactContent() {
                       Call Us
                     </p>
                     <p className="text-base text-[#F3F3EE] group-hover:text-[#B8A24C] transition-colors">
-                      {settings.phoneDisplay}
+                      {settings.whatsappDisplay}
                     </p>
                   </div>
                 </a>
@@ -91,7 +99,7 @@ async function LiveContactContent() {
                       WhatsApp
                     </p>
                     <p className="text-base text-[#F3F3EE] group-hover:text-[#B8A24C] transition-colors">
-                      {settings.phoneDisplay}
+                      {settings.whatsappDisplay}
                     </p>
                   </div>
                 </a>
@@ -142,6 +150,8 @@ async function LiveContactContent() {
           </div>
         </div>
       </div>
+
+      <CustomSectionsBlock page="contact" />
     </div>
   );
 }

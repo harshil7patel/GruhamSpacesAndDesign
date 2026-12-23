@@ -6,6 +6,9 @@ import { connection } from "next/server";
 import { ArrowRight, Check } from "lucide-react";
 import { BRAND } from "@/lib/site-data";
 import { getLiveServices, getLiveSiteSettings } from "@/lib/live-data";
+import { GlossaryBackdrop } from "@/components/GlossaryShell";
+import { CustomSectionsBlock } from "@/components/CustomSectionsBlock";
+import { Reveal, StaggerItem } from "@/components/MotionPrimitives";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -38,70 +41,74 @@ async function LiveServicesContent() {
   ]);
 
   return (
-    <div className="pt-28 sm:pt-36 pb-24">
-      <div className="max-w-7xl mx-auto px-6 space-y-20">
+    <div className="pt-28 sm:pt-36 pb-24 relative">
+      <GlossaryBackdrop />
+      <div className="max-w-7xl mx-auto px-6 pb-12">
         {/* Header */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 space-y-5">
-            <p className="text-xs tracking-[0.22em] uppercase text-[#837C48] font-medium">
-              Services · {settings.location}
-            </p>
-            <h1 className="font-heading text-5xl sm:text-6xl text-[#2F1C18] leading-[1.05]">
-              Thoughtful interiors, planned from concept to coordination.
-            </h1>
-            <p className="text-base text-[#5B4742] leading-relaxed max-w-2xl">
-              Whether you are shaping a residence or a commercial space, our
-              services cover every stage—from AutoCAD 2D drawings and 3D
-              visualisation to material guidance, estimation and site-aligned
-              coordination.
-            </p>
-          </div>
-          <div className="lg:col-span-5">
-            <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-[#141210]/10 bg-[#E9E7E0]">
-              <Image
-                src="/images/studio/commercial-atelier.jpg"
-                alt="2D and 3D interior design capabilities"
-                fill
-                sizes="(max-width: 1024px) 100vw, 40vw"
-                className="object-cover"
-              />
-              <span className="absolute bottom-3 left-3 rounded-full bg-[#0D0C0A]/85 text-[#F5F4F0] px-3 py-1 text-[10px] tracking-[0.16em] uppercase">
-                Design concept
-              </span>
+        <Reveal>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7 space-y-5">
+              <p className="font-mono text-[11px] tracking-[0.24em] uppercase text-[#6366F1] font-semibold">
+                [ Services · {settings.location} ]
+              </p>
+              <h1 className="font-heading text-5xl sm:text-7xl text-[#131313] leading-[0.95]">
+                Thoughtful interiors, planned from concept to coordination.
+              </h1>
+              <p className="text-base text-[#525252] leading-relaxed max-w-2xl">
+                Whether you are shaping a residence or a commercial space, our
+                services cover every stage—from AutoCAD 2D drawings and 3D
+                visualisation to material guidance, estimation and site-aligned
+                coordination.
+              </p>
             </div>
-          </div>
-        </div>
-
-        {/* 8 Core Services */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {services.map((service) => (
-            <div
-              key={service.number}
-              className="bg-white/55 backdrop-blur-xl rounded-2xl p-8 border border-white/60 shadow-[0_8px_32px_rgba(19,19,19,0.06)] space-y-4"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs tracking-[0.2em] text-[#B8A24C] font-semibold">
-                  {service.number}
+            <div className="lg:col-span-5">
+              <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-white/60 bg-[#E9E7E0] shadow-xl">
+                <Image
+                  src="/images/studio/commercial-atelier.jpg"
+                  alt="2D and 3D interior design capabilities"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="object-cover"
+                />
+                <span className="absolute bottom-3 left-3 rounded-full bg-[#0D0C0A]/85 text-[#F5F4F0] px-3 py-1 text-[10px] tracking-[0.16em] uppercase">
+                  Design concept
                 </span>
               </div>
-              <h2 className="font-heading text-3xl text-[#2F1C18]">
-                {service.title}
-              </h2>
-              <p className="text-sm sm:text-base text-[#5B4742] leading-relaxed">
-                {service.summary}
-              </p>
-              <ul className="pt-2 space-y-2 border-t border-[#2F1C18]/10">
-                {service.details.map((detail) => (
-                  <li
-                    key={detail}
-                    className="flex items-center gap-2.5 text-sm text-[#2F1C18]/85"
-                  >
-                    <Check className="w-4 h-4 text-[#837C48] shrink-0" />
-                    <span>{detail}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
+          </div>
+        </Reveal>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-6 pt-6 space-y-20">
+        {/* 8 Core Services */}
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {services.map((service, idx) => (
+            <StaggerItem key={service.number} index={idx}>
+              <div className="group h-full bg-white/55 backdrop-blur-xl rounded-2xl p-8 border border-white/60 shadow-[0_8px_32px_rgba(19,19,19,0.06)] hover:border-[#6366F1]/50 transition-all space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs tracking-[0.2em] text-[#6366F1] font-semibold">
+                    [{service.number}]
+                  </span>
+                </div>
+                <h2 className="font-heading text-3xl text-[#131313] group-hover:text-[#6366F1] transition-colors">
+                  {service.title}
+                </h2>
+                <p className="text-sm sm:text-base text-[#525252] leading-relaxed">
+                  {service.summary}
+                </p>
+                <ul className="pt-2 space-y-2 border-t border-[#131313]/10">
+                  {service.details.map((detail) => (
+                    <li
+                      key={detail}
+                      className="flex items-center gap-2.5 text-sm text-[#131313]/85"
+                    >
+                      <Check className="w-4 h-4 text-[#6366F1] shrink-0" />
+                      <span>{detail}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </StaggerItem>
           ))}
         </section>
 
@@ -156,7 +163,7 @@ async function LiveServicesContent() {
               <div className="pt-2">
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-xl border border-white/25 text-[#F5F5F5] px-6 py-3 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#6366F1]/80 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-t-xl rounded-b-md bg-white/15 backdrop-blur-xl border border-white/25 text-[#F5F5F5] px-6 py-3 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#6366F1]/80 transition-colors"
                 >
                   Explore a Partnership
                   <ArrowRight className="w-4 h-4" />
@@ -166,6 +173,8 @@ async function LiveServicesContent() {
           </div>
         </section>
       </div>
+
+      <CustomSectionsBlock page="services" />
     </div>
   );
 }

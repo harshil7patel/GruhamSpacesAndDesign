@@ -7,7 +7,7 @@ export async function POST(request: Request) {
     const name = String(body?.name ?? "").trim();
     const phone = String(body?.phone ?? "").trim();
     const email = String(body?.email ?? "").trim();
-    const spaceType = String(body?.spaceType ?? "Residential").trim();
+    const spaceType = String(body?.spaceType ?? "").trim();
     const message = String(body?.message ?? "").trim();
     const website = String(body?.website ?? "").trim(); // Honeypot
 
@@ -26,6 +26,13 @@ export async function POST(request: Request) {
     if (phone.length < 6 || phone.length > 40) {
       return NextResponse.json(
         { error: "Please enter a valid phone or WhatsApp number." },
+        { status: 400 }
+      );
+    }
+
+    if (spaceType.length < 1 || spaceType.length > 100) {
+      return NextResponse.json(
+        { error: "Please choose or enter an enquiry topic." },
         { status: 400 }
       );
     }

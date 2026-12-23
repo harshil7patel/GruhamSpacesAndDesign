@@ -12,6 +12,8 @@ import { WalkthroughHero } from "@/components/WalkthroughHero";
 import { EditorialProjectIndex } from "@/components/EditorialProjectIndex";
 import { CylindricalGallery3D } from "@/components/CylindricalGallery3D";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
+import { GlossaryBackdrop } from "@/components/GlossaryShell";
+import { CustomSectionsBlock } from "@/components/CustomSectionsBlock";
 import { Reveal, StaggerItem } from "@/components/MotionPrimitives";
 
 async function LiveHomeContent() {
@@ -29,12 +31,13 @@ async function LiveHomeContent() {
     projects.find((p) => p.beforeImage && p.afterImage) ?? PROJECTS[0];
 
   return (
-    <div>
+    <div className="relative">
+      <GlossaryBackdrop />
       {/* 1. Continuous Camera-Pan Walkthrough Hero */}
       <WalkthroughHero />
 
       {/* 2. Architectural Manifesto Band */}
-      <section className="py-24 sm:py-32 bg-[#F5F5F5]/80">
+      <section className="py-24 sm:py-32 bg-transparent">
         <div className="max-w-7xl mx-auto px-6">
           <Reveal>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
@@ -63,7 +66,7 @@ async function LiveHomeContent() {
                     </p>
                     <Link
                       href="/studio"
-                      className="inline-flex items-center gap-2 text-xs tracking-[0.18em] uppercase text-[#141210] border-b border-[#141210] pb-1 hover:text-[#6366F1] hover:border-[#6366F1] transition-colors"
+                      className="inline-flex items-center gap-2 text-xs tracking-[0.18em] uppercase font-semibold text-[#131313] border-b-2 border-[#6366F1]/45 pb-1 hover:text-[#6366F1] hover:border-[#6366F1] transition-colors"
                     >
                       Explore Our Studio &amp; Process
                       <ArrowRight className="w-4 h-4" />
@@ -100,7 +103,7 @@ async function LiveHomeContent() {
 
       {/* 4. Interactive Before / After Slider */}
       {livingTransform?.beforeImage && livingTransform?.afterImage && (
-        <section className="py-24 sm:py-32 bg-[#F5F5F5]/80">
+        <section className="py-24 sm:py-32 bg-transparent">
           <div className="max-w-7xl mx-auto px-6 space-y-10">
             <Reveal>
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
@@ -146,7 +149,7 @@ async function LiveHomeContent() {
               </div>
               <Link
                 href="/services"
-                className="inline-flex items-center gap-2 text-xs tracking-[0.18em] uppercase text-[#141210] border-b border-[#141210] pb-1 hover:text-[#6366F1] hover:border-[#6366F1] transition-colors self-start md:self-auto"
+                className="inline-flex items-center gap-2 text-xs tracking-[0.18em] uppercase font-semibold text-[#131313] border-b-2 border-[#6366F1]/45 pb-1 hover:text-[#6366F1] hover:border-[#6366F1] transition-colors self-start md:self-auto"
               >
                 Explore Services &amp; Broker Partnership
                 <ArrowRight className="w-4 h-4" />
@@ -157,11 +160,11 @@ async function LiveHomeContent() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {services.map((service, idx) => (
               <StaggerItem key={service.number} index={idx}>
-                <div className="h-full bg-white/55 backdrop-blur-xl rounded-2xl p-6 border border-white/60 shadow-[0_8px_32px_rgba(19,19,19,0.06)] hover:bg-white/75 hover:border-[#6366F1]/40 transition-all space-y-3">
+                <div className="group h-full bg-white/55 backdrop-blur-xl rounded-2xl p-6 border border-white/60 shadow-[0_8px_32px_rgba(19,19,19,0.06)] hover:bg-white/75 hover:border-[#6366F1]/40 transition-all space-y-3">
                   <span className="text-xs tracking-[0.2em] text-[#C6A464] font-semibold">
                     {service.number}
                   </span>
-                  <h3 className="font-heading text-2xl text-[#141210]">
+                  <h3 className="font-heading text-2xl text-[#141210] group-hover:text-[#6366F1] transition-colors">
                     {service.title}
                   </h3>
                   <p className="text-sm text-[#5A554E] leading-relaxed">
@@ -173,6 +176,8 @@ async function LiveHomeContent() {
           </div>
         </div>
       </section>
+
+      <CustomSectionsBlock page="home" />
 
       {/* 6. Obsidian Glass Enquiry CTA */}
       <section className="py-24 sm:py-32 bg-[#0D0C0A]/90 backdrop-blur-2xl text-[#F5F4F0] border-t border-white/10">
@@ -192,7 +197,7 @@ async function LiveHomeContent() {
             <div className="pt-6 flex flex-wrap items-center justify-center gap-4">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-xl border border-white/25 text-[#F5F4F0] px-7 py-3.5 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#6366F1]/80 transition-colors"
+                className="inline-flex items-center gap-2 rounded-t-xl rounded-b-md bg-white/15 backdrop-blur-xl border border-white/25 text-[#F5F4F0] px-7 py-3.5 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#6366F1]/80 transition-colors"
               >
                 Start an Enquiry
                 <ArrowRight className="w-4 h-4" />
@@ -201,7 +206,7 @@ async function LiveHomeContent() {
                 href={settings.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-white/5 backdrop-blur-xl border border-white/25 text-[#F5F4F0] px-7 py-3.5 text-xs tracking-[0.16em] uppercase hover:bg-white/15 transition-colors"
+                className="inline-flex items-center gap-2 rounded-t-xl rounded-b-md bg-white/5 backdrop-blur-xl border border-white/25 text-[#F5F4F0] px-7 py-3.5 text-xs tracking-[0.16em] uppercase hover:bg-white/15 transition-colors"
               >
                 WhatsApp {settings.phoneDisplay}
               </a>
