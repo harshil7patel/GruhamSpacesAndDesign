@@ -15,6 +15,7 @@ import {
 import { ArrowRight } from "lucide-react";
 import { BRAND } from "@/lib/site-data";
 import { HouseWalkthrough3D } from "@/components/HouseWalkthrough3D";
+import { GlowingEffect } from "@/components/ui/glowing-effect";
 import type Lenis from "lenis";
 
 interface RoomStation {
@@ -225,8 +226,19 @@ export function WalkthroughHero() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-2xl bg-[#131313]/58 backdrop-blur-xl border border-white/15 p-5 sm:p-6 shadow-2xl space-y-3"
+              className="relative rounded-2xl bg-[#131313]/48 backdrop-blur-2xl border border-white/20 p-5 sm:p-6 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.18)] space-y-3"
             >
+              <GlowingEffect
+                blur={2}
+                spread={26}
+                proximity={48}
+                inactiveZone={0.2}
+                borderWidth={1.25}
+                intensity={0.38}
+                variant="gruham"
+                glow
+                disabled={false}
+              />
               {active.id === "exterior" ? (
                 <>
                   <div className="space-y-1.5 text-xs sm:text-[13px] text-white/90">

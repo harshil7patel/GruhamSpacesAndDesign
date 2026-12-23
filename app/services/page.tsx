@@ -8,6 +8,7 @@ import { BRAND } from "@/lib/site-data";
 import { getLiveServices, getLiveSiteSettings } from "@/lib/live-data";
 import { GlossaryBackdrop } from "@/components/GlossaryShell";
 import { CustomSectionsBlock } from "@/components/CustomSectionsBlock";
+import { FloatingGlassBox } from "@/components/FloatingGlassBox";
 import { Reveal, StaggerItem } from "@/components/MotionPrimitives";
 
 export const metadata: Metadata = {
@@ -62,18 +63,20 @@ async function LiveServicesContent() {
               </p>
             </div>
             <div className="lg:col-span-5">
-              <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-white/60 bg-[#E9E7E0] shadow-xl">
-                <Image
-                  src="/images/studio/commercial-atelier.jpg"
-                  alt="2D and 3D interior design capabilities"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-cover"
-                />
-                <span className="absolute bottom-3 left-3 rounded-full bg-[#0D0C0A]/85 text-[#F5F4F0] px-3 py-1 text-[10px] tracking-[0.16em] uppercase">
-                  Design concept
-                </span>
-              </div>
+              <FloatingGlassBox>
+                <div className="relative aspect-[4/3] overflow-hidden bg-[#E9E7E0]">
+                  <Image
+                    src="/images/studio/commercial-atelier.jpg"
+                    alt="2D and 3D interior design capabilities"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                    className="object-cover"
+                  />
+                  <span className="absolute bottom-3 left-3 rounded-full bg-[#0D0C0A]/85 text-[#F5F4F0] px-3 py-1 text-[10px] tracking-[0.16em] uppercase">
+                    Design concept
+                  </span>
+                </div>
+              </FloatingGlassBox>
             </div>
           </div>
         </Reveal>
@@ -84,7 +87,7 @@ async function LiveServicesContent() {
         <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {services.map((service, idx) => (
             <StaggerItem key={service.number} index={idx}>
-              <div className="group h-full bg-white/55 backdrop-blur-xl rounded-2xl p-8 border border-white/60 shadow-[0_8px_32px_rgba(19,19,19,0.06)] hover:border-[#6366F1]/50 transition-all space-y-4">
+              <FloatingGlassBox className="h-full" innerClassName="p-8 space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs tracking-[0.2em] text-[#6366F1] font-semibold">
                     [{service.number}]
@@ -107,13 +110,17 @@ async function LiveServicesContent() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </FloatingGlassBox>
             </StaggerItem>
           ))}
         </section>
 
         {/* Property Broker Partnership (from Broker Brochure PDF) */}
-        <section className="rounded-3xl bg-[#0D0C0A]/85 backdrop-blur-2xl border border-white/15 text-[#F5F4F0] p-8 sm:p-12 lg:p-14 space-y-10 shadow-2xl">
+        <FloatingGlassBox
+          tone="dark"
+          hoverLift={false}
+          innerClassName="p-8 sm:p-12 lg:p-14 space-y-10"
+        >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-6 space-y-4">
               <p className="text-[11px] tracking-[0.24em] uppercase text-[#C6A464]">
@@ -171,7 +178,7 @@ async function LiveServicesContent() {
               </div>
             </div>
           </div>
-        </section>
+        </FloatingGlassBox>
       </div>
 
       <CustomSectionsBlock page="services" />

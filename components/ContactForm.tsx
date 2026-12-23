@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, CheckCircle2, ChevronDown } from "lucide-react";
+import { FloatingGlassBox } from "@/components/FloatingGlassBox";
 
 const TOPIC_OPTIONS = [
   {
@@ -152,7 +153,7 @@ export function ContactForm() {
 
   if (submitted) {
     return (
-      <div className="bg-white/60 backdrop-blur-xl rounded-2xl p-8 sm:p-10 border border-white/70 shadow-[0_8px_32px_rgba(19,19,19,0.06)] space-y-4 text-center">
+      <FloatingGlassBox hoverLift={false} innerClassName="p-8 sm:p-10 space-y-4 text-center">
         <CheckCircle2 className="w-10 h-10 text-[#6366F1] mx-auto" />
         <h2 className="font-heading text-3xl text-[#131313]">
           Thank you, {name || "friend"}.
@@ -175,16 +176,17 @@ export function ContactForm() {
         >
           Send Another Enquiry
         </button>
-      </div>
+      </FloatingGlassBox>
     );
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      noValidate
-      className="bg-white/60 backdrop-blur-xl rounded-2xl p-7 sm:p-10 border border-white/70 shadow-[0_8px_32px_rgba(19,19,19,0.06)] space-y-5"
-    >
+    <FloatingGlassBox hoverLift={false} allowOverflow>
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="p-7 sm:p-10 space-y-5"
+      >
       <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[#131313]/10 pb-4">
         <div className="space-y-1">
           <h2 className="font-heading text-3xl sm:text-4xl text-[#131313]">
@@ -401,6 +403,7 @@ export function ContactForm() {
       >
         {submitting ? "Sending..." : "Send Enquiry"}
       </button>
-    </form>
+      </form>
+    </FloatingGlassBox>
   );
 }

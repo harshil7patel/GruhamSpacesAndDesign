@@ -6,6 +6,7 @@ import Image from "next/image";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { ProjectItem } from "@/lib/site-data";
+import { FloatingGlassBox } from "@/components/FloatingGlassBox";
 
 export function EditorialProjectIndex({
   projects,
@@ -72,41 +73,40 @@ export function EditorialProjectIndex({
 
       {/* Right: Sticky editorial preview frame */}
       <div className="lg:col-span-5 lg:sticky lg:top-28">
-        <Link
-          href={`/projects/${activeProject.slug}`}
-          className="block group rounded-2xl overflow-hidden bg-[#0D0C0A] border border-[#141210]/10 shadow-xl"
-        >
-          <div className="relative aspect-[4/3] overflow-hidden">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeProject.slug}
-                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0.4, scale: 1.03 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0.4 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-0"
-              >
-                <Image
-                  src={activeProject.image}
-                  alt={activeProject.title}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-              </motion.div>
-            </AnimatePresence>
-            <span className="absolute top-4 left-4 rounded-full bg-[#0D0C0A]/80 backdrop-blur-md text-[#F5F4F0] px-3.5 py-1 text-[10px] tracking-[0.16em] uppercase">
-              {activeProject.status}
-            </span>
-          </div>
-          <div className="p-6 text-[#F5F4F0] space-y-2">
-            <p className="text-[11px] tracking-[0.2em] uppercase text-[#C6A464]">
-              {activeProject.category}
-            </p>
-            <p className="text-sm text-[#F5F4F0]/80 leading-relaxed">
-              {activeProject.summary}
-            </p>
-          </div>
+        <Link href={`/projects/${activeProject.slug}`} className="block">
+          <FloatingGlassBox tone="dark">
+            <div className="relative aspect-[4/3] overflow-hidden">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeProject.slug}
+                  initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0.4, scale: 1.03 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0.4 }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0"
+                >
+                  <Image
+                    src={activeProject.image}
+                    alt={activeProject.title}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                </motion.div>
+              </AnimatePresence>
+              <span className="absolute top-4 left-4 rounded-full bg-[#0D0C0A]/80 backdrop-blur-md text-[#F5F4F0] px-3.5 py-1 text-[10px] tracking-[0.16em] uppercase">
+                {activeProject.status}
+              </span>
+            </div>
+            <div className="p-6 text-[#F5F4F0] space-y-2">
+              <p className="text-[11px] tracking-[0.2em] uppercase text-[#C6A464]">
+                {activeProject.category}
+              </p>
+              <p className="text-sm text-[#F5F4F0]/80 leading-relaxed">
+                {activeProject.summary}
+              </p>
+            </div>
+          </FloatingGlassBox>
         </Link>
       </div>
     </div>

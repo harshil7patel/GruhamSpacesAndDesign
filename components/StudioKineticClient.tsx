@@ -7,6 +7,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
 import { BRAND, PROCESS_STEPS } from "@/lib/site-data";
 import { SpringPillTabs } from "@/components/SpringPillTabs";
+import { FloatingGlassBox } from "@/components/FloatingGlassBox";
 
 const PHILOSOPHY = [
   {
@@ -166,18 +167,19 @@ export function StudioKineticClient() {
                   initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.08, duration: 0.45 }}
-                  className="group bg-white/60 backdrop-blur-xl rounded-2xl p-8 border border-white/70 shadow-[0_8px_32px_rgba(19,19,19,0.06)] hover:border-[#6366F1]/50 transition-all space-y-4"
                 >
-                  <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.2em] uppercase text-[#6366F1]">
-                    <span>[{item.number}]</span>
-                    <span className="text-[#525252]">{item.tag}</span>
-                  </div>
-                  <h2 className="font-heading text-4xl text-[#131313] group-hover:text-[#6366F1] transition-colors">
-                    {item.title}
-                  </h2>
-                  <p className="text-sm text-[#525252] leading-relaxed">
-                    {item.desc}
-                  </p>
+                  <FloatingGlassBox className="h-full" innerClassName="p-8 space-y-4">
+                    <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.2em] uppercase text-[#6366F1]">
+                      <span>[{item.number}]</span>
+                      <span className="text-[#525252]">{item.tag}</span>
+                    </div>
+                    <h2 className="font-heading text-4xl text-[#131313] group-hover:text-[#6366F1] transition-colors">
+                      {item.title}
+                    </h2>
+                    <p className="text-sm text-[#525252] leading-relaxed">
+                      {item.desc}
+                    </p>
+                  </FloatingGlassBox>
                 </motion.div>
               ))}
             </motion.div>
@@ -191,9 +193,9 @@ export function StudioKineticClient() {
               animate={{ opacity: 1, y: 0 }}
               exit={shouldReduceMotion ? undefined : { opacity: 0, y: -10 }}
               transition={{ duration: 0.35 }}
-              className="bg-white/60 backdrop-blur-xl rounded-3xl border border-white/70 shadow-[0_8px_32px_rgba(19,19,19,0.06)] divide-y divide-[#131313]/10 overflow-hidden"
             >
-              {PROCESS_STEPS.map((item, idx) => {
+              <FloatingGlassBox hoverLift={false} innerClassName="divide-y divide-[#131313]/10">
+                {PROCESS_STEPS.map((item, idx) => {
                 const isOpen = hoveredStep === idx;
                 return (
                   <div
@@ -228,6 +230,7 @@ export function StudioKineticClient() {
                   </div>
                 );
               })}
+              </FloatingGlassBox>
             </motion.div>
           )}
 
@@ -243,10 +246,7 @@ export function StudioKineticClient() {
             >
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 {MATERIALS.map((mat) => (
-                  <div
-                    key={mat.code}
-                    className="rounded-2xl overflow-hidden bg-white/60 backdrop-blur-xl border border-white/70 shadow-lg"
-                  >
+                  <FloatingGlassBox key={mat.code} className="h-full">
                     <div className="relative aspect-[3/2]">
                       <Image
                         src={mat.image}
@@ -267,7 +267,7 @@ export function StudioKineticClient() {
                         {mat.items}
                       </p>
                     </div>
-                  </div>
+                  </FloatingGlassBox>
                 ))}
               </div>
               <p className="font-mono text-xs text-[#525252] text-center">
@@ -287,7 +287,7 @@ export function StudioKineticClient() {
               transition={{ duration: 0.35 }}
               className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start"
             >
-              <div className="lg:col-span-6 bg-white/60 backdrop-blur-xl rounded-3xl p-8 border border-white/70 shadow-lg space-y-6">
+              <FloatingGlassBox className="lg:col-span-6" innerClassName="p-8 space-y-6">
                 <p className="font-mono text-[11px] tracking-[0.22em] uppercase text-[#6366F1]">
                   [ Client Workflow ]
                 </p>
@@ -307,9 +307,9 @@ export function StudioKineticClient() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </FloatingGlassBox>
 
-              <div className="lg:col-span-6 bg-[#131313]/85 backdrop-blur-2xl text-[#F5F5F5] rounded-3xl p-8 border border-white/15 shadow-xl space-y-6">
+              <FloatingGlassBox tone="dark" className="lg:col-span-6" innerClassName="p-8 space-y-6">
                 <p className="font-mono text-[11px] tracking-[0.22em] uppercase text-[#a5b4fc]">
                   [ Project Planning &amp; Quotation ]
                 </p>
@@ -337,7 +337,7 @@ export function StudioKineticClient() {
                   Book a Consultation
                   <ArrowRight className="w-4 h-4" />
                 </Link>
-              </div>
+              </FloatingGlassBox>
             </motion.div>
           )}
         </AnimatePresence>

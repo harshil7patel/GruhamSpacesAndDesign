@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { ArrowRight } from "lucide-react";
 import { getLiveCustomSections, CustomSectionItem } from "@/lib/live-data";
+import { FloatingGlassBox } from "@/components/FloatingGlassBox";
 import { Reveal } from "@/components/MotionPrimitives";
 
 export async function CustomSectionsBlock({
@@ -17,7 +18,7 @@ export async function CustomSectionsBlock({
     <div className="max-w-7xl mx-auto px-6 py-12 space-y-12">
       {sections.map((sec) => (
         <Reveal key={sec.id}>
-          <section className="bg-white/60 backdrop-blur-xl rounded-3xl p-8 sm:p-12 border border-white/60 shadow-[0_8px_32px_rgba(19,19,19,0.06)]">
+          <FloatingGlassBox innerClassName="p-8 sm:p-12">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               <div
                 className={
@@ -63,7 +64,7 @@ export async function CustomSectionsBlock({
                 </div>
               )}
             </div>
-          </section>
+          </FloatingGlassBox>
         </Reveal>
       ))}
     </div>

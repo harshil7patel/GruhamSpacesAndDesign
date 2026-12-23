@@ -8,6 +8,7 @@ import { VALUES } from "@/lib/site-data";
 import { getLiveSiteSettings } from "@/lib/live-data";
 import { GlossaryBackdrop } from "@/components/GlossaryShell";
 import { CustomSectionsBlock } from "@/components/CustomSectionsBlock";
+import { FloatingGlassBox } from "@/components/FloatingGlassBox";
 import { Reveal, StaggerItem } from "@/components/MotionPrimitives";
 
 export const metadata: Metadata = {
@@ -64,23 +65,23 @@ async function LiveAboutContent() {
 
         {/* Mission & Vision */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="bg-[#0D0C0A]/85 backdrop-blur-2xl border border-white/15 text-[#F5F4F0] rounded-2xl p-8 sm:p-10 space-y-4 shadow-xl">
+          <FloatingGlassBox tone="dark" innerClassName="p-8 sm:p-10 space-y-4">
             <p className="text-[11px] tracking-[0.22em] uppercase text-[#C6A464]">
               Our Mission
             </p>
             <h2 className="font-heading text-3xl sm:text-4xl text-[#F5F4F0]">
               {settings.mission}
             </h2>
-          </div>
+          </FloatingGlassBox>
 
-          <div className="bg-white/55 backdrop-blur-xl text-[#141210] rounded-2xl p-8 sm:p-10 border border-white/60 shadow-[0_8px_32px_rgba(19,19,19,0.06)] space-y-4">
+          <FloatingGlassBox innerClassName="p-8 sm:p-10 space-y-4">
             <p className="text-[11px] tracking-[0.22em] uppercase text-[#2546F0] font-semibold">
               Our Vision
             </p>
             <h2 className="font-heading text-3xl sm:text-4xl text-[#141210]">
               {settings.vision}
             </h2>
-          </div>
+          </FloatingGlassBox>
         </section>
 
         {/* Core Values */}
@@ -97,7 +98,7 @@ async function LiveAboutContent() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
             {VALUES.map((val, idx) => (
               <StaggerItem key={val.number} index={idx}>
-                <div className="group h-full bg-white/55 backdrop-blur-xl rounded-2xl p-6 border border-white/60 shadow-[0_8px_32px_rgba(19,19,19,0.06)] hover:border-[#6366F1]/50 transition-all space-y-3">
+                <FloatingGlassBox className="h-full" innerClassName="p-6 space-y-3">
                   <span className="font-mono text-xs tracking-[0.2em] text-[#6366F1] font-semibold">
                     [{val.number}]
                   </span>
@@ -107,14 +108,17 @@ async function LiveAboutContent() {
                   <p className="text-sm text-[#525252] leading-relaxed">
                     {val.desc}
                   </p>
-                </div>
+                </FloatingGlassBox>
               </StaggerItem>
             ))}
           </div>
         </section>
 
         {/* Why Choose Us */}
-        <section className="bg-white/55 backdrop-blur-xl rounded-2xl p-8 sm:p-12 border border-white/60 shadow-[0_8px_32px_rgba(19,19,19,0.06)] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <FloatingGlassBox
+          hoverLift={false}
+          innerClassName="p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+        >
           <div className="lg:col-span-6 space-y-4">
             <p className="text-xs tracking-[0.22em] uppercase text-[#837C48] font-medium">
               Why Choose {settings.name}
@@ -144,7 +148,7 @@ async function LiveAboutContent() {
               </Link>
             </div>
           </div>
-        </section>
+        </FloatingGlassBox>
       </div>
 
       <CustomSectionsBlock page="about" />

@@ -14,6 +14,7 @@ import { CylindricalGallery3D } from "@/components/CylindricalGallery3D";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { GlossaryBackdrop } from "@/components/GlossaryShell";
 import { CustomSectionsBlock } from "@/components/CustomSectionsBlock";
+import { FloatingGlassBox } from "@/components/FloatingGlassBox";
 import { Reveal, StaggerItem } from "@/components/MotionPrimitives";
 
 async function LiveHomeContent() {
@@ -84,7 +85,7 @@ async function LiveHomeContent() {
         <CylindricalGallery3D projects={projects.slice(0, 10)} scrollLocked />
       </section>
 
-      <section className="py-24 sm:py-32 bg-white/30 backdrop-blur-sm border-y border-[#131313]/10">
+      <section className="py-24 sm:py-32 bg-white/15 backdrop-blur-[2px] border-y border-[#131313]/10">
         <div className="max-w-7xl mx-auto px-6 space-y-14">
           <Reveal>
             <div className="space-y-3">
@@ -135,7 +136,7 @@ async function LiveHomeContent() {
       )}
 
       {/* 5. Services Architectural Grid */}
-      <section className="py-24 sm:py-32 bg-white/30 backdrop-blur-sm border-t border-[#141210]/10">
+      <section className="py-24 sm:py-32 bg-white/15 backdrop-blur-[2px] border-t border-[#141210]/10">
         <div className="max-w-7xl mx-auto px-6 space-y-14">
           <Reveal>
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -160,7 +161,7 @@ async function LiveHomeContent() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {services.map((service, idx) => (
               <StaggerItem key={service.number} index={idx}>
-                <div className="group h-full bg-white/55 backdrop-blur-xl rounded-2xl p-6 border border-white/60 shadow-[0_8px_32px_rgba(19,19,19,0.06)] hover:bg-white/75 hover:border-[#6366F1]/40 transition-all space-y-3">
+                <FloatingGlassBox className="h-full" innerClassName="p-6 space-y-3">
                   <span className="text-xs tracking-[0.2em] text-[#C6A464] font-semibold">
                     {service.number}
                   </span>
@@ -170,7 +171,7 @@ async function LiveHomeContent() {
                   <p className="text-sm text-[#5A554E] leading-relaxed">
                     {service.summary}
                   </p>
-                </div>
+                </FloatingGlassBox>
               </StaggerItem>
             ))}
           </div>

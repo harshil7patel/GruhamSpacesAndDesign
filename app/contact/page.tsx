@@ -5,6 +5,7 @@ import { ContactForm } from "@/components/ContactForm";
 import { getLiveSiteSettings } from "@/lib/live-data";
 import { GlossaryBackdrop } from "@/components/GlossaryShell";
 import { CustomSectionsBlock } from "@/components/CustomSectionsBlock";
+import { FloatingGlassBox } from "@/components/FloatingGlassBox";
 import { Reveal } from "@/components/MotionPrimitives";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
@@ -66,7 +67,7 @@ async function LiveContactContent() {
 
           {/* Direct Contact Details */}
           <div className="lg:col-span-5 space-y-5">
-            <div className="bg-[#0D0C0A]/85 backdrop-blur-2xl border border-white/15 text-[#F5F4F0] rounded-2xl p-8 space-y-6 shadow-xl">
+            <FloatingGlassBox tone="dark" innerClassName="p-8 space-y-6">
               <p className="text-[11px] tracking-[0.22em] uppercase text-[#C6A464]">
                 Direct Channels
               </p>
@@ -146,7 +147,7 @@ async function LiveContactContent() {
                   </div>
                 </div>
               </div>
-            </div>
+            </FloatingGlassBox>
           </div>
         </div>
       </div>
