@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Reorder } from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Reorder, useDragControls } from "framer-motion";
 import { createClient } from "@/lib/supabase/client";
 import { FloatingGlassBox } from "@/components/FloatingGlassBox";
 import { SpringPillTabs } from "@/components/SpringPillTabs";
@@ -108,6 +108,34 @@ function writeLocalCrmPatch(id: string, patch: EnquiryPatch) {
   } catch {
     // Ignore storage quota errors
   }
+}
+
+function HandleReorderItem<T>({
+  value,
+  onDragEnd,
+  children,
+}: {
+  value: T;
+  onDragEnd: () => void;
+  children: (startDrag: (e: React.PointerEvent) => void) => ReactNode;
+}) {
+  const controls = useDragControls();
+  return (
+    <Reorder.Item
+      value={value}
+      dragListener={false}
+      dragControls={controls}
+      whileDrag={{
+        scale: 1.015,
+        boxShadow: "0 18px 38px rgba(0,0,0,0.45)",
+        backgroundColor: "rgba(28, 21, 16, 0.96)",
+      }}
+      onDragEnd={onDragEnd}
+      className="rounded-2xl bg-white/[0.04] border border-white/12 px-3.5 sm:px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 select-none hover:border-[#818CF8]/45 transition-colors"
+    >
+      {children((e) => controls.start(e))}
+    </Reorder.Item>
+  );
 }
 
 const DEFAULT_CATEGORIES = PROJECT_CATEGORIES.filter(
@@ -1449,12 +1477,20 @@ export function AdminPortalClient() {
   const renderProjectRowBody = (
     p: ProjectRow,
     positionIdx: number,
-    showHandle: boolean
+    showHandle: boolean,
+    onStartDrag?: (e: React.PointerEvent) => void
   ) => (
     <>
       <div className="flex items-center gap-3 min-w-0">
         {showHandle && (
-          <GripVertical className="w-4 h-4 text-white/45 shrink-0" />
+          <button
+            type="button"
+            onPointerDown={onStartDrag}
+            aria-label={`Drag to reorder ${p.title}`}
+            className="touch-none p-1 -ml-1 text-white/45 hover:text-white cursor-grab active:cursor-grabbing shrink-0"
+          >
+            <GripVertical className="w-4 h-4" />
+          </button>
         )}
         <span className="font-mono text-xs font-semibold text-[#818CF8] w-5 shrink-0">
           {String(positionIdx + 1).padStart(2, "0")}
@@ -1493,7 +1529,7 @@ export function AdminPortalClient() {
 
       <div
         onPointerDown={(e) => e.stopPropagation()}
-        className="flex items-center gap-1.5 shrink-0"
+        className="flex flex-wrap items-center gap-1.5 shrink-0"
       >
         <button
           type="button"
@@ -1577,12 +1613,12 @@ export function AdminPortalClient() {
   );
 
   return (
-    <div className="w-full max-w-[1600px] mx-auto px-2 sm:px-6 space-y-9">
+    <div className="w-full max-w-[1600px] mx-auto px-0 sm:px-6 space-y-7 sm:space-y-9">
       {/* Header Bar */}
       <FloatingGlassBox
         tone="dark"
         hoverLift={false}
-        innerClassName="p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+        innerClassName="p-5 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6"
       >
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] uppercase text-[#C6A464] font-semibold">
@@ -1748,7 +1784,7 @@ export function AdminPortalClient() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Category
@@ -1921,7 +1957,7 @@ export function AdminPortalClient() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Before Photo URL (optional)
@@ -2171,24 +2207,18 @@ export function AdminPortalClient() {
                 className="space-y-3"
               >
                 {projects.map((p, idx) => (
-                  <Reorder.Item
+                  <HandleReorderItem
                     key={p.id}
                     value={p}
-                    whileDrag={{
-                      scale: 1.015,
-                      boxShadow: "0 18px 38px rgba(0,0,0,0.45)",
-                      backgroundColor: "rgba(28, 21, 16, 0.96)",
-                    }}
                     onDragEnd={() => {
                       void reorderProjects(
                         projectsOrderRef.current,
                         "Saved new project order."
                       );
                     }}
-                    className="rounded-2xl bg-white/[0.04] border border-white/12 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-grab active:cursor-grabbing select-none hover:border-[#818CF8]/45 transition-colors"
                   >
-                    {renderProjectRowBody(p, idx, true)}
-                  </Reorder.Item>
+                    {(startDrag) => renderProjectRowBody(p, idx, true, startDrag)}
+                  </HandleReorderItem>
                 ))}
               </Reorder.Group>
             ) : (
@@ -2241,7 +2271,7 @@ export function AdminPortalClient() {
                   )}
                 </div>
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <input
                 type="text"
                 value={sNumber}
@@ -2343,85 +2373,90 @@ export function AdminPortalClient() {
               className="space-y-3"
             >
               {services.map((s, idx) => (
-                <Reorder.Item
+                <HandleReorderItem
                   key={s.id}
                   value={s}
-                  whileDrag={{
-                    scale: 1.015,
-                    boxShadow: "0 18px 38px rgba(0,0,0,0.45)",
-                    backgroundColor: "rgba(28, 21, 16, 0.96)",
-                  }}
                   onDragEnd={() => {
                     void reorderServices(
                       servicesOrderRef.current,
                       "Saved new service order."
                     );
                   }}
-                  className="rounded-2xl bg-white/[0.04] border border-white/12 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-grab active:cursor-grabbing select-none hover:border-[#818CF8]/45 transition-colors"
                 >
-                  <div className="flex items-start gap-3 min-w-0">
-                    <GripVertical className="w-4 h-4 text-white/45 shrink-0 mt-1" />
-                    <div className="min-w-0">
-                      <p className="font-medium text-[#F5F4F0]">
-                        <span className="text-[#818CF8] mr-2">{s.number}</span>
-                        {s.title}
-                        {idx === 0 && (
-                          <span className="ml-2 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-[#6366F1]/25 text-[#A5B4FC] font-semibold">
-                            First
-                          </span>
-                        )}
-                        {!s.published && (
-                          <span className="ml-2 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-amber-500/20 text-amber-200">
-                            Hidden
-                          </span>
-                        )}
-                      </p>
-                      <p className="text-xs text-white/55">{s.summary}</p>
-                    </div>
-                  </div>
-                  <div
-                    onPointerDown={(e) => e.stopPropagation()}
-                    className="flex items-center gap-1.5 shrink-0"
-                  >
-                    <button
-                      type="button"
-                      disabled={idx === 0}
-                      onClick={() => moveService(idx, "first")}
-                      title="Show First (#1)"
-                      className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] hover:border-[#818CF8] disabled:opacity-30"
-                    >
-                      <ArrowUpToLine className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => startEditService(s)}
-                      title="Edit Service"
-                      className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] hover:border-[#818CF8]"
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleServicePublished(s)}
-                      title={s.published ? "Hide" : "Show"}
-                      className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] hover:border-[#818CF8]"
-                    >
-                      {s.published ? (
-                        <Eye className="w-3.5 h-3.5" />
-                      ) : (
-                        <EyeOff className="w-3.5 h-3.5" />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => deleteService(s)}
-                      title="Delete Service"
-                      className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-red-400 hover:border-red-400"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </Reorder.Item>
+                  {(startDrag) => (
+                    <>
+                      <div className="flex items-start gap-3 min-w-0">
+                        <button
+                          type="button"
+                          onPointerDown={startDrag}
+                          aria-label={`Drag to reorder ${s.title}`}
+                          className="touch-none p-1 -ml-1 mt-0.5 text-white/45 hover:text-white cursor-grab active:cursor-grabbing shrink-0"
+                        >
+                          <GripVertical className="w-4 h-4" />
+                        </button>
+                        <div className="min-w-0">
+                          <p className="font-medium text-[#F5F4F0]">
+                            <span className="text-[#818CF8] mr-2">{s.number}</span>
+                            {s.title}
+                            {idx === 0 && (
+                              <span className="ml-2 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-[#6366F1]/25 text-[#A5B4FC] font-semibold">
+                                First
+                              </span>
+                            )}
+                            {!s.published && (
+                              <span className="ml-2 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-amber-500/20 text-amber-200">
+                                Hidden
+                              </span>
+                            )}
+                          </p>
+                          <p className="text-xs text-white/55">{s.summary}</p>
+                        </div>
+                      </div>
+                      <div
+                        onPointerDown={(e) => e.stopPropagation()}
+                        className="flex flex-wrap items-center gap-1.5 shrink-0"
+                      >
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => moveService(idx, "first")}
+                          title="Show First (#1)"
+                          className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] hover:border-[#818CF8] disabled:opacity-30"
+                        >
+                          <ArrowUpToLine className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => startEditService(s)}
+                          title="Edit Service"
+                          className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] hover:border-[#818CF8]"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleServicePublished(s)}
+                          title={s.published ? "Hide" : "Show"}
+                          className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] hover:border-[#818CF8]"
+                        >
+                          {s.published ? (
+                            <Eye className="w-3.5 h-3.5" />
+                          ) : (
+                            <EyeOff className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteService(s)}
+                          title="Delete Service"
+                          className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-red-400 hover:border-red-400"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </HandleReorderItem>
               ))}
             </Reorder.Group>
             </FloatingGlassBox>
@@ -2459,7 +2494,7 @@ export function AdminPortalClient() {
                   )}
                 </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Page
@@ -2544,7 +2579,7 @@ export function AdminPortalClient() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 type="text"
                 value={secCtaLabel}

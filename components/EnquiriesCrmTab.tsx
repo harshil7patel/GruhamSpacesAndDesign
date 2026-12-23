@@ -634,7 +634,7 @@ export function EnquiriesCrmTab({
               onClick={() =>
                 setViewFilter((prev) => (prev === card.id ? "all" : card.id))
               }
-              className={`text-left rounded-t-2xl rounded-b-xl p-5 backdrop-blur-xl border transition-all ${
+              className={`text-left rounded-t-2xl rounded-b-xl p-4 sm:p-5 backdrop-blur-xl border transition-all ${
                 active
                   ? "bg-[#6366F1]/25 text-white border-[#818CF8]/60 shadow-lg"
                   : "bg-[#16110D]/75 hover:bg-[#1E1711]/90 text-[#F5F4F0] border-white/14 shadow-sm"
@@ -1356,7 +1356,7 @@ export function EnquiriesCrmTab({
                   <p className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                     Lead Priority
                   </p>
-                  <div className="grid grid-cols-4 gap-1.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                     {PRIORITIES.map((p) => {
                       const active = getPriority(activeEnquiry) === p.id;
                       return (

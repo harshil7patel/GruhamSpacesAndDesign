@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function StudioPortalPage() {
   return (
-    <div className="studio-portal-wood min-h-screen pt-28 sm:pt-36 pb-24 px-4 sm:px-6 text-[#F5F4F0]">
+    <div className="studio-portal-wood min-h-screen pt-24 sm:pt-36 pb-20 px-3 sm:px-6 text-[#F5F4F0]">
       <AdminPortalClient />
     </div>
   );

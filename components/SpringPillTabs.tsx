@@ -40,17 +40,17 @@ export function SpringPillTabs<T extends string>({
       role="tablist"
       aria-label={ariaLabel}
       onMouseLeave={() => setHovered(null)}
-      className={`flex flex-wrap items-center gap-2 ${className}`}
+      className={`flex flex-nowrap overflow-x-auto sm:flex-wrap sm:overflow-visible items-center gap-2 pb-1 sm:pb-0 ${className}`}
     >
       {options.map((opt) => {
         const isSelected = value === opt.id;
         const isHovered = hovered === opt.id && !isSelected;
 
         const baseBtn = isDark
-          ? "rounded-t-xl rounded-b-md px-4 py-2 text-[11px] tracking-[0.16em] uppercase"
+          ? "rounded-t-xl rounded-b-md px-3.5 sm:px-4 py-2 text-[11px] tracking-[0.14em] sm:tracking-[0.16em] uppercase shrink-0 whitespace-nowrap"
           : isCompact
-            ? "rounded-t-xl rounded-b-md px-4 py-2 text-[11px] tracking-[0.14em] uppercase"
-            : "rounded-t-xl rounded-b-md px-5 py-2.5 font-mono text-xs tracking-[0.14em] uppercase";
+            ? "rounded-t-xl rounded-b-md px-3.5 sm:px-4 py-2 text-[11px] tracking-[0.14em] uppercase shrink-0 whitespace-nowrap"
+            : "rounded-t-xl rounded-b-md px-4 sm:px-5 py-2.5 font-mono text-xs tracking-[0.14em] uppercase shrink-0 whitespace-nowrap";
 
         const colorClass = isDark
           ? isSelected
