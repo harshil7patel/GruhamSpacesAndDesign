@@ -229,12 +229,12 @@ export function WalkthroughHero() {
               className="relative rounded-2xl bg-[#131313]/48 backdrop-blur-2xl border border-white/20 p-5 sm:p-6 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.18)] space-y-3"
             >
               <GlowingEffect
-                blur={2}
-                spread={26}
-                proximity={48}
-                inactiveZone={0.2}
-                borderWidth={1.25}
-                intensity={0.38}
+                blur={0}
+                spread={42}
+                proximity={72}
+                inactiveZone={0}
+                borderWidth={2}
+                intensity={0.72}
                 variant="gruham"
                 glow
                 disabled={false}

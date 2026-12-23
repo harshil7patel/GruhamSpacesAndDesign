@@ -23,7 +23,7 @@ export function FloatingGlassBox({
   className,
   innerClassName,
   tone = "light",
-  intensity = 0.42,
+  intensity = 0.78,
   hoverLift = true,
   allowOverflow = false,
 }: FloatingGlassBoxProps) {
@@ -42,11 +42,11 @@ export function FloatingGlassBox({
       )}
     >
       <GlowingEffect
-        blur={2}
-        spread={30}
-        proximity={56}
-        inactiveZone={0.18}
-        borderWidth={1.5}
+        blur={0}
+        spread={44}
+        proximity={80}
+        inactiveZone={0}
+        borderWidth={2.5}
         intensity={intensity}
         variant="gruham"
         glow

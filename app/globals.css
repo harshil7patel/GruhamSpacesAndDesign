@@ -514,3 +514,33 @@ h4,
   transform-origin: left;
   animation: scaleToggle3 440ms ease;
 }
+
+/* ===== Gruham 3D Floating Glass Glowing Border ===== */
+.gruham-glow-ring,
+.gruham-glow-halo {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: var(--glowingeffect-border-width, 2px);
+  background: var(--glow-ring-gradient);
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  transition: opacity 260ms ease;
+}
+
+.gruham-glow-ring {
+  opacity: calc(var(--active, 0) * var(--glow-intensity, 0.78));
+}
+
+.gruham-glow-halo {
+  padding: calc(var(--glowingeffect-border-width, 2px) + 2px);
+  filter: blur(8px);
+  opacity: calc(var(--active, 0) * var(--glow-intensity, 0.78) * 0.55);
+}
