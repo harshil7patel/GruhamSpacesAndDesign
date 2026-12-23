@@ -2,7 +2,7 @@ export const BRAND = {
   name: "Gruham Spaces & Design",
   tagline: "Design. Build. Transform.",
   location: "Vadodara, Gujarat",
-  domain: "rushitainteriors.in",
+  domain: "gruham-spaces-and-design.vercel.app",
   phoneDisplay: "+91 92657 34738",
   phoneRaw: "+919265734738",
   whatsappUrl: "https://wa.me/919265734738",

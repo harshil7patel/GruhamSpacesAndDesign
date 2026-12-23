@@ -1,6 +1,7 @@
 {
-  "name": "tmp-next",
-  "version": "0.1.0",
+  "name": "gruham-spaces-and-design",
+  "version": "1.0.0",
+  "description": "Gruham Spaces & Design — Residential & commercial interior design studio website and Studio Portal CMS.",
   "private": true,
   "scripts": {
     "dev": "next dev",
