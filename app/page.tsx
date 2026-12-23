@@ -197,7 +197,7 @@ async function LiveHomeContent() {
             <div className="pt-6 flex flex-wrap items-center justify-center gap-4">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 rounded-t-xl rounded-b-md bg-white/15 backdrop-blur-xl border border-white/25 text-[#F5F4F0] px-7 py-3.5 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#6366F1]/80 transition-colors"
+                className="inline-flex items-center gap-2 rounded-t-xl rounded-b-md bg-white/15 backdrop-blur-xl border border-white/25 text-[#F5F4F0] px-7 py-3.5 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#6366F1]/85 hover:border-[#6366F1] transition-colors"
               >
                 Start an Enquiry
                 <ArrowRight className="w-4 h-4" />
@@ -206,9 +206,9 @@ async function LiveHomeContent() {
                 href={settings.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-t-xl rounded-b-md bg-white/5 backdrop-blur-xl border border-white/25 text-[#F5F4F0] px-7 py-3.5 text-xs tracking-[0.16em] uppercase hover:bg-white/15 transition-colors"
+                className="inline-flex items-center gap-2 rounded-t-xl rounded-b-md bg-white/5 backdrop-blur-xl border border-white/25 text-[#F5F4F0] px-7 py-3.5 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#6366F1]/85 hover:border-[#6366F1] transition-colors"
               >
-                WhatsApp {settings.phoneDisplay}
+                WhatsApp {settings.whatsappDisplay}
               </a>
             </div>
           </Reveal>
