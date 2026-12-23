@@ -6,10 +6,10 @@ export function GlossaryBackdrop() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10 opacity-[0.14]"
+      className="pointer-events-none fixed inset-0 -z-10 opacity-[0.11]"
       style={{
         backgroundImage: "radial-gradient(#131313 1px, transparent 1px)",
-        backgroundSize: "18px 18px",
+        backgroundSize: "20px 20px",
       }}
     />
   );

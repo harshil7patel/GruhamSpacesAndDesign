@@ -15,17 +15,17 @@ export interface GlowingEffectProps {
   disabled?: boolean;
   movementDuration?: number;
   borderWidth?: number;
-  /** Peak opacity multiplier [0..1] for border glow visibility (default 0.78). */
+  /** Peak opacity multiplier [0..1] for border glow visibility (default 0.66). */
   intensity?: number;
 }
 
 const GRUHAM_CONIC = `conic-gradient(
-  from calc((var(--start, 0) - var(--spread, 42)) * 1deg),
+  from calc((var(--start, 0) - var(--spread, 36)) * 1deg),
   transparent 0deg,
-  rgba(99, 102, 241, 0.85) calc(var(--spread, 42) * 0.45deg),
-  rgba(198, 164, 100, 0.95) calc(var(--spread, 42) * 1deg),
-  rgba(129, 140, 248, 0.9) calc(var(--spread, 42) * 1.55deg),
-  transparent calc(var(--spread, 42) * 2deg)
+  rgba(64, 67, 76, 0.78) calc(var(--spread, 36) * 0.4deg),
+  rgba(226, 228, 233, 0.94) calc(var(--spread, 36) * 1deg),
+  rgba(46, 48, 56, 0.84) calc(var(--spread, 36) * 1.6deg),
+  transparent calc(var(--spread, 36) * 2deg)
 )`;
 
 const DEFAULT_CONIC = `conic-gradient(
@@ -48,15 +48,15 @@ const GlowingEffect = memo(
   ({
     blur = 0,
     inactiveZone = 0,
-    proximity = 80,
-    spread = 44,
+    proximity = 76,
+    spread = 36,
     variant = "gruham",
     glow = true,
     className,
     movementDuration = 1.2,
-    borderWidth = 2,
+    borderWidth = 1.25,
     disabled = false,
-    intensity = 0.78,
+    intensity = 0.66,
   }: GlowingEffectProps) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const lastPosition = useRef({ x: 0, y: 0 });

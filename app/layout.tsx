@@ -4,11 +4,12 @@ import {
   Anton,
   Montserrat,
   Albert_Sans,
+  Instrument_Serif,
   Pinyon_Script,
 } from "next/font/google";
 import "./globals.css";
 import { SterlingGateKineticNavigation } from "@/components/ui/sterling-gate-kinetic-navigation";
-import { LiveFooter, LiveWhatsApp } from "@/components/LiveChrome";
+import { LiveFooter, LiveNavigation, LiveWhatsApp } from "@/components/LiveChrome";
 import { Footer } from "@/components/Footer";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { SmoothScroll } from "@/components/SmoothScroll";
@@ -42,6 +43,14 @@ const albertSans = Albert_Sans({
   display: "swap",
 });
 
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: {
     default: "Gruham Spaces & Design | Residential & Commercial Interiors in Vadodara",
@@ -59,8 +68,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${anton.variable} ${montserrat.variable} ${albertSans.variable} ${pinyonScript.variable}`}
+      className={`${anton.variable} ${montserrat.variable} ${albertSans.variable} ${instrumentSerif.variable} ${pinyonScript.variable}`}
     >
+      <head>
+        <link rel="preconnect" href="https://cdn.21st.dev" crossOrigin="anonymous" />
+        <link
+          rel="preload"
+          as="image"
+          href="https://cdn.21st.dev/assets/mirror/95/95c4186c76ab5d51e83e0c8ba312f095ef5d0e01e452a775752bd717fe8a4108.webp"
+        />
+      </head>
       <body className="min-h-screen flex flex-col bg-[#F5F5F5] text-[#131313]">
         <FluidCursor
           contained={false}
@@ -73,7 +90,9 @@ export default function RootLayout({
           transparent
         />
         <SmoothScroll>
-          <SterlingGateKineticNavigation />
+          <Suspense fallback={<SterlingGateKineticNavigation />}>
+            <LiveNavigation />
+          </Suspense>
           <main className="flex-1">{children}</main>
           <Suspense fallback={<Footer />}>
             <LiveFooter />

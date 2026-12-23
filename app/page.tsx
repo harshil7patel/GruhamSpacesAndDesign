@@ -8,9 +8,8 @@ import {
   getLiveServices,
   getLiveSiteSettings,
 } from "@/lib/live-data";
-import { WalkthroughHero } from "@/components/WalkthroughHero";
+import { StoneHouseScrollHero } from "@/components/ui/stone-house-scroll-hero";
 import { EditorialProjectIndex } from "@/components/EditorialProjectIndex";
-import { CylindricalGallery3D } from "@/components/CylindricalGallery3D";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { GlossaryBackdrop } from "@/components/GlossaryShell";
 import { CustomSectionsBlock } from "@/components/CustomSectionsBlock";
@@ -34,8 +33,11 @@ async function LiveHomeContent() {
   return (
     <div className="relative">
       <GlossaryBackdrop />
-      {/* 1. Continuous Camera-Pan Walkthrough Hero */}
-      <WalkthroughHero />
+      {/* 1. Scroll-Driven Architectural Film & Bespoke Interior Study Hero */}
+      <StoneHouseScrollHero
+        studioName={settings.name}
+        tagline={settings.tagline}
+      />
 
       {/* 2. Architectural Manifesto Band */}
       <section className="py-24 sm:py-32 bg-transparent">
@@ -80,11 +82,7 @@ async function LiveHomeContent() {
         </div>
       </section>
 
-      {/* 3. Scroll-Locked 3D Curved Spiral Gallery + Editorial Index */}
-      <section className="bg-[#0B1A33] text-[#F5F5F5]">
-        <CylindricalGallery3D projects={projects.slice(0, 10)} scrollLocked />
-      </section>
-
+      {/* 3. Selected Concepts Editorial Index */}
       <section className="py-24 sm:py-32 bg-white/15 backdrop-blur-[2px] border-y border-[#131313]/10">
         <div className="max-w-7xl mx-auto px-6 space-y-14">
           <Reveal>
@@ -219,9 +217,31 @@ async function LiveHomeContent() {
   );
 }
 
+function HomeLoadingFallback() {
+  return (
+    <div className="relative min-h-screen bg-[#11100d] overflow-hidden">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="https://cdn.21st.dev/assets/mirror/95/95c4186c76ab5d51e83e0c8ba312f095ef5d0e01e452a775752bd717fe8a4108.webp"
+        alt="Gruham Spaces & Design"
+        className="absolute inset-0 w-full h-full object-cover"
+        loading="eager"
+        decoding="sync"
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-[#11100d]/60" />
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2.5 text-[#f5efe6]">
+        <span className="text-[11px] font-medium tracking-[0.22em] uppercase opacity-85">
+          {BRAND.name}
+        </span>
+        <span className="w-px h-6 bg-gradient-to-b from-[#f5efe6]/80 to-transparent animate-pulse" />
+      </div>
+    </div>
+  );
+}
+
 export default function HomePage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#131313]" />}>
+    <Suspense fallback={<HomeLoadingFallback />}>
       <LiveHomeContent />
     </Suspense>
   );

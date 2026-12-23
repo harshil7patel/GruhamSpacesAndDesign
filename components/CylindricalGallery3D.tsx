@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import * as THREE from "three";
 import { useReducedMotion } from "framer-motion";
-import { ProjectCategory, ProjectItem } from "@/lib/site-data";
+import { ProjectItem } from "@/lib/site-data";
 import { ViewModeToggle } from "@/components/ViewModeToggle";
 
 const THEME_BY_CATEGORY: Record<
@@ -12,34 +12,34 @@ const THEME_BY_CATEGORY: Record<
   { base: string; glowA: string; glowB: string }
 > = {
   Living: {
-    base: "#17110E",
-    glowA: "rgba(180, 118, 68, 0.36)",
-    glowB: "rgba(92, 62, 42, 0.30)",
+    base: "#0B0C10",
+    glowA: "rgba(198, 164, 100, 0.20)",
+    glowB: "rgba(99, 102, 241, 0.16)",
   },
   Kitchen: {
-    base: "#0F151E",
-    glowA: "rgba(71, 85, 105, 0.42)",
-    glowB: "rgba(148, 163, 184, 0.20)",
+    base: "#080D14",
+    glowA: "rgba(100, 116, 139, 0.24)",
+    glowB: "rgba(99, 102, 241, 0.16)",
   },
   Bedroom: {
-    base: "#1B1613",
-    glowA: "rgba(168, 138, 108, 0.34)",
-    glowB: "rgba(120, 96, 74, 0.28)",
+    base: "#0C0A0D",
+    glowA: "rgba(198, 164, 100, 0.18)",
+    glowB: "rgba(129, 140, 248, 0.16)",
   },
   Wardrobe: {
-    base: "#16100E",
-    glowA: "rgba(140, 92, 66, 0.38)",
-    glowB: "rgba(82, 54, 42, 0.32)",
+    base: "#0B0A0C",
+    glowA: "rgba(180, 132, 92, 0.20)",
+    glowB: "rgba(71, 85, 105, 0.18)",
   },
   "TV unit": {
-    base: "#111422",
-    glowA: "rgba(99, 102, 241, 0.30)",
-    glowB: "rgba(148, 163, 184, 0.22)",
+    base: "#090B14",
+    glowA: "rgba(99, 102, 241, 0.22)",
+    glowB: "rgba(198, 164, 100, 0.14)",
   },
   Commercial: {
-    base: "#0B162C",
-    glowA: "rgba(37, 99, 235, 0.34)",
-    glowB: "rgba(99, 102, 241, 0.26)",
+    base: "#070D19",
+    glowA: "rgba(59, 130, 246, 0.22)",
+    glowB: "rgba(99, 102, 241, 0.18)",
   },
 };
 
@@ -51,32 +51,152 @@ interface CylindricalGallery3DProps {
   onViewModeChange?: (mode: "gallery" | "list") => void;
 }
 
-function createCurvedLabelTexture(index: number, project: ProjectItem): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 192;
+const PHOTO_CANVAS_W = 1600;
+const PHOTO_CANVAS_H = 1040;
+const LABEL_CANVAS_W = 2048;
+const LABEL_CANVAS_H = 300;
+
+function drawCurvedPhotoCanvas(
+  canvas: HTMLCanvasElement,
+  img: HTMLImageElement
+) {
   const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+  // Distortion-free cover-fit math into exact 1600x1040 panel proportions
+  const srcW = img.naturalWidth || canvas.width;
+  const srcH = img.naturalHeight || canvas.height;
+  const scale = Math.max(canvas.width / srcW, canvas.height / srcH);
+  const drawW = srcW * scale;
+  const drawH = srcH * scale;
+  const dx = (canvas.width - drawW) / 2;
+  const dy = (canvas.height - drawH) / 2;
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, dx, dy, drawW, drawH);
+
+  // Subtle architectural glass rim border around the curved photo frame
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.34)";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+}
+
+function createCurvedPhotoTexture(
+  url: string,
+  anisotropy: number,
+  fallbackLoader: THREE.TextureLoader,
+  onFallback: (tex: THREE.Texture) => void
+): THREE.Texture {
+  const canvas = document.createElement("canvas");
+  canvas.width = PHOTO_CANVAS_W;
+  canvas.height = PHOTO_CANVAS_H;
+  const ctx = canvas.getContext("2d");
   if (ctx) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    const num = String(index + 1).padStart(2, "0");
-    const meta = `${num}  ·  ${project.category.toUpperCase()}  ·  ${project.status.toUpperCase()}`;
-
-    ctx.font = "500 26px Montserrat, system-ui, sans-serif";
-    ctx.fillStyle = "#a5b4fc";
-    ctx.fillText(meta, canvas.width / 2, 54);
-
-    ctx.font = "600 54px Anton, Impact, sans-serif";
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText(project.title.toUpperCase(), canvas.width / 2, 126);
+    ctx.fillStyle = "#14161c";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
+
+  const canvasTex = new THREE.CanvasTexture(canvas);
+  canvasTex.colorSpace = THREE.SRGBColorSpace;
+  canvasTex.minFilter = THREE.LinearMipmapLinearFilter;
+  canvasTex.magFilter = THREE.LinearFilter;
+  canvasTex.anisotropy = anisotropy;
+
+  const img = new window.Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    drawCurvedPhotoCanvas(canvas, img);
+    canvasTex.needsUpdate = true;
+  };
+  img.onerror = () => {
+    const raw = fallbackLoader.load(url, () => {
+      raw.colorSpace = THREE.SRGBColorSpace;
+      raw.minFilter = THREE.LinearMipmapLinearFilter;
+      raw.magFilter = THREE.LinearFilter;
+      raw.anisotropy = anisotropy;
+      raw.needsUpdate = true;
+      onFallback(raw);
+    });
+  };
+  img.src = url;
+
+  return canvasTex;
+}
+
+function getLoadedStudioFonts() {
+  if (typeof window === "undefined") {
+    return {
+      display: "Anton, Impact, sans-serif",
+      sans: "Montserrat, system-ui, sans-serif",
+    };
+  }
+  const rootStyle = getComputedStyle(document.documentElement);
+  const display =
+    rootStyle.getPropertyValue("--font-display").trim() ||
+    "Anton, Impact, sans-serif";
+  const sans =
+    rootStyle.getPropertyValue("--font-montserrat").trim() ||
+    "Montserrat, system-ui, sans-serif";
+  return { display, sans };
+}
+
+function paintCurvedLabelCanvas(
+  canvas: HTMLCanvasElement,
+  index: number,
+  project: ProjectItem
+) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const fonts = getLoadedStudioFonts();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  const num = String(index + 1).padStart(2, "0");
+  const meta = `${num}   ·   ${project.category.toUpperCase()}   ·   ${project.status.toUpperCase()}`;
+
+  ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 2;
+
+  ctx.font = `600 38px ${fonts.sans}`;
+  ctx.fillStyle = "#E8D49E";
+  ctx.fillText(meta, canvas.width / 2, 74);
+
+  ctx.shadowBlur = 20;
+  ctx.font = `400 104px ${fonts.display}`;
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillText(project.title.toUpperCase(), canvas.width / 2, 198, canvas.width - 120);
+}
+
+function createCurvedLabelTexture(
+  index: number,
+  project: ProjectItem,
+  anisotropy: number
+): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = LABEL_CANVAS_W;
+  canvas.height = LABEL_CANVAS_H;
+
+  paintCurvedLabelCanvas(canvas, index, project);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = anisotropy;
   tex.needsUpdate = true;
+
+  if (typeof document !== "undefined" && document.fonts?.ready) {
+    void document.fonts.ready.then(() => {
+      paintCurvedLabelCanvas(canvas, index, project);
+      tex.needsUpdate = true;
+    });
+  }
+
   return tex;
 }
 
@@ -105,8 +225,8 @@ export function CylindricalGallery3D({
     const height = container.clientHeight || window.innerHeight;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
-    camera.position.set(0, 0, 9.8);
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+    camera.position.set(0, 0, 9.6);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -114,7 +234,7 @@ export function CylindricalGallery3D({
       powerPreference: "high-performance",
     });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
@@ -124,16 +244,17 @@ export function CylindricalGallery3D({
 
     const radius = 3.55;
     const arcAngle = 1.06;
-    const panelHeight = 2.05;
-    const labelHeight = 0.42;
+    const arcLength = radius * arcAngle; // ~3.763
+    const panelHeight = arcLength / (PHOTO_CANVAS_W / PHOTO_CANVAS_H); // ~2.446 (exact 1:1 aspect)
+    const labelHeight = arcLength / (LABEL_CANVAS_W / LABEL_CANVAS_H); // ~0.551 (exact 1:1 aspect)
     const angleStep = 1.08;
-    const yStep = 0.96;
+    const yStep = 1.05;
 
     const sharedGeometry = new THREE.CylinderGeometry(
       radius,
       radius,
       panelHeight,
-      44,
+      56,
       1,
       true,
       -arcAngle / 2,
@@ -141,18 +262,19 @@ export function CylindricalGallery3D({
     );
 
     const sharedLabelGeometry = new THREE.CylinderGeometry(
-      radius + 0.01,
-      radius + 0.01,
+      radius + 0.015,
+      radius + 0.015,
       labelHeight,
-      44,
+      56,
       1,
       true,
       -arcAngle / 2,
       arcAngle
     );
 
-    const textureLoader = new THREE.TextureLoader();
-    const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const fallbackLoader = new THREE.TextureLoader();
+    fallbackLoader.setCrossOrigin("anonymous");
+    const maxAnisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
 
     interface PanelEntry {
       mesh: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshBasicMaterial>;
@@ -165,19 +287,27 @@ export function CylindricalGallery3D({
 
     const panels: PanelEntry[] = [];
     const totalCount = projects.length;
-    const midOffset = ((totalCount - 1) * yStep) / 2;
+    const span = Math.max(1, totalCount - 1);
+    const midOffset = (span * yStep) / 2;
 
     projects.forEach((project, idx) => {
-      const texture = textureLoader.load(project.image);
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.anisotropy = maxAnisotropy;
-
       const material = new THREE.MeshBasicMaterial({
-        map: texture,
         transparent: true,
-        opacity: 0.85,
+        opacity: 1,
+        toneMapped: false,
         side: THREE.DoubleSide,
       });
+
+      const texture = createCurvedPhotoTexture(
+        project.image,
+        maxAnisotropy,
+        fallbackLoader,
+        (raw) => {
+          material.map = raw;
+          material.needsUpdate = true;
+        }
+      );
+      material.map = texture;
 
       const mesh = new THREE.Mesh(sharedGeometry, material);
       const baseAngle = idx * angleStep;
@@ -187,18 +317,17 @@ export function CylindricalGallery3D({
       mesh.rotation.y = baseAngle;
       mesh.userData = { index: idx, slug: project.slug };
 
-      // Curved 3D label strip directly beneath the photo
-      const labelTex = createCurvedLabelTexture(idx, project);
-      labelTex.anisotropy = maxAnisotropy;
+      const labelTex = createCurvedLabelTexture(idx, project, maxAnisotropy);
       const labelMat = new THREE.MeshBasicMaterial({
         map: labelTex,
         transparent: true,
-        opacity: 0.85,
+        opacity: 1,
         depthWrite: false,
+        toneMapped: false,
         side: THREE.DoubleSide,
       });
       const labelMesh = new THREE.Mesh(sharedLabelGeometry, labelMat);
-      labelMesh.position.y = -(panelHeight / 2 + labelHeight / 2 + 0.06);
+      labelMesh.position.y = -(panelHeight / 2 + labelHeight / 2 + 0.08);
       labelMesh.userData = { index: idx, slug: project.slug };
       mesh.add(labelMesh);
 
@@ -210,7 +339,7 @@ export function CylindricalGallery3D({
     let currentProgress = 0;
     let velocity = 0;
     let idleDrift = 0;
-    let scrollDrift = 0;
+    let idleDirection = 1;
     let isDragging = false;
     let dragDistance = 0;
     let lastPointerX = 0;
@@ -234,7 +363,10 @@ export function CylindricalGallery3D({
       lastPointerX = e.clientX;
       lastPointerY = e.clientY;
 
-      targetProgress -= dx * 0.0045 + dy * 0.002;
+      targetProgress = Math.max(
+        0,
+        Math.min(span, targetProgress - (dx * 0.0045 + dy * 0.002))
+      );
     };
 
     const onPointerUp = (e: PointerEvent) => {
@@ -265,7 +397,7 @@ export function CylindricalGallery3D({
       if (scrollLocked) return;
       e.preventDefault();
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      targetProgress += delta * 0.0022;
+      targetProgress = Math.max(0, Math.min(span, targetProgress + delta * 0.0022));
     };
 
     const dom = renderer.domElement;
@@ -283,7 +415,7 @@ export function CylindricalGallery3D({
       const viewW = container.clientWidth || window.innerWidth;
       const viewH = container.clientHeight || window.innerHeight;
       camera.aspect = viewW / viewH;
-      camera.position.z = viewW < 640 ? 12.8 : 9.8;
+      camera.position.z = viewW < 640 ? 12.6 : 9.6;
       camera.updateProjectionMatrix();
       renderer.setSize(viewW, viewH);
     };
@@ -297,30 +429,32 @@ export function CylindricalGallery3D({
       if (scrollLocked && outerRef.current) {
         const rect = outerRef.current.getBoundingClientRect();
         const scrollable = Math.max(1, rect.height - window.innerHeight);
-        const progress = Math.max(0, Math.min(1, -rect.top / scrollable));
-        if (!shouldReduceMotion && !isDragging) {
-          scrollDrift += 0.0009;
-        }
-        targetProgress = progress * Math.max(0, totalCount - 1) + scrollDrift;
-      } else {
-        if (!shouldReduceMotion && !isDragging) {
-          idleDrift += 0.0014;
-          targetProgress += 0.0014;
-        }
+        const scrollRatio = Math.max(0, Math.min(1, -rect.top / scrollable));
 
-        if (targetProgress > totalCount - 0.5) {
-          if (!isDragging && idleDrift > 0) {
-            targetProgress = 0;
-          } else {
-            targetProgress = totalCount - 1;
+        // Gentle bounded idle breathing sway when resting without ever leaving range [0..span]
+        if (!shouldReduceMotion && !isDragging && totalCount > 1) {
+          idleDrift += 0.00075 * idleDirection;
+          if (scrollRatio * span + idleDrift >= span) {
+            idleDirection = -1;
+          } else if (scrollRatio * span + idleDrift <= 0) {
+            idleDirection = 1;
           }
-        } else if (targetProgress < -0.3) {
+          idleDrift = Math.max(-span, Math.min(span, idleDrift));
+        }
+        targetProgress = Math.max(0, Math.min(span, scrollRatio * span + idleDrift));
+      } else if (!shouldReduceMotion && !isDragging && totalCount > 1) {
+        targetProgress += 0.0014 * idleDirection;
+        if (targetProgress >= span) {
+          targetProgress = span;
+          idleDirection = -1;
+        } else if (targetProgress <= 0) {
           targetProgress = 0;
+          idleDirection = 1;
         }
       }
 
       const prevProgress = currentProgress;
-      currentProgress += (targetProgress - currentProgress) * 0.07;
+      currentProgress += (targetProgress - currentProgress) * 0.075;
       const instantVel = currentProgress - prevProgress;
       velocity += (instantVel - velocity) * 0.18;
 
@@ -328,7 +462,7 @@ export function CylindricalGallery3D({
       spiralGroup.position.y = currentProgress * yStep - midOffset;
       spiralGroup.rotation.z = shouldReduceMotion
         ? 0
-        : Math.max(-0.04, Math.min(0.04, -velocity * 0.55));
+        : Math.max(-0.035, Math.min(0.035, -velocity * 0.45));
 
       const tSec = now * 0.001;
       let closestIdx = 0;
@@ -344,18 +478,22 @@ export function CylindricalGallery3D({
           closestIdx = panel.index;
         }
 
-        const isFrontFactor = Math.max(0, 1 - distFromFocus * 0.85);
-        const focusFade = Math.max(0.14, 1 - distFromFocus * 0.25);
-        const facingFade = cos > 0 ? 0.28 + 0.72 * cos : Math.max(0.1, 0.28 + cos * 0.18);
-        const finalOpacity = Math.min(1, focusFade * facingFade);
+        const isFrontFactor = Math.max(0, 1 - distFromFocus * 0.9);
+        const focusFade = Math.max(0.32, 1 - distFromFocus * 0.18);
+        const facingFade =
+          cos > 0 ? 0.45 + 0.55 * cos : Math.max(0.18, 0.4 + cos * 0.18);
+        const finalOpacity =
+          distFromFocus < 0.25 ? 1 : Math.min(1, focusFade * facingFade);
 
         panel.mesh.material.opacity = finalOpacity;
-        panel.labelMat.opacity = cos > 0.15 ? finalOpacity : 0;
+        panel.labelMat.opacity =
+          cos > 0.08 ? Math.min(1, finalOpacity * 1.15) : 0;
 
         const jiggle = shouldReduceMotion
           ? 0
-          : Math.sin(tSec * 2.2 + panel.index * 1.4) * 0.012 + velocity * 0.45;
-        const popScale = 1 + isFrontFactor * 0.08 + Math.min(0.06, Math.abs(velocity) * 0.4);
+          : Math.sin(tSec * 2.0 + panel.index * 1.4) * 0.008 + velocity * 0.35;
+        const popScale =
+          1 + isFrontFactor * 0.08 + Math.min(0.04, Math.abs(velocity) * 0.3);
         panel.mesh.scale.set(popScale, popScale, popScale);
         panel.mesh.rotation.z = jiggle;
       }
@@ -403,21 +541,11 @@ export function CylindricalGallery3D({
           : "h-[82vh] min-h-[580px] rounded-3xl border border-white/15 shadow-2xl"
       }`}
     >
-      {/* Dynamic ambient color orbs that morph smoothly with the active photo */}
+      {/* Crisp deep architectural lighting gradients */}
       <div
-        className="pointer-events-none absolute -top-1/4 -left-1/4 w-[80%] h-[80%] rounded-full blur-3xl transition-all duration-1000 ease-out"
-        style={{ background: activeTheme.glowA }}
-      />
-      <div
-        className="pointer-events-none absolute -bottom-1/4 -right-1/4 w-[80%] h-[80%] rounded-full blur-3xl transition-all duration-1000 ease-out"
-        style={{ background: activeTheme.glowB }}
-      />
-
-      {/* Transparent frosted-glass atmospheric layer */}
-      <div
-        className="pointer-events-none absolute inset-0 backdrop-blur-3xl bg-white/[0.03] border border-white/10"
+        className="pointer-events-none absolute inset-0 transition-all duration-1000 ease-out"
         style={{
-          boxShadow: "inset 0 0 120px rgba(255, 255, 255, 0.04)",
+          backgroundImage: `radial-gradient(circle at 22% 24%, ${activeTheme.glowA} 0%, transparent 52%), radial-gradient(circle at 78% 76%, ${activeTheme.glowB} 0%, transparent 54%), radial-gradient(circle at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.55) 100%)`,
         }}
       />
 
@@ -426,9 +554,9 @@ export function CylindricalGallery3D({
         className="relative z-10 w-full h-full cursor-grab active:cursor-grabbing"
       />
 
-      <div className="pointer-events-none absolute top-7 left-6 sm:left-10 z-20 text-[10px] tracking-[0.22em] uppercase text-white/75 leading-relaxed">
-        <p>Gruham Spaces &amp; Design</p>
-        <p>Vadodara · Gujarat</p>
+      <div className="pointer-events-none absolute top-7 left-6 sm:left-10 z-20 text-[10px] tracking-[0.22em] uppercase text-white/80 leading-relaxed">
+        <p className="font-medium text-white">Gruham Spaces &amp; Design</p>
+        <p className="text-[#E8D49E]/90">Curated Concepts</p>
       </div>
 
       {onViewModeChange && (
@@ -446,7 +574,7 @@ export function CylindricalGallery3D({
 
   if (scrollLocked) {
     return (
-      <div ref={outerRef} className="relative h-[420vh] bg-[#0B1A33]">
+      <div ref={outerRef} className="relative h-[420vh] bg-[#07090F]">
         <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
           {innerCanvas}
         </div>

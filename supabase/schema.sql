@@ -54,6 +54,10 @@ begin
     raise exception 'Only admins can add other admins.';
   end if;
 
+  if clean_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]{2,}$' then
+    raise exception 'Please enter a valid email address.';
+  end if;
+
   select id into found_id
   from auth.users
   where lower(email) = clean_email
@@ -70,6 +74,9 @@ begin
   return 'Admin added: ' || clean_email;
 end;
 $$;
+
+revoke all on function public.add_admin_by_email(text) from public;
+grant execute on function public.add_admin_by_email(text) to authenticated;
 
 -- 2. Projects & Design Concepts
 create table if not exists public.projects (
@@ -189,12 +196,12 @@ create table if not exists public.enquiries (
   id uuid primary key default gen_random_uuid(),
   name text not null check (char_length(trim(name)) between 1 and 120),
   phone text not null check (char_length(trim(phone)) between 6 and 40),
-  email text,
-  space_type text not null default 'Residential',
+  email text check (email is null or char_length(email) <= 160),
+  space_type text not null default 'Residential' check (char_length(trim(space_type)) between 1 and 100),
   message text not null check (char_length(trim(message)) between 1 and 3000),
   is_read boolean not null default false,
-  stage text not null default 'new',
-  priority text not null default 'normal',
+  stage text not null default 'new' check (stage in ('new', 'contacted', 'consultation', 'proposal', 'won', 'archived')),
+  priority text not null default 'normal' check (priority in ('low', 'normal', 'high', 'urgent')),
   starred boolean not null default false,
   follow_up_at date,
   budget_range text,

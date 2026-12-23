@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Reorder } from "framer-motion";
 import { createClient } from "@/lib/supabase/client";
+import { FloatingGlassBox } from "@/components/FloatingGlassBox";
 import { SpringPillTabs } from "@/components/SpringPillTabs";
 import {
   EnquiriesCrmTab,
@@ -451,17 +452,47 @@ export function AdminPortalClient() {
     setProjectFormError(null);
   };
 
+  const validateImageFile = (
+    file: File
+  ): { ok: true; ext: string } | { ok: false; error: string } => {
+    const allowedMimeToExt: Record<string, string> = {
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp",
+      "image/avif": "avif",
+    };
+    const ext = allowedMimeToExt[file.type];
+    if (!ext) {
+      return {
+        ok: false,
+        error: "Only JPG, PNG, WebP, or AVIF images are allowed (SVG is blocked).",
+      };
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      return {
+        ok: false,
+        error: "Image must be 10 MB or smaller.",
+      };
+    }
+    return { ok: true, ext };
+  };
+
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !supabase) return;
 
+    const check = validateImageFile(file);
+    if (!check.ok) {
+      showNotice(check.error);
+      return;
+    }
+
     setUploadingPhoto(true);
-    const ext = file.name.split(".").pop() || "jpg";
-    const fileName = `${Date.now()}-${slugify(file.name.replace(/\.[^.]+$/, ""))}.${ext}`;
+    const fileName = `${Date.now()}-${slugify(file.name.replace(/\.[^.]+$/, ""))}.${check.ext}`;
 
     const { error } = await supabase.storage
       .from("project-photos")
-      .upload(fileName, file, { upsert: false });
+      .upload(fileName, file, { upsert: false, contentType: file.type });
 
     if (error) {
       showNotice(`Upload failed: ${error.message}`);
@@ -486,11 +517,15 @@ export function AdminPortalClient() {
     const uploadedUrls: string[] = [];
 
     for (const file of files) {
-      const ext = file.name.split(".").pop() || "jpg";
-      const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${slugify(file.name.replace(/\.[^.]+$/, ""))}.${ext}`;
+      const check = validateImageFile(file);
+      if (!check.ok) {
+        showNotice(check.error);
+        continue;
+      }
+      const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${slugify(file.name.replace(/\.[^.]+$/, ""))}.${check.ext}`;
       const { error } = await supabase.storage
         .from("project-photos")
-        .upload(fileName, file, { upsert: false });
+        .upload(fileName, file, { upsert: false, contentType: file.type });
 
       if (!error) {
         const { data } = supabase.storage
@@ -1137,14 +1172,18 @@ export function AdminPortalClient() {
   ) => {
     const file = e.target.files?.[0];
     if (!file || !supabase) return;
+    const check = validateImageFile(file);
+    if (!check.ok) {
+      showNotice(check.error);
+      return;
+    }
     setUploadingSectionPhoto(true);
-    const ext = file.name.split(".").pop() ?? "jpg";
     const fileName = `sections/${Date.now()}-${Math.random()
       .toString(36)
-      .slice(2, 7)}.${ext}`;
+      .slice(2, 7)}.${check.ext}`;
     const { error } = await supabase.storage
       .from("project-photos")
-      .upload(fileName, file, { upsert: true });
+      .upload(fileName, file, { upsert: true, contentType: file.type });
     if (error) {
       showNotice(`Upload failed: ${error.message}`);
     } else {
@@ -1248,109 +1287,143 @@ export function AdminPortalClient() {
   // ===== Render Guards =====
   if (!supabase) {
     return (
-      <div className="max-w-lg mx-auto bg-white/60 backdrop-blur-xl rounded-3xl p-8 sm:p-10 border border-white/60 shadow-xl space-y-4 text-center">
-        <Lock className="w-8 h-8 text-[#6366F1] mx-auto" />
-        <h1 className="font-heading text-4xl text-[#131313]">
-          Connect Supabase First
-        </h1>
-        <p className="text-sm text-[#525252]">
-          Add <strong>NEXT_PUBLIC_SUPABASE_ANON_KEY</strong> to{" "}
-          <code className="px-1.5 py-0.5 rounded bg-black/5">.env.local</code>.
-        </p>
+      <div className="max-w-lg mx-auto">
+        <FloatingGlassBox
+          tone="dark"
+          hoverLift={false}
+          innerClassName="p-8 sm:p-10 space-y-4 text-center"
+        >
+          <Lock className="w-8 h-8 text-[#818CF8] mx-auto" />
+          <h1 className="font-heading text-4xl text-[#F5F4F0]">
+            Connect Supabase First
+          </h1>
+          <p className="text-sm text-white/65">
+            Add <strong>NEXT_PUBLIC_SUPABASE_ANON_KEY</strong> to{" "}
+            <code className="px-1.5 py-0.5 rounded bg-white/10 text-[#E8D49E]">
+              .env.local
+            </code>
+            .
+          </p>
+        </FloatingGlassBox>
       </div>
     );
   }
 
   if (loading) {
     return (
-      <div className="max-w-md mx-auto bg-white/60 backdrop-blur-xl rounded-3xl p-10 border border-white/60 text-center text-sm text-[#525252]">
-        Checking studio session...
+      <div className="max-w-md mx-auto">
+        <FloatingGlassBox
+          tone="dark"
+          hoverLift={false}
+          innerClassName="p-10 text-center text-sm text-white/65"
+        >
+          Verifying studio session...
+        </FloatingGlassBox>
       </div>
     );
   }
 
   if (!userEmail) {
     return (
-      <form
-        onSubmit={handleLogin}
-        className="max-w-md mx-auto bg-white/60 backdrop-blur-xl rounded-3xl p-8 sm:p-10 border border-white/60 shadow-xl space-y-5"
-      >
-        <div className="space-y-1 text-center">
-          <Lock className="w-7 h-7 text-[#6366F1] mx-auto mb-2" />
-          <h1 className="font-heading text-4xl text-[#131313]">Studio Portal</h1>
-          <p className="text-xs tracking-[0.16em] uppercase text-[#525252]">
-            Authorized Admins Only
-          </p>
-        </div>
-
-        {authError && (
-          <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-4 py-3 text-xs text-red-900">
-            {authError}
-          </div>
-        )}
-
-        <div className="space-y-1.5">
-          <label
-            htmlFor="admin-email"
-            className="block text-xs tracking-[0.14em] uppercase text-[#131313]/80"
-          >
-            Email
-          </label>
-          <input
-            id="admin-email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="admin@rushitainteriors.in"
-            className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-4 py-3 text-sm text-[#131313] focus:outline-none focus:border-[#6366F1]"
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <label
-            htmlFor="admin-password"
-            className="block text-xs tracking-[0.14em] uppercase text-[#131313]/80"
-          >
-            Password
-          </label>
-          <input
-            id="admin-password"
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
-            className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-4 py-3 text-sm text-[#131313] focus:outline-none focus:border-[#6366F1]"
-          />
-        </div>
-
-        <button
-          type="submit"
-          disabled={signingIn}
-          className="w-full rounded-t-xl rounded-b-md bg-[#131313]/85 backdrop-blur-xl border border-white/20 text-[#F5F5F5] py-3.5 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#6366F1] transition-colors disabled:opacity-50"
+      <div className="max-w-md mx-auto">
+        <FloatingGlassBox
+          tone="dark"
+          hoverLift={false}
+          innerClassName="p-8 sm:p-10"
         >
-          {signingIn ? "Signing In..." : "Sign In"}
-        </button>
-      </form>
+          <form onSubmit={handleLogin} className="space-y-5">
+            <div className="space-y-1.5 text-center pb-3 border-b border-white/10">
+              <Lock className="w-7 h-7 text-[#818CF8] mx-auto mb-2" />
+              <h1 className="font-heading text-4xl text-[#F5F4F0]">
+                Studio Portal
+              </h1>
+              <p className="text-[11px] tracking-[0.2em] uppercase text-white/55">
+                Authorized Studio Admins Only
+              </p>
+            </div>
+
+            {authError && (
+              <div className="rounded-xl bg-red-500/15 border border-red-400/35 px-4 py-3 text-xs text-red-200">
+                {authError}
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="admin-email"
+                className="block text-[11px] tracking-[0.16em] uppercase text-white/65"
+              >
+                Admin Email
+              </label>
+              <input
+                id="admin-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="admin@gruhamspaces.in"
+                className="w-full rounded-xl border px-4 py-3 text-sm"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="admin-password"
+                className="block text-[11px] tracking-[0.16em] uppercase text-white/65"
+              >
+                Password
+              </label>
+              <input
+                id="admin-password"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full rounded-xl border px-4 py-3 text-sm"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={signingIn}
+              className="w-full rounded-t-xl rounded-b-md bg-[#6366F1] border border-white/20 text-white py-3.5 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#4F46E5] transition-colors disabled:opacity-50"
+            >
+              {signingIn ? "Signing In..." : "Sign In to Portal"}
+            </button>
+          </form>
+        </FloatingGlassBox>
+      </div>
     );
   }
 
   if (!isAdmin) {
     return (
-      <div className="max-w-md mx-auto bg-white/60 backdrop-blur-xl rounded-3xl p-8 sm:p-10 border border-white/60 shadow-xl space-y-5 text-center">
-        <h1 className="font-heading text-3xl text-[#131313]">Access Denied</h1>
-        <p className="text-sm text-[#525252]">
-          Signed in as <strong>{userEmail}</strong>, which is not in{" "}
-          <code className="px-1 rounded bg-black/5">admin_users</code>.
-        </p>
-        <button
-          type="button"
-          onClick={handleSignOut}
-          className="rounded-t-xl rounded-b-md bg-[#131313] text-white px-6 py-2.5 text-xs tracking-[0.16em] uppercase"
+      <div className="max-w-md mx-auto">
+        <FloatingGlassBox
+          tone="dark"
+          hoverLift={false}
+          innerClassName="p-8 sm:p-10 space-y-5 text-center"
         >
-          Sign Out
-        </button>
+          <h1 className="font-heading text-3xl text-[#F5F4F0]">
+            Access Restricted
+          </h1>
+          <p className="text-sm text-white/65">
+            Signed in as <strong className="text-white">{userEmail}</strong>,
+            which is not listed in{" "}
+            <code className="px-1.5 py-0.5 rounded bg-white/10 text-[#E8D49E]">
+              admin_users
+            </code>
+            .
+          </p>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="rounded-t-xl rounded-b-md bg-white/12 border border-white/20 text-white px-6 py-2.5 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors"
+          >
+            Sign Out
+          </button>
+        </FloatingGlassBox>
       </div>
     );
   }
@@ -1381,9 +1454,9 @@ export function AdminPortalClient() {
     <>
       <div className="flex items-center gap-3 min-w-0">
         {showHandle && (
-          <GripVertical className="w-4 h-4 text-[#525252]/65 shrink-0" />
+          <GripVertical className="w-4 h-4 text-white/45 shrink-0" />
         )}
-        <span className="font-mono text-xs font-semibold text-[#6366F1] w-5 shrink-0">
+        <span className="font-mono text-xs font-semibold text-[#818CF8] w-5 shrink-0">
           {String(positionIdx + 1).padStart(2, "0")}
         </span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1391,28 +1464,28 @@ export function AdminPortalClient() {
           src={p.image_url}
           alt={p.title}
           draggable={false}
-          className="w-16 h-12 rounded-lg object-cover shrink-0 border border-black/10"
+          className="w-16 h-12 rounded-lg object-cover shrink-0 border border-white/15"
         />
         <div className="space-y-0.5 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-medium text-[#131313] truncate">
+            <span className="font-medium text-[#F5F4F0] truncate">
               {p.title}
             </span>
             {positionIdx === 0 && (
-              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-[#6366F1]/15 text-[#6366F1] font-semibold">
-                First
+              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-[#6366F1]/25 text-[#A5B4FC] font-semibold">
+                Lead
               </span>
             )}
-            <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-[#131313]/10 text-[#131313]">
+            <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-white/10 text-white/80">
               {p.category}
             </span>
             {!p.published && (
-              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-amber-500/20 text-amber-900">
+              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-amber-500/20 text-amber-200">
                 Hidden
               </span>
             )}
           </div>
-          <p className="text-xs text-[#525252] truncate">
+          <p className="text-xs text-white/55 truncate">
             {p.status} · {p.summary}
           </p>
         </div>
@@ -1426,8 +1499,8 @@ export function AdminPortalClient() {
           type="button"
           disabled={positionIdx === 0}
           onClick={() => moveProjectToFirst(p.id)}
-          title="Show First (#1)"
-          className="p-2 rounded-t-xl rounded-b-md bg-white/85 border border-[#131313]/15 hover:border-[#6366F1] disabled:opacity-35"
+          title="Move to First (#1)"
+          className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] hover:border-[#818CF8] disabled:opacity-30"
         >
           <ArrowUpToLine className="w-3.5 h-3.5" />
         </button>
@@ -1436,18 +1509,18 @@ export function AdminPortalClient() {
           target="_blank"
           rel="noopener noreferrer"
           title="Open live page"
-          className="p-2 rounded-t-xl rounded-b-md bg-white/85 border border-[#131313]/15 hover:border-[#6366F1]"
+          className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] hover:border-[#818CF8]"
         >
           <ExternalLink className="w-3.5 h-3.5" />
         </a>
         <button
           type="button"
           onClick={() => toggleProjectFeatured(p)}
-          title={p.featured ? "Unfeature" : "Feature on Home"}
+          title={p.featured ? "Remove from Home" : "Feature on Home"}
           className={`p-2 rounded-t-xl rounded-b-md border transition-colors ${
             p.featured
               ? "bg-[#6366F1] border-[#6366F1] text-white"
-              : "bg-white/85 border-[#131313]/15 hover:border-[#6366F1]"
+              : "bg-white/[0.08] border-white/15 text-[#F5F4F0] hover:border-[#818CF8]"
           }`}
         >
           <Star className="w-3.5 h-3.5" />
@@ -1455,16 +1528,16 @@ export function AdminPortalClient() {
         <button
           type="button"
           onClick={() => startEditProject(p)}
-          title="Edit"
-          className="p-2 rounded-t-xl rounded-b-md bg-white/85 border border-[#131313]/15 hover:border-[#6366F1]"
+          title="Edit Project"
+          className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] hover:border-[#818CF8]"
         >
           <Pencil className="w-3.5 h-3.5" />
         </button>
         <button
           type="button"
           onClick={() => toggleProjectPublished(p)}
-          title={p.published ? "Hide" : "Show"}
-          className="p-2 rounded-t-xl rounded-b-md bg-white/85 border border-[#131313]/15 hover:border-[#6366F1]"
+          title={p.published ? "Hide Project" : "Publish Project"}
+          className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] hover:border-[#818CF8]"
         >
           {p.published ? (
             <Eye className="w-3.5 h-3.5" />
@@ -1484,7 +1557,7 @@ export function AdminPortalClient() {
             <button
               type="button"
               onClick={() => setConfirmDeleteId(null)}
-              className="rounded-t-xl rounded-b-md bg-white/80 border border-[#131313]/15 px-2.5 py-1 text-[10px] tracking-wider uppercase"
+              className="rounded-t-xl rounded-b-md bg-white/10 border border-white/15 text-white px-2.5 py-1 text-[10px] tracking-wider uppercase"
             >
               Cancel
             </button>
@@ -1493,8 +1566,8 @@ export function AdminPortalClient() {
           <button
             type="button"
             onClick={() => setConfirmDeleteId(p.id)}
-            title="Delete"
-            className="p-2 rounded-t-xl rounded-b-md bg-white/85 border border-[#131313]/15 hover:border-red-500 text-red-700"
+            title="Delete Project"
+            className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 hover:border-red-400 text-red-400"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
@@ -1504,36 +1577,40 @@ export function AdminPortalClient() {
   );
 
   return (
-    <div className="w-full max-w-[1600px] mx-auto px-2 sm:px-6 space-y-8">
+    <div className="w-full max-w-[1600px] mx-auto px-2 sm:px-6 space-y-9">
       {/* Header Bar */}
-      <div className="bg-white/60 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-white/60 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 text-[11px] tracking-[0.18em] uppercase text-[#6366F1] font-semibold">
-            <ShieldCheck className="w-4 h-4" />
-            <span>Admin Session Active</span>
+      <FloatingGlassBox
+        tone="dark"
+        hoverLift={false}
+        innerClassName="p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+      >
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] uppercase text-[#C6A464] font-semibold">
+            <ShieldCheck className="w-4 h-4 text-[#818CF8]" />
+            <span>Studio Management · Active Session</span>
           </div>
-          <h1 className="font-heading text-4xl sm:text-5xl text-[#131313]">
+          <h1 className="font-heading text-4xl sm:text-5xl text-[#F5F4F0]">
             Gruham Studio Portal
           </h1>
-          <p className="text-xs text-[#525252]">Signed in as {userEmail}</p>
+          <p className="text-xs text-white/55">Connected as {userEmail}</p>
         </div>
 
         {/* Live Overview Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
           {[
-            { label: "Published", val: publishedCount },
-            { label: "Hidden", val: hiddenCount },
-            { label: "Unread Enquiries", val: unreadCount },
+            { label: "Live Projects", val: publishedCount },
+            { label: "Drafts / Hidden", val: hiddenCount },
+            { label: "Unread Leads", val: unreadCount },
             { label: "Services", val: services.length },
           ].map((stat) => (
             <div
               key={stat.label}
-              className="rounded-2xl bg-white/70 border border-white/80 px-4 py-3 text-center"
+              className="rounded-2xl bg-white/[0.05] border border-white/12 px-4 py-3 text-center"
             >
-              <p className="font-heading text-2xl sm:text-3xl text-[#131313]">
+              <p className="font-heading text-2xl sm:text-3xl text-[#F5F4F0]">
                 {stat.val}
               </p>
-              <p className="text-[10px] tracking-[0.16em] uppercase text-[#525252]">
+              <p className="text-[10px] tracking-[0.16em] uppercase text-white/55">
                 {stat.label}
               </p>
             </div>
@@ -1543,15 +1620,15 @@ export function AdminPortalClient() {
         <button
           type="button"
           onClick={handleSignOut}
-          className="inline-flex items-center gap-2 rounded-t-xl rounded-b-md bg-[#131313]/85 text-white px-5 py-2.5 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors self-start lg:self-auto"
+          className="inline-flex items-center gap-2 rounded-t-xl rounded-b-md bg-white/10 border border-white/20 text-[#F5F4F0] px-5 py-2.5 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] hover:border-[#818CF8] transition-colors self-start lg:self-auto"
         >
           <LogOut className="w-4 h-4" />
           Sign Out
         </button>
-      </div>
+      </FloatingGlassBox>
 
       {notice && (
-        <div className="rounded-2xl bg-[#131313]/85 backdrop-blur-xl text-white px-5 py-3.5 text-xs tracking-[0.14em] uppercase border border-white/20 shadow-lg">
+        <div className="rounded-2xl bg-[#19130E]/90 backdrop-blur-xl text-[#E8D49E] px-5 py-3.5 text-xs tracking-[0.14em] uppercase border border-[#C6A464]/35 shadow-lg">
           {notice}
         </div>
       )}
@@ -1560,9 +1637,10 @@ export function AdminPortalClient() {
       <SpringPillTabs
         groupId="admin-main-tabs"
         ariaLabel="Admin sections"
+        variant="dark"
         value={activeTab}
         onChange={setActiveTab}
-        className="border-b border-[#131313]/15 pb-4"
+        className="border-b border-white/12 pb-5"
         options={[
           {
             id: "projects",
@@ -1587,7 +1665,7 @@ export function AdminPortalClient() {
             label: (
               <>
                 <LayoutTemplate className="w-3.5 h-3.5" />
-                [03] Sections ({customSections.length})
+                [03] Page Sections ({customSections.length})
               </>
             ),
           },
@@ -1596,7 +1674,7 @@ export function AdminPortalClient() {
             label: (
               <>
                 <Settings className="w-3.5 h-3.5" />
-                [04] Page Text &amp; Contact
+                [04] Site &amp; Contact
               </>
             ),
           },
@@ -1625,28 +1703,36 @@ export function AdminPortalClient() {
       {/* TAB 1: PROJECTS CRUD */}
       {activeTab === "projects" && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
-          {/* Add / Edit Form */}
-          <form
-            onSubmit={handleSaveProject}
-            className="xl:col-span-5 bg-white/60 backdrop-blur-xl rounded-3xl p-7 sm:p-9 border border-white/60 shadow-lg space-y-5"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="font-heading text-3xl text-[#131313]">
-                {editingProjectId ? "Edit Project" : "Add New Project"}
-              </h2>
-              {editingProjectId && (
-                <button
-                  type="button"
-                  onClick={resetProjectForm}
-                  className="text-xs uppercase tracking-wider text-[#6366F1]"
-                >
-                  Cancel Edit
-                </button>
-              )}
-            </div>
+          {/* Create / Update Project Form */}
+          <div className="xl:col-span-5">
+            <FloatingGlassBox
+              tone="dark"
+              hoverLift={false}
+              innerClassName="p-7 sm:p-9"
+            >
+              <form onSubmit={handleSaveProject} className="space-y-5">
+                <div className="flex items-center justify-between pb-4 border-b border-white/10">
+                  <div>
+                    <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#C6A464]">
+                      Portfolio Editor
+                    </p>
+                    <h2 className="font-heading text-3xl text-[#F5F4F0] mt-0.5">
+                      {editingProjectId ? "Update Project" : "Create Project"}
+                    </h2>
+                  </div>
+                  {editingProjectId && (
+                    <button
+                      type="button"
+                      onClick={resetProjectForm}
+                      className="text-xs uppercase tracking-wider text-[#818CF8] hover:text-white transition-colors"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
+                </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+              <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                 Title *
               </label>
               <input
@@ -1658,19 +1744,19 @@ export function AdminPortalClient() {
                   if (!editingProjectId) setPSlug(slugify(e.target.value));
                 }}
                 placeholder="Warm Contemporary Living"
-                className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Category
                 </label>
                 <select
                   value={pCategory}
                   onChange={(e) => setPCategory(e.target.value as ProjectCategory)}
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3 py-2.5 text-sm"
                 >
                   {categories.map((c) => (
                     <option key={c} value={c}>
@@ -1681,13 +1767,13 @@ export function AdminPortalClient() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Status Label
                 </label>
                 <select
                   value={pStatus}
                   onChange={(e) => setPStatus(e.target.value as ProjectStatus)}
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3 py-2.5 text-sm"
                 >
                   <option value="Design concept">Design concept</option>
                   <option value="Completed project">Completed project</option>
@@ -1696,7 +1782,7 @@ export function AdminPortalClient() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+              <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                 Cover Photo (Upload or URL) *
               </label>
               <div className="flex items-center gap-2">
@@ -1706,9 +1792,9 @@ export function AdminPortalClient() {
                   value={pImageUrl}
                   onChange={(e) => setPImageUrl(e.target.value)}
                   placeholder="/images/studio/hero-lounge.jpg"
-                  className="flex-1 rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                  className="flex-1 rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
                 />
-                <label className="inline-flex items-center gap-1.5 rounded-xl bg-[#131313]/85 text-white px-3.5 py-2.5 text-xs uppercase tracking-wider cursor-pointer hover:bg-[#6366F1] transition-colors shrink-0">
+                <label className="inline-flex items-center gap-1.5 rounded-xl bg-white/[0.12] text-white px-3.5 py-2.5 text-xs uppercase tracking-wider cursor-pointer hover:bg-[#6366F1] transition-colors shrink-0">
                   <Upload className="w-3.5 h-3.5" />
                   <span>{uploadingPhoto ? "..." : "Upload"}</span>
                   <input
@@ -1723,10 +1809,10 @@ export function AdminPortalClient() {
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Project Photos (Cover First + Side Row)
                 </label>
-                <label className="inline-flex items-center gap-1.5 rounded-t-xl rounded-b-md bg-white/80 border border-[#131313]/15 px-3 py-1 text-[10px] uppercase tracking-wider cursor-pointer hover:border-[#6366F1]">
+                <label className="inline-flex items-center gap-1.5 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 px-3 py-1 text-[10px] uppercase tracking-wider cursor-pointer hover:border-[#818CF8]">
                   <Upload className="w-3 h-3" />
                   <span>{uploadingPhoto ? "Uploading..." : "+ Add Photos"}</span>
                   <input
@@ -1756,7 +1842,7 @@ export function AdminPortalClient() {
                   {pGalleryImages.map((url, idx) => (
                     <div
                       key={`${url}-${idx}`}
-                      className="relative w-24 h-20 shrink-0 rounded-xl overflow-hidden border border-[#131313]/15 bg-black/5 group"
+                      className="relative w-24 h-20 shrink-0 rounded-xl overflow-hidden border border-white/15 bg-black/5 group"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -1796,7 +1882,7 @@ export function AdminPortalClient() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+              <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                 Short Summary *
               </label>
               <input
@@ -1805,12 +1891,12 @@ export function AdminPortalClient() {
                 value={pSummary}
                 onChange={(e) => setPSummary(e.target.value)}
                 placeholder="One-line overview..."
-                className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+              <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                 Description
               </label>
               <textarea
@@ -1818,12 +1904,12 @@ export function AdminPortalClient() {
                 value={pDescription}
                 onChange={(e) => setPDescription(e.target.value)}
                 placeholder="Full project details..."
-                className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+              <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                 Highlights (one per line)
               </label>
               <textarea
@@ -1831,13 +1917,13 @@ export function AdminPortalClient() {
                 value={pHighlights}
                 onChange={(e) => setPHighlights(e.target.value)}
                 placeholder={"Composed seating layout\nConcealed storage"}
-                className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Before Photo URL (optional)
                 </label>
                 <input
@@ -1845,11 +1931,11 @@ export function AdminPortalClient() {
                   value={pBeforeUrl}
                   onChange={(e) => setPBeforeUrl(e.target.value)}
                   placeholder="/images/studio/real-living-before.jpg"
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3 py-2 text-xs"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3 py-2 text-xs"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   After Photo URL (optional)
                 </label>
                 <input
@@ -1857,7 +1943,7 @@ export function AdminPortalClient() {
                   value={pAfterUrl}
                   onChange={(e) => setPAfterUrl(e.target.value)}
                   placeholder="/images/studio/real-living-after.jpg"
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3 py-2 text-xs"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3 py-2 text-xs"
                 />
               </div>
             </div>
@@ -1882,7 +1968,7 @@ export function AdminPortalClient() {
             </div>
 
             {projectFormError && (
-              <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-3.5 py-2.5 text-xs text-red-900">
+              <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-3.5 py-2.5 text-xs text-red-200">
                 {projectFormError}
               </div>
             )}
@@ -1890,66 +1976,76 @@ export function AdminPortalClient() {
             <button
               type="submit"
               disabled={savingProject}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-t-xl rounded-b-md bg-[#131313]/85 text-white py-3.5 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-t-xl rounded-b-md bg-[#6366F1] border border-white/20 text-white py-3.5 text-xs tracking-[0.16em] uppercase hover:bg-[#4F46E5] transition-colors disabled:opacity-50"
             >
               <Plus className="w-4 h-4" />
               {savingProject
                 ? "Saving..."
                 : editingProjectId
                   ? "Update Project"
-                  : "Add Project"}
+                  : "Publish Project"}
             </button>
-          </form>
+              </form>
+            </FloatingGlassBox>
+          </div>
 
           {/* Existing Projects List */}
-          <div className="xl:col-span-7 bg-white/60 backdrop-blur-xl rounded-3xl p-7 sm:p-9 border border-white/60 shadow-lg space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="font-heading text-3xl text-[#131313]">
-                  All Projects ({filteredProjects.length})
-                </h2>
-                {projects.length > 1 && (
-                  <p className="text-[11px] text-[#525252] mt-0.5">
-                    {projectFilterCat === "All" && !projectSearch.trim()
-                      ? "Press, hold & drag any project row to change its order live"
-                      : "Switch to All and clear search to drag-reorder, or click Show First (#1)"}
+          <div className="xl:col-span-7">
+            <FloatingGlassBox
+              tone="dark"
+              hoverLift={false}
+              innerClassName="p-7 sm:p-9 space-y-6"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+                <div>
+                  <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#C6A464]">
+                    Portfolio Order &amp; Visibility
                   </p>
-                )}
+                  <h2 className="font-heading text-3xl text-[#F5F4F0] mt-0.5">
+                    Projects ({filteredProjects.length})
+                  </h2>
+                  {projects.length > 1 && (
+                    <p className="text-[11px] text-white/55 mt-1">
+                      {projectFilterCat === "All" && !projectSearch.trim()
+                        ? "Drag any row to reorder live on the website"
+                        : "Switch to All and clear search to drag-reorder, or click Move to First"}
+                    </p>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowManageSections((prev) => !prev)}
+                    className="rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-4 py-2 text-[11px] tracking-[0.14em] uppercase hover:border-[#818CF8] transition-colors"
+                  >
+                    {showManageSections ? "Close Categories" : "Categories"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={createSampleProject}
+                    className="rounded-t-xl rounded-b-md bg-white/[0.12] border border-white/20 text-white px-4 py-2 text-[11px] tracking-[0.14em] uppercase hover:bg-[#6366F1] transition-colors"
+                  >
+                    + Sample
+                  </button>
+                  <button
+                    type="button"
+                    onClick={seedDefaultProjects}
+                    className="rounded-t-xl rounded-b-md bg-[#6366F1] text-white px-4 py-2 text-[11px] tracking-[0.14em] uppercase hover:bg-[#4F46E5] transition-colors"
+                  >
+                    Import Concepts
+                  </button>
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowManageSections((prev) => !prev)}
-                  className="rounded-t-xl rounded-b-md bg-white/80 border border-[#131313]/15 text-[#131313] px-4 py-2 text-[11px] tracking-[0.14em] uppercase hover:border-[#6366F1] transition-colors"
-                >
-                  {showManageSections ? "Close Sections" : "Edit Sections"}
-                </button>
-                <button
-                  type="button"
-                  onClick={createSampleProject}
-                  className="rounded-t-xl rounded-b-md bg-[#131313]/85 text-white px-4 py-2 text-[11px] tracking-[0.14em] uppercase hover:bg-[#6366F1] transition-colors"
-                >
-                  + Sample Project
-                </button>
-                <button
-                  type="button"
-                  onClick={seedDefaultProjects}
-                  className="rounded-t-xl rounded-b-md bg-[#6366F1] text-white px-4 py-2 text-[11px] tracking-[0.14em] uppercase"
-                >
-                  Import All Concepts
-                </button>
-              </div>
-            </div>
 
             {/* Inline Project Sections Manager (Add / Rename / Delete Sections) */}
             {showManageSections && (
-              <div className="rounded-2xl bg-white/75 border border-[#131313]/12 p-5 space-y-4">
+              <div className="rounded-2xl bg-white/[0.04] border border-white/12 p-5 space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs tracking-[0.16em] uppercase font-semibold text-[#131313]">
-                    Manage Project Sections
+                  <p className="text-xs tracking-[0.16em] uppercase font-semibold text-[#F5F4F0]">
+                    Project Categories
                   </p>
-                  <span className="text-[11px] text-[#525252]">
-                    Add new space categories or rename existing ones
+                  <span className="text-[11px] text-white/55">
+                    Add or rename space categories
                   </span>
                 </div>
 
@@ -1962,7 +2058,7 @@ export function AdminPortalClient() {
                     value={newSectionName}
                     onChange={(e) => setNewSectionName(e.target.value)}
                     placeholder="e.g. Dining, Balcony, Pooja Room"
-                    className="flex-1 rounded-xl bg-white border border-[#131313]/15 px-3.5 py-2 text-sm"
+                    className="flex-1 rounded-xl bg-white border border-white/15 px-3.5 py-2 text-sm"
                   />
                   <button
                     type="submit"
@@ -1978,7 +2074,7 @@ export function AdminPortalClient() {
                   {categories.map((cat) => (
                     <div
                       key={cat}
-                      className="inline-flex items-center gap-1.5 rounded-t-xl rounded-b-md bg-white border border-[#131313]/15 px-3 py-1.5 text-xs"
+                      className="inline-flex items-center gap-1.5 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 px-3 py-1.5 text-xs"
                     >
                       {editingCategoryOld === cat ? (
                         <>
@@ -1986,7 +2082,7 @@ export function AdminPortalClient() {
                             type="text"
                             value={editingCategoryValue}
                             onChange={(e) => setEditingCategoryValue(e.target.value)}
-                            className="w-28 bg-black/5 rounded px-2 py-0.5 text-xs"
+                            className="w-28 bg-white/10 rounded px-2 py-0.5 text-xs"
                           />
                           <button
                             type="button"
@@ -1999,14 +2095,14 @@ export function AdminPortalClient() {
                           <button
                             type="button"
                             onClick={() => setEditingCategoryOld(null)}
-                            className="text-[10px] text-[#525252] px-1"
+                            className="text-[10px] text-white/60 px-1"
                           >
                             Cancel
                           </button>
                         </>
                       ) : (
                         <>
-                          <span className="font-medium text-[#131313]">{cat}</span>
+                          <span className="font-medium text-[#F5F4F0]">{cat}</span>
                           <button
                             type="button"
                             onClick={() => {
@@ -2014,7 +2110,7 @@ export function AdminPortalClient() {
                               setEditingCategoryValue(cat);
                             }}
                             title={`Rename ${cat}`}
-                            className="p-1 text-[#525252] hover:text-[#6366F1]"
+                            className="p-1 text-white/60 hover:text-[#818CF8]"
                           >
                             <Pencil className="w-3 h-3" />
                           </button>
@@ -2022,7 +2118,7 @@ export function AdminPortalClient() {
                             type="button"
                             onClick={() => handleDeleteProjectSection(cat)}
                             title={`Remove ${cat}`}
-                            className="p-1 text-[#525252] hover:text-red-600"
+                            className="p-1 text-white/60 hover:text-red-600"
                           >
                             <Trash2 className="w-3 h-3" />
                           </button>
@@ -2037,19 +2133,19 @@ export function AdminPortalClient() {
             {/* Search & Smooth Filter Pills */}
             <div className="space-y-3">
               <div className="relative">
-                <Search className="w-4 h-4 text-[#525252] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-white/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={projectSearch}
                   onChange={(e) => setProjectSearch(e.target.value)}
                   placeholder="Search projects..."
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 pl-10 pr-4 py-2 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 pl-10 pr-4 py-2 text-sm"
                 />
               </div>
               <SpringPillTabs
                 groupId="admin-project-cat"
                 ariaLabel="Filter admin projects"
-                variant="compact"
+                variant="dark"
                 value={projectFilterCat}
                 onChange={setProjectFilterCat}
                 options={[
@@ -2061,7 +2157,7 @@ export function AdminPortalClient() {
             </div>
 
             {filteredProjects.length === 0 ? (
-              <p className="text-sm text-[#525252] py-8 text-center">
+              <p className="text-sm text-white/55 py-8 text-center">
                 No matching projects found.
               </p>
             ) : projectFilterCat === "All" && !projectSearch.trim() ? (
@@ -2072,16 +2168,16 @@ export function AdminPortalClient() {
                   setProjects(next);
                   projectsOrderRef.current = next;
                 }}
-                className="space-y-2.5"
+                className="space-y-3"
               >
                 {projects.map((p, idx) => (
                   <Reorder.Item
                     key={p.id}
                     value={p}
                     whileDrag={{
-                      scale: 1.018,
-                      boxShadow: "0 18px 38px rgba(19,19,19,0.14)",
-                      backgroundColor: "rgba(255,255,255,0.96)",
+                      scale: 1.015,
+                      boxShadow: "0 18px 38px rgba(0,0,0,0.45)",
+                      backgroundColor: "rgba(28, 21, 16, 0.96)",
                     }}
                     onDragEnd={() => {
                       void reorderProjects(
@@ -2089,20 +2185,20 @@ export function AdminPortalClient() {
                         "Saved new project order."
                       );
                     }}
-                    className="rounded-2xl bg-white/70 border border-[#131313]/10 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-grab active:cursor-grabbing select-none hover:border-[#6366F1]/40 transition-colors"
+                    className="rounded-2xl bg-white/[0.04] border border-white/12 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-grab active:cursor-grabbing select-none hover:border-[#818CF8]/45 transition-colors"
                   >
                     {renderProjectRowBody(p, idx, true)}
                   </Reorder.Item>
                 ))}
               </Reorder.Group>
             ) : (
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {filteredProjects.map((p) => {
                   const globalIdx = projects.findIndex((item) => item.id === p.id);
                   return (
                     <div
                       key={p.id}
-                      className="rounded-2xl bg-white/70 border border-[#131313]/10 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="rounded-2xl bg-white/[0.04] border border-white/12 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       {renderProjectRowBody(p, globalIdx, false)}
                     </div>
@@ -2110,6 +2206,7 @@ export function AdminPortalClient() {
                 })}
               </div>
             )}
+            </FloatingGlassBox>
           </div>
         </div>
       )}
@@ -2117,24 +2214,32 @@ export function AdminPortalClient() {
       {/* TAB 2: SERVICES CRUD */}
       {activeTab === "services" && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
-          <form
-            onSubmit={handleSaveService}
-            className="xl:col-span-5 bg-white/60 backdrop-blur-xl rounded-3xl p-7 sm:p-9 border border-white/60 shadow-lg space-y-4"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="font-heading text-3xl text-[#131313]">
-                {editingServiceId ? "Edit Service" : "Add Service"}
-              </h2>
-              {editingServiceId && (
-                <button
-                  type="button"
-                  onClick={resetServiceForm}
-                  className="text-xs uppercase tracking-wider text-[#6366F1]"
-                >
-                  Cancel
-                </button>
-              )}
-            </div>
+          <div className="xl:col-span-5">
+            <FloatingGlassBox
+              tone="dark"
+              hoverLift={false}
+              innerClassName="p-7 sm:p-9"
+            >
+              <form onSubmit={handleSaveService} className="space-y-4">
+                <div className="flex items-center justify-between pb-4 border-b border-white/10">
+                  <div>
+                    <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#C6A464]">
+                      Capabilities Editor
+                    </p>
+                    <h2 className="font-heading text-3xl text-[#F5F4F0] mt-0.5">
+                      {editingServiceId ? "Update Service" : "Create Service"}
+                    </h2>
+                  </div>
+                  {editingServiceId && (
+                    <button
+                      type="button"
+                      onClick={resetServiceForm}
+                      className="text-xs uppercase tracking-wider text-[#818CF8] hover:text-white transition-colors"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
 
             <div className="grid grid-cols-3 gap-3">
               <input
@@ -2142,7 +2247,7 @@ export function AdminPortalClient() {
                 value={sNumber}
                 onChange={(e) => setSNumber(e.target.value)}
                 placeholder="01"
-                className="rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                className="rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
               />
               <input
                 type="text"
@@ -2150,7 +2255,7 @@ export function AdminPortalClient() {
                 value={sTitle}
                 onChange={(e) => setSTitle(e.target.value)}
                 placeholder="Service title"
-                className="col-span-2 rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                className="col-span-2 rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
               />
             </div>
 
@@ -2160,7 +2265,7 @@ export function AdminPortalClient() {
               value={sSummary}
               onChange={(e) => setSSummary(e.target.value)}
               placeholder="Service summary..."
-              className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+              className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
             />
 
             <textarea
@@ -2168,55 +2273,65 @@ export function AdminPortalClient() {
               value={sDetails}
               onChange={(e) => setSDetails(e.target.value)}
               placeholder="Bullet points (one per line)"
-              className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+              className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
             />
 
             <button
               type="submit"
               disabled={savingService}
-              className="w-full rounded-t-xl rounded-b-md bg-[#131313]/85 text-white py-3 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors"
+              className="w-full rounded-t-xl rounded-b-md bg-[#6366F1] border border-white/20 text-white py-3 text-xs tracking-[0.16em] uppercase hover:bg-[#4F46E5] transition-colors"
             >
               {savingService
                 ? "Saving..."
                 : editingServiceId
                   ? "Update Service"
-                  : "Add Service"}
+                  : "Publish Service"}
             </button>
-          </form>
+              </form>
+            </FloatingGlassBox>
+          </div>
 
-          <div className="xl:col-span-7 bg-white/60 backdrop-blur-xl rounded-3xl p-7 sm:p-9 border border-white/60 shadow-lg space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="font-heading text-3xl text-[#131313]">
-                  Services ({services.length})
-                </h2>
-                {services.length > 1 && (
-                  <p className="text-[11px] text-[#525252] mt-0.5">
-                    Press, hold &amp; drag any service row to change its order live
+          <div className="xl:col-span-7">
+            <FloatingGlassBox
+              tone="dark"
+              hoverLift={false}
+              innerClassName="p-7 sm:p-9 space-y-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
+                <div>
+                  <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#C6A464]">
+                    Service Sequence
                   </p>
-                )}
+                  <h2 className="font-heading text-3xl text-[#F5F4F0] mt-0.5">
+                    Services ({services.length})
+                  </h2>
+                  {services.length > 1 && (
+                    <p className="text-[11px] text-white/55 mt-1">
+                      Drag any service row to reorder live on the website
+                    </p>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {services.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={renumberServicesSequentially}
+                      className="rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-3.5 py-2 text-[11px] tracking-[0.14em] uppercase hover:border-[#818CF8]"
+                    >
+                      Renumber 01–{String(services.length).padStart(2, "0")}
+                    </button>
+                  )}
+                  {services.length === 0 && (
+                    <button
+                      type="button"
+                      onClick={seedDefaultServices}
+                      className="rounded-t-xl rounded-b-md bg-[#6366F1] text-white px-4 py-2 text-[11px] tracking-[0.14em] uppercase"
+                    >
+                      Import Default 8 Services
+                    </button>
+                  )}
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {services.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={renumberServicesSequentially}
-                    className="rounded-t-xl rounded-b-md bg-white/80 border border-[#131313]/15 text-[#131313] px-3.5 py-2 text-[11px] tracking-[0.14em] uppercase hover:border-[#6366F1]"
-                  >
-                    Renumber 01–{String(services.length).padStart(2, "0")}
-                  </button>
-                )}
-                {services.length === 0 && (
-                  <button
-                    type="button"
-                    onClick={seedDefaultServices}
-                    className="rounded-t-xl rounded-b-md bg-[#6366F1] text-white px-4 py-2 text-[11px] tracking-[0.14em] uppercase"
-                  >
-                    Import Default 8 Services
-                  </button>
-                )}
-              </div>
-            </div>
 
             <Reorder.Group
               axis="y"
@@ -2225,16 +2340,16 @@ export function AdminPortalClient() {
                 setServices(next);
                 servicesOrderRef.current = next;
               }}
-              className="space-y-2.5"
+              className="space-y-3"
             >
               {services.map((s, idx) => (
                 <Reorder.Item
                   key={s.id}
                   value={s}
                   whileDrag={{
-                    scale: 1.018,
-                    boxShadow: "0 18px 38px rgba(19,19,19,0.14)",
-                    backgroundColor: "rgba(255,255,255,0.96)",
+                    scale: 1.015,
+                    boxShadow: "0 18px 38px rgba(0,0,0,0.45)",
+                    backgroundColor: "rgba(28, 21, 16, 0.96)",
                   }}
                   onDragEnd={() => {
                     void reorderServices(
@@ -2242,26 +2357,26 @@ export function AdminPortalClient() {
                       "Saved new service order."
                     );
                   }}
-                  className="rounded-2xl bg-white/70 border border-[#131313]/10 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-grab active:cursor-grabbing select-none hover:border-[#6366F1]/40 transition-colors"
+                  className="rounded-2xl bg-white/[0.04] border border-white/12 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-grab active:cursor-grabbing select-none hover:border-[#818CF8]/45 transition-colors"
                 >
                   <div className="flex items-start gap-3 min-w-0">
-                    <GripVertical className="w-4 h-4 text-[#525252]/65 shrink-0 mt-1" />
+                    <GripVertical className="w-4 h-4 text-white/45 shrink-0 mt-1" />
                     <div className="min-w-0">
-                      <p className="font-medium text-[#131313]">
-                        <span className="text-[#6366F1] mr-2">{s.number}</span>
+                      <p className="font-medium text-[#F5F4F0]">
+                        <span className="text-[#818CF8] mr-2">{s.number}</span>
                         {s.title}
                         {idx === 0 && (
-                          <span className="ml-2 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-[#6366F1]/15 text-[#6366F1] font-semibold">
+                          <span className="ml-2 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-[#6366F1]/25 text-[#A5B4FC] font-semibold">
                             First
                           </span>
                         )}
                         {!s.published && (
-                          <span className="ml-2 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-amber-500/20 text-amber-900">
+                          <span className="ml-2 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-amber-500/20 text-amber-200">
                             Hidden
                           </span>
                         )}
                       </p>
-                      <p className="text-xs text-[#525252]">{s.summary}</p>
+                      <p className="text-xs text-white/55">{s.summary}</p>
                     </div>
                   </div>
                   <div
@@ -2273,7 +2388,7 @@ export function AdminPortalClient() {
                       disabled={idx === 0}
                       onClick={() => moveService(idx, "first")}
                       title="Show First (#1)"
-                      className="p-2 rounded-t-xl rounded-b-md bg-white/85 border border-[#131313]/15 hover:border-[#6366F1] disabled:opacity-35"
+                      className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] hover:border-[#818CF8] disabled:opacity-30"
                     >
                       <ArrowUpToLine className="w-3.5 h-3.5" />
                     </button>
@@ -2281,7 +2396,7 @@ export function AdminPortalClient() {
                       type="button"
                       onClick={() => startEditService(s)}
                       title="Edit Service"
-                      className="p-2 rounded-t-xl rounded-b-md bg-white/85 border border-[#131313]/15 hover:border-[#6366F1]"
+                      className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] hover:border-[#818CF8]"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
@@ -2289,7 +2404,7 @@ export function AdminPortalClient() {
                       type="button"
                       onClick={() => toggleServicePublished(s)}
                       title={s.published ? "Hide" : "Show"}
-                      className="p-2 rounded-t-xl rounded-b-md bg-white/85 border border-[#131313]/15 hover:border-[#6366F1]"
+                      className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] hover:border-[#818CF8]"
                     >
                       {s.published ? (
                         <Eye className="w-3.5 h-3.5" />
@@ -2301,7 +2416,7 @@ export function AdminPortalClient() {
                       type="button"
                       onClick={() => deleteService(s)}
                       title="Delete Service"
-                      className="p-2 rounded-t-xl rounded-b-md bg-white/85 border border-[#131313]/15 text-red-700 hover:border-red-500"
+                      className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-red-400 hover:border-red-400"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -2309,6 +2424,7 @@ export function AdminPortalClient() {
                 </Reorder.Item>
               ))}
             </Reorder.Group>
+            </FloatingGlassBox>
           </div>
         </div>
       )}
@@ -2316,28 +2432,36 @@ export function AdminPortalClient() {
       {/* TAB 3: WEBSITE PAGE SECTIONS BUILDER */}
       {activeTab === "sections" && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
-          <form
-            onSubmit={handleSaveCustomSection}
-            className="xl:col-span-5 bg-white/60 backdrop-blur-xl rounded-3xl p-7 sm:p-9 border border-white/60 shadow-lg space-y-4"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="font-heading text-3xl text-[#131313]">
-                {editingSectionId ? "Edit Section" : "Add New Section"}
-              </h2>
-              {editingSectionId && (
-                <button
-                  type="button"
-                  onClick={resetSectionForm}
-                  className="text-xs uppercase tracking-wider text-[#6366F1]"
-                >
-                  Cancel Edit
-                </button>
-              )}
-            </div>
+          <div className="xl:col-span-5">
+            <FloatingGlassBox
+              tone="dark"
+              hoverLift={false}
+              innerClassName="p-7 sm:p-9"
+            >
+              <form onSubmit={handleSaveCustomSection} className="space-y-4">
+                <div className="flex items-center justify-between pb-4 border-b border-white/10">
+                  <div>
+                    <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#C6A464]">
+                      Page Builder
+                    </p>
+                    <h2 className="font-heading text-3xl text-[#F5F4F0] mt-0.5">
+                      {editingSectionId ? "Update Section" : "Create Section"}
+                    </h2>
+                  </div>
+                  {editingSectionId && (
+                    <button
+                      type="button"
+                      onClick={resetSectionForm}
+                      className="text-xs uppercase tracking-wider text-[#818CF8] hover:text-white transition-colors"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
+                </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Page
                 </label>
                 <select
@@ -2345,7 +2469,7 @@ export function AdminPortalClient() {
                   onChange={(e) =>
                     setSecPage(e.target.value as CustomSectionItem["page"])
                   }
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3 py-2.5 text-sm"
                 >
                   <option value="home">Home</option>
                   <option value="studio">Studio</option>
@@ -2355,7 +2479,7 @@ export function AdminPortalClient() {
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Eyebrow Label
                 </label>
                 <input
@@ -2363,13 +2487,13 @@ export function AdminPortalClient() {
                   value={secEyebrow}
                   onChange={(e) => setSecEyebrow(e.target.value)}
                   placeholder="05 / Material Studio"
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3 py-2.5 text-sm"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+              <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                 Section Heading *
               </label>
               <input
@@ -2378,12 +2502,12 @@ export function AdminPortalClient() {
                 value={secTitle}
                 onChange={(e) => setSecTitle(e.target.value)}
                 placeholder="Bespoke Finishes & Detailing"
-                className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+              <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                 Body Text
               </label>
               <textarea
@@ -2391,12 +2515,12 @@ export function AdminPortalClient() {
                 value={secBody}
                 onChange={(e) => setSecBody(e.target.value)}
                 placeholder="Write the section content..."
-                className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+              <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                 Optional Image (Upload or URL)
               </label>
               <div className="flex items-center gap-2">
@@ -2405,9 +2529,9 @@ export function AdminPortalClient() {
                   value={secImageUrl}
                   onChange={(e) => setSecImageUrl(e.target.value)}
                   placeholder="/images/studio/living-warm-real.jpg"
-                  className="flex-1 rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                  className="flex-1 rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
                 />
-                <label className="inline-flex items-center gap-1.5 rounded-t-xl rounded-b-md bg-[#131313]/85 text-white px-3.5 py-2.5 text-xs uppercase tracking-wider cursor-pointer hover:bg-[#6366F1] transition-colors shrink-0">
+                <label className="inline-flex items-center gap-1.5 rounded-t-xl rounded-b-md bg-white/[0.12] text-white px-3.5 py-2.5 text-xs uppercase tracking-wider cursor-pointer hover:bg-[#6366F1] transition-colors shrink-0">
                   <Upload className="w-3.5 h-3.5" />
                   <span>{uploadingSectionPhoto ? "..." : "Upload"}</span>
                   <input
@@ -2426,18 +2550,18 @@ export function AdminPortalClient() {
                 value={secCtaLabel}
                 onChange={(e) => setSecCtaLabel(e.target.value)}
                 placeholder="Button label (optional)"
-                className="rounded-xl bg-white/75 border border-[#131313]/15 px-3 py-2.5 text-sm"
+                className="rounded-xl bg-white/[0.06] border border-white/15 px-3 py-2.5 text-sm"
               />
               <input
                 type="text"
                 value={secCtaHref}
                 onChange={(e) => setSecCtaHref(e.target.value)}
                 placeholder="/contact"
-                className="rounded-xl bg-white/75 border border-[#131313]/15 px-3 py-2.5 text-sm"
+                className="rounded-xl bg-white/[0.06] border border-white/15 px-3 py-2.5 text-sm"
               />
             </div>
 
-            <label className="inline-flex items-center gap-2 text-xs text-[#131313]">
+            <label className="inline-flex items-center gap-2 text-xs text-[#F5F4F0]">
               <input
                 type="checkbox"
                 checked={secPublished}
@@ -2449,28 +2573,40 @@ export function AdminPortalClient() {
             <button
               type="submit"
               disabled={savingCustomSection}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-t-xl rounded-b-md bg-[#131313]/85 text-white py-3.5 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-t-xl rounded-b-md bg-white/[0.12] text-white py-3.5 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors disabled:opacity-50"
             >
               <Plus className="w-4 h-4" />
               {savingCustomSection
                 ? "Saving..."
                 : editingSectionId
                   ? "Update Section"
-                  : "Add Section"}
+                  : "Publish Section"}
             </button>
-          </form>
+              </form>
+            </FloatingGlassBox>
+          </div>
 
-          <div className="xl:col-span-7 bg-white/60 backdrop-blur-xl rounded-3xl p-7 sm:p-9 border border-white/60 shadow-lg space-y-4">
-            <h2 className="font-heading text-3xl text-[#131313]">
-              Website Sections ({customSections.length})
-            </h2>
+          <div className="xl:col-span-7">
+            <FloatingGlassBox
+              tone="dark"
+              hoverLift={false}
+              innerClassName="p-7 sm:p-9 space-y-5"
+            >
+              <div className="pb-4 border-b border-white/10">
+                <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#C6A464]">
+                  Active Page Sections
+                </p>
+                <h2 className="font-heading text-3xl text-[#F5F4F0] mt-0.5">
+                  Website Sections ({customSections.length})
+                </h2>
+              </div>
 
             {customSections.length === 0 ? (
-              <p className="text-sm text-[#525252] py-8 text-center">
-                No custom sections added yet. Use the form on the left to add a new section to Home, Studio, Services, About Us, or Contact.
+              <p className="text-sm text-white/55 py-8 text-center">
+                No custom sections added yet. Use the editor to add a new section to Home, Studio, Services, About Us, or Contact.
               </p>
             ) : (
-              <div className="divide-y divide-[#131313]/10">
+              <div className="divide-y divide-white/10">
                 {customSections.map((sec) => (
                   <div
                     key={sec.id}
@@ -2478,20 +2614,20 @@ export function AdminPortalClient() {
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-[#6366F1]/15 text-[#6366F1] font-semibold">
+                        <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-[#6366F1]/25 text-[#A5B4FC] font-semibold">
                           {sec.page}
                         </span>
-                        <span className="font-medium text-[#131313]">
+                        <span className="font-medium text-[#F5F4F0]">
                           {sec.title}
                         </span>
                         {!sec.published && (
-                          <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-amber-500/20 text-amber-900">
+                          <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-amber-500/20 text-amber-200">
                             Hidden
                           </span>
                         )}
                       </div>
                       {sec.body && (
-                        <p className="text-xs text-[#525252] line-clamp-2">
+                        <p className="text-xs text-white/55 line-clamp-2">
                           {sec.body}
                         </p>
                       )}
@@ -2502,7 +2638,7 @@ export function AdminPortalClient() {
                         type="button"
                         onClick={() => startEditCustomSection(sec)}
                         title="Edit Section"
-                        className="p-2 rounded-t-xl rounded-b-md bg-white/70 border border-[#131313]/15 hover:border-[#6366F1]"
+                        className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] hover:border-[#818CF8]"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
@@ -2510,7 +2646,7 @@ export function AdminPortalClient() {
                         type="button"
                         onClick={() => toggleCustomSectionPublished(sec)}
                         title={sec.published ? "Hide" : "Show"}
-                        className="p-2 rounded-t-xl rounded-b-md bg-white/70 border border-[#131313]/15 hover:border-[#6366F1]"
+                        className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] hover:border-[#818CF8]"
                       >
                         {sec.published ? (
                           <Eye className="w-3.5 h-3.5" />
@@ -2522,7 +2658,7 @@ export function AdminPortalClient() {
                         type="button"
                         onClick={() => deleteCustomSection(sec)}
                         title="Delete Section"
-                        className="p-2 rounded-t-xl rounded-b-md bg-white/70 border border-[#131313]/15 hover:border-red-500 text-red-700"
+                        className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 hover:border-red-400 text-red-400"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -2531,245 +2667,252 @@ export function AdminPortalClient() {
                 ))}
               </div>
             )}
+            </FloatingGlassBox>
           </div>
         </div>
       )}
 
       {/* TAB 4: PAGE TEXT & CONTACT DETAILS */}
       {activeTab === "settings" && (
-        <form
-          onSubmit={handleSaveSettings}
-          className="max-w-5xl bg-white/60 backdrop-blur-xl rounded-3xl p-7 sm:p-9 border border-white/60 shadow-lg space-y-8"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#131313]/10 pb-5">
-            <div>
-              <h2 className="font-heading text-3xl text-[#131313]">
-                Website Text, Contact Us, About Us &amp; Footer
-              </h2>
-              <p className="text-xs text-[#525252] mt-1">
-                Changes saved here update the bottom navbar (footer), WhatsApp button, Contact Us page, and About Us page across the whole website.
-              </p>
-            </div>
-            <button
-              type="submit"
-              disabled={savingSettings}
-              className="rounded-t-xl rounded-b-md bg-[#131313]/85 text-white px-7 py-3 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors shrink-0"
-            >
-              {savingSettings ? "Saving..." : "Save All Changes"}
-            </button>
-          </div>
+        <div className="max-w-5xl">
+          <FloatingGlassBox
+            tone="dark"
+            hoverLift={false}
+            innerClassName="p-7 sm:p-9"
+          >
+            <form onSubmit={handleSaveSettings} className="space-y-8">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+                <div>
+                  <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#C6A464]">
+                    Global Studio Copy
+                  </p>
+                  <h2 className="font-heading text-3xl text-[#F5F4F0] mt-0.5">
+                    Site Copy, Contact Us, About Us &amp; Footer
+                  </h2>
+                  <p className="text-xs text-white/55 mt-1">
+                    Changes saved here update the Footer, WhatsApp button, Contact Us page, and About Us page live across the site.
+                  </p>
+                </div>
+                <button
+                  type="submit"
+                  disabled={savingSettings}
+                  className="rounded-t-xl rounded-b-md bg-[#6366F1] border border-white/20 text-white px-7 py-3 text-xs tracking-[0.16em] uppercase hover:bg-[#4F46E5] transition-colors shrink-0"
+                >
+                  {savingSettings ? "Saving..." : "Save All Changes"}
+                </button>
+              </div>
 
           {/* 1. Brand & Bottom Navbar (Footer) */}
           <div className="space-y-4">
-            <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#6366F1] font-semibold">
+            <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#818CF8] font-semibold">
               [ 01 · Brand &amp; Bottom Navbar (Footer) ]
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Studio / Brand Name (Footer &amp; Headings)
                 </label>
                 <input
                   type="text"
                   value={siteName}
                   onChange={(e) => setSiteName(e.target.value)}
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Tagline (Top of Footer)
                 </label>
                 <input
                   type="text"
                   value={siteTagline}
                   onChange={(e) => setSiteTagline(e.target.value)}
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div className="space-y-1 sm:col-span-2">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Footer Studio Bio
                 </label>
                 <textarea
                   rows={2}
                   value={siteFooterBio}
                   onChange={(e) => setSiteFooterBio(e.target.value)}
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div className="space-y-1 sm:col-span-2">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Footer Bottom Copyright Text
                 </label>
                 <input
                   type="text"
                   value={siteCopyright}
                   onChange={(e) => setSiteCopyright(e.target.value)}
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
                 />
               </div>
             </div>
           </div>
 
           {/* 2. Contact Us Page & Connect Links */}
-          <div className="space-y-4 pt-4 border-t border-[#131313]/10">
-            <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#6366F1] font-semibold">
+          <div className="space-y-4 pt-4 border-t border-white/10">
+            <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#818CF8] font-semibold">
               [ 02 · Contact Us Page, Footer Connect &amp; WhatsApp ]
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Studio Location (Footer, Contact &amp; About)
                 </label>
                 <input
                   type="text"
                   value={siteLocation}
                   onChange={(e) => setSiteLocation(e.target.value)}
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Call Phone Number (Footer &amp; Contact)
                 </label>
                 <input
                   type="text"
                   value={sitePhone}
                   onChange={(e) => setSitePhone(e.target.value)}
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   WhatsApp Number (Floating Button &amp; Contact)
                 </label>
                 <input
                   type="text"
                   value={siteWhatsapp}
                   onChange={(e) => setSiteWhatsapp(e.target.value)}
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Email Address (Footer &amp; Contact)
                 </label>
                 <input
                   type="email"
                   value={siteEmail}
                   onChange={(e) => setSiteEmail(e.target.value)}
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div className="space-y-1 sm:col-span-2">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Instagram Handle (e.g. @Rushita_interiors)
                 </label>
                 <input
                   type="text"
                   value={siteInstagram}
                   onChange={(e) => setSiteInstagram(e.target.value)}
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div className="space-y-1 sm:col-span-2">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Contact Us Hero Heading
                 </label>
                 <input
                   type="text"
                   value={siteContactHeading}
                   onChange={(e) => setSiteContactHeading(e.target.value)}
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div className="space-y-1 sm:col-span-2">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Contact Us Subtitle
                 </label>
                 <textarea
                   rows={2}
                   value={siteContactSubtitle}
                   onChange={(e) => setSiteContactSubtitle(e.target.value)}
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
                 />
               </div>
             </div>
           </div>
 
           {/* 3. About Us Page */}
-          <div className="space-y-4 pt-4 border-t border-[#131313]/10">
-            <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#6366F1] font-semibold">
+          <div className="space-y-4 pt-4 border-t border-white/10">
+            <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#818CF8] font-semibold">
               [ 03 · About Us Story, Mission, Vision &amp; Commitments ]
             </p>
             <div className="grid grid-cols-1 gap-4">
               <div className="space-y-1">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   About Us Hero Heading
                 </label>
                 <input
                   type="text"
                   value={siteAboutHeading}
                   onChange={(e) => setSiteAboutHeading(e.target.value)}
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   About Us Story — Paragraph 1
                 </label>
                 <textarea
                   rows={3}
                   value={siteAboutStory1}
                   onChange={(e) => setSiteAboutStory1(e.target.value)}
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   About Us Story — Paragraph 2
                 </label>
                 <textarea
                   rows={3}
                   value={siteAboutStory2}
                   onChange={(e) => setSiteAboutStory2(e.target.value)}
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                     Mission Statement
                   </label>
                   <textarea
                     rows={3}
                     value={siteMission}
                     onChange={(e) => setSiteMission(e.target.value)}
-                    className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                     Vision Statement
                   </label>
                   <textarea
                     rows={3}
                     value={siteVision}
                     onChange={(e) => setSiteVision(e.target.value)}
-                    className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
                   />
                 </div>
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                   Why Choose Us — Commitments (one per line)
                 </label>
                 <textarea
                   rows={4}
                   value={siteCommitments}
                   onChange={(e) => setSiteCommitments(e.target.value)}
-                  className="w-full rounded-xl bg-white/75 border border-[#131313]/15 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm"
                 />
               </div>
             </div>
@@ -2778,14 +2921,16 @@ export function AdminPortalClient() {
           <button
             type="submit"
             disabled={savingSettings}
-            className="rounded-t-xl rounded-b-md bg-[#131313]/85 text-white px-7 py-3 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors"
+            className="rounded-t-xl rounded-b-md bg-[#6366F1] border border-white/20 text-white px-7 py-3 text-xs tracking-[0.16em] uppercase hover:bg-[#4F46E5] transition-colors"
           >
             {savingSettings ? "Saving..." : "Save All Changes"}
           </button>
-        </form>
+            </form>
+          </FloatingGlassBox>
+        </div>
       )}
 
-      {/* TAB 4: ENQUIRIES CRM WORKSPACE */}
+      {/* TAB 5: ENQUIRIES CRM WORKSPACE */}
       {activeTab === "enquiries" && (
         <EnquiriesCrmTab
           enquiries={enquiries}
@@ -2800,65 +2945,73 @@ export function AdminPortalClient() {
         />
       )}
 
-      {/* TAB 5: ADMINS */}
+      {/* TAB 6: ADMINS */}
       {activeTab === "admins" && (
-        <div className="max-w-4xl bg-white/60 backdrop-blur-xl rounded-3xl p-7 sm:p-9 border border-white/60 shadow-lg space-y-6">
-          <div className="space-y-1">
-            <h2 className="font-heading text-3xl text-[#131313]">
-              Manage Admins ({admins.length})
-            </h2>
-            <p className="text-xs text-[#525252]">
-              Create the user in Supabase Authentication → Users first, then
-              enter their email below to grant admin access—no SQL needed.
-            </p>
-          </div>
+        <div className="max-w-4xl">
+          <FloatingGlassBox
+            tone="dark"
+            hoverLift={false}
+            innerClassName="p-7 sm:p-9 space-y-6"
+          >
+            <div className="space-y-1 pb-4 border-b border-white/10">
+              <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#C6A464]">
+                Permissions
+              </p>
+              <h2 className="font-heading text-3xl text-[#F5F4F0]">
+                Admin Access ({admins.length})
+              </h2>
+              <p className="text-xs text-white/55">
+                Create the account in Supabase Authentication → Users first, then enter their email below to grant Studio Portal access.
+              </p>
+            </div>
 
-          <form onSubmit={handleAddAdmin} className="flex flex-col sm:flex-row gap-3">
-            <input
-              type="email"
-              required
-              value={newAdminEmail}
-              onChange={(e) => setNewAdminEmail(e.target.value)}
-              placeholder="newadmin@example.com"
-              className="flex-1 rounded-xl bg-white/75 border border-[#131313]/15 px-4 py-2.5 text-sm"
-            />
-            <button
-              type="submit"
-              disabled={addingAdmin}
-              className="rounded-t-xl rounded-b-md bg-[#131313]/85 text-white px-6 py-2.5 text-xs tracking-[0.16em] uppercase hover:bg-[#6366F1] transition-colors disabled:opacity-50"
-            >
-              {addingAdmin ? "Adding..." : "+ Add Admin"}
-            </button>
-          </form>
-
-          <div className="divide-y divide-[#131313]/10">
-            {admins.map((adm) => (
-              <div
-                key={adm.user_id}
-                className="py-3.5 flex items-center justify-between gap-3"
+            <form onSubmit={handleAddAdmin} className="flex flex-col sm:flex-row gap-3">
+              <input
+                type="email"
+                required
+                value={newAdminEmail}
+                onChange={(e) => setNewAdminEmail(e.target.value)}
+                placeholder="newadmin@gruhamspaces.in"
+                className="flex-1 rounded-xl border px-4 py-2.5 text-sm"
+              />
+              <button
+                type="submit"
+                disabled={addingAdmin}
+                className="rounded-t-xl rounded-b-md bg-[#6366F1] border border-white/20 text-white px-6 py-2.5 text-xs tracking-[0.16em] uppercase hover:bg-[#4F46E5] transition-colors disabled:opacity-50"
               >
-                <div>
-                  <p className="text-sm font-medium text-[#131313]">
-                    {adm.email}
-                  </p>
-                  <p className="text-[11px] text-[#525252]">
-                    {adm.email.toLowerCase() === userEmail?.toLowerCase()
-                      ? "Current session"
-                      : "Approved admin"}
-                  </p>
+                {addingAdmin ? "Adding..." : "+ Grant Access"}
+              </button>
+            </form>
+
+            <div className="divide-y divide-white/10">
+              {admins.map((adm) => (
+                <div
+                  key={adm.user_id}
+                  className="py-3.5 flex items-center justify-between gap-3"
+                >
+                  <div>
+                    <p className="text-sm font-medium text-[#F5F4F0]">
+                      {adm.email}
+                    </p>
+                    <p className="text-[11px] text-white/55">
+                      {adm.email.toLowerCase() === userEmail?.toLowerCase()
+                        ? "Current active session"
+                        : "Approved studio admin"}
+                    </p>
+                  </div>
+                  {adm.email.toLowerCase() !== userEmail?.toLowerCase() && (
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveAdmin(adm)}
+                      className="rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 px-3.5 py-1.5 text-[10px] uppercase tracking-wider text-red-400 hover:border-red-400"
+                    >
+                      Remove
+                    </button>
+                  )}
                 </div>
-                {adm.email.toLowerCase() !== userEmail?.toLowerCase() && (
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveAdmin(adm)}
-                    className="rounded-t-xl rounded-b-md bg-white/70 border border-[#131313]/15 px-3.5 py-1.5 text-[10px] uppercase tracking-wider text-red-700 hover:border-red-500"
-                  >
-                    Remove
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </FloatingGlassBox>
         </div>
       )}
     </div>

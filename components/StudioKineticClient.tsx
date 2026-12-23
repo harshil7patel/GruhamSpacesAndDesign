@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
 import { BRAND, PROCESS_STEPS } from "@/lib/site-data";
+import { GlossaryBackdrop } from "@/components/GlossaryShell";
 import { SpringPillTabs } from "@/components/SpringPillTabs";
 import { FloatingGlassBox } from "@/components/FloatingGlassBox";
 
@@ -104,15 +105,7 @@ export function StudioKineticClient() {
 
   return (
     <div className="pt-28 sm:pt-36 pb-24 relative overflow-hidden">
-      {/* Subtle softglossary-style dot-matrix background */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 opacity-[0.14]"
-        style={{
-          backgroundImage: "radial-gradient(#131313 1px, transparent 1px)",
-          backgroundSize: "18px 18px",
-        }}
-      />
+      <GlossaryBackdrop />
 
       {/* Header */}
       <section className="max-w-7xl mx-auto px-6 pb-12 sm:pb-16">

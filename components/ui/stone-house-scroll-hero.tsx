@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import {
   motion,
@@ -13,13 +13,10 @@ import {
   type Variants,
 } from "framer-motion";
 import {
-  ArrowDownRight,
   ArrowRight,
   BrickWall,
   MapPin,
   Sunset,
-  Volume2,
-  VolumeX,
   Wind,
   type LucideIcon,
 } from "lucide-react";
@@ -33,8 +30,8 @@ const POSTER =
 const FIRST_IMAGE =
   "https://cdn.21st.dev/assets/mirror/95/95c4186c76ab5d51e83e0c8ba312f095ef5d0e01e452a775752bd717fe8a4108.webp";
 
-const ANCHOR_DETAILS = "studio-details";
-const ANCHOR_HOUSE = "studio-residence";
+const ANCHOR_DETAILS = "stone-house-details";
+const ANCHOR_HOUSE = "stone-house-residence";
 
 const HALT = 19.85;
 
@@ -225,7 +222,7 @@ const EXPOSURE_COLUMN = [
 type WindowPane = { enter: readonly [number, number]; exit?: readonly [number, number] };
 
 const BEATS = {
-  invitation: [{ enter: [-1, -0.5], exit: [0.13, 0.175] }],
+  scrollCue: [{ enter: [-1, -0.5], exit: [0.002, 0.025] }],
   brand: [{ enter: [0.004, 0.03], exit: [0.155, 0.2] }, { enter: [0.935, 0.955] }],
   privateNote: [{ enter: [0.028, 0.052], exit: [0.155, 0.2] }, { enter: [0.94, 0.96] }],
   place: [{ enter: [0.012, 0.04], exit: [0.155, 0.2] }],
@@ -241,7 +238,6 @@ const BEATS = {
   light: [{ enter: [0.785, 0.805], exit: [0.835, 0.865] }],
   endPlace: [{ enter: [0.93, 0.95] }],
   endText: [{ enter: [0.94, 0.96] }],
-  cta: [{ enter: [0.945, 0.965] }],
 } satisfies Record<string, readonly WindowPane[]>;
 
 type Name = keyof typeof BEATS;
@@ -261,43 +257,46 @@ const DAMPING: Partial<Record<Name, readonly (readonly [number, number])[]>> = {
   ],
 };
 
-const INTERACTIVE: ReadonlySet<Name> = new Set(["cta", "invitation"]);
 const STAGGER = 0.006;
 
-const PLACE = "Vadodara · Gujarat";
-const PLACE_SHORT = "Vadodara, Gujarat";
+const PLACE = "Architectural Concept · Built to Order";
+const PLACE_SHORT = "Signature Concept";
 
 const DATA: readonly { title: string; value: string; Icon: LucideIcon }[] = [
-  { title: "Studio", value: "Gruham Spaces & Design, Vadodara", Icon: MapPin },
-  { title: "Materials", value: "Timber, stone, laminate & bespoke finishes", Icon: BrickWall },
-  { title: "Approach", value: "Space planning, 2D/3D & practical flow", Icon: Wind },
-  { title: "Focus", value: "Residential & commercial interiors", Icon: Sunset },
+  { title: "Adaptation", value: "Tailored to your plot, contours and setting", Icon: MapPin },
+  { title: "Material", value: "Local stone, dark timber, glass", Icon: BrickWall },
+  { title: "Climate", value: "Deep roof shade, natural cross-ventilation", Icon: Wind },
+  { title: "Delivery", value: "2D drawings, 3D renders and turnkey build", Icon: Sunset },
 ];
 
 const ROOMS: readonly { name: string; text: string; image: string; alt: string }[] = [
   {
-    name: "Living Lounge",
-    text: "Composed seating, warm smoked oak panelling and natural light.",
-    image: "/images/studio/hero-lounge.jpg",
-    alt: "Moody architectural living room concept with curved sofa and floor-to-ceiling glass",
+    name: "Steps",
+    text: "Proposed stone arrival steps framing the transition from garden to pavilion.",
+    image:
+      "https://cdn.21st.dev/assets/mirror/d0/d05fd26427cda1b18c53104b7cc0fb7ca1ef0f5bf0cd9d72ec764935bda71ec3.webp",
+    alt: "Wide stone steps leading up to a terrace and a glass pavilion under a flat timber roof",
   },
   {
-    name: "Modular Kitchen",
-    text: "Continuous work triangles, tall storage and honed stone surfaces.",
-    image: "/images/studio/hero-kitchen.jpg",
-    alt: "Monolithic dark oak and travertine modular kitchen concept",
+    name: "Main room",
+    text: "An envisioned living pavilion under a timber roof with sliding glass on three sides.",
+    image:
+      "https://cdn.21st.dev/assets/mirror/4b/4b2b5e40828b5e0ac6f0fb1a22ea64c0f6bea75842fe9e236c134cb365171df7.webp",
+    alt: "A low living room with a long sofa, a timber ceiling and glass walls onto the forest",
   },
   {
-    name: "Master Suite",
-    text: "Calm symmetry, textured limewash and soft indirect cove lighting.",
-    image: "/images/studio/bedroom-sanctuary.jpg",
-    alt: "Serene master bedroom suite with natural linen and warm wood headboard",
+    name: "Terrace",
+    text: "Concept stone decking extending toward open lounging and horizon views.",
+    image:
+      "https://cdn.21st.dev/assets/mirror/71/719598a3fcf6cb3f7eebe9dfa2fdeb86536775d56411fb997e8406e2034b9734.webp",
+    alt: "Two loungers on a stone terrace in front of an infinity edge and two green peaks",
   },
   {
-    name: "Commercial Atelier",
-    text: "Brand-friendly reception and studio spaces with clear circulation.",
-    image: "/images/studio/commercial-atelier.jpg",
-    alt: "Contemporary commercial reception lounge with travertine counter and timber slats",
+    name: "Pool",
+    text: "An infinity waterline study composed to meet the landscape edge cleanly.",
+    image:
+      "https://cdn.21st.dev/assets/mirror/cf/cfd49212284fdb853f85d5fcc480b65c05a5f89b60f4632d62b4675551a74029.webp",
+    alt: "An infinity pool meeting the sea, with two steep green peaks across the bay",
   },
 ];
 
@@ -311,10 +310,6 @@ const PIECE: Variants = {
   exit: { opacity: 0, y: 18 },
   shown: { opacity: 1, y: 0, transition: { duration: 0.9, ease: SOFT } },
 };
-const ROW: Variants = {
-  exit: { y: "108%" },
-  shown: { y: "0%", transition: { duration: 1, ease: SOFT } },
-};
 
 const Rows = ({ rows }: { rows: readonly string[] }) => (
   <>
@@ -326,7 +321,8 @@ const Rows = ({ rows }: { rows: readonly string[] }) => (
   </>
 );
 
-const risen = (s: number, i: number) => (i <= 0 ? 1 : gentle(clamp((s - (i - 1) - 0.22) / 0.6)));
+const risen = (s: number, i: number) =>
+  i <= 0 ? 1 : gentle(clamp((s - (i - 1) - 0.22) / 0.6));
 
 function Sheet({
   step,
@@ -376,6 +372,7 @@ function Residence() {
   const step = useTransform(soft, (v) => v * (ROOMS.length - 1));
   const size = useTransform(arrival, [0, 1], [0.9, 1]);
   const [active, setActive] = useState(0);
+
   useMotionValueEvent(step, "change", (s) => {
     const n = Math.min(ROOMS.length - 1, Math.max(0, Math.floor(s + 0.48)));
     setActive((alt) => (alt === n ? alt : n));
@@ -394,10 +391,10 @@ function Residence() {
           variants={SEQUENCE}
           initial="exit"
           whileInView="shown"
-          viewport={{ once: true, margin: "0px 0px -20% 0px" }}
+          viewport={{ once: true, amount: "some" }}
         >
           <motion.span className="sh-small" variants={PIECE}>
-            Design Concepts
+            Concept spaces
           </motion.span>
           <motion.ol className="sh-names" variants={SEQUENCE}>
             {ROOMS.map((r, i) => (
@@ -408,7 +405,6 @@ function Residence() {
                 aria-current={active === i ? "step" : undefined}
                 variants={PIECE}
               >
-                <small>0{i + 1}</small>
                 {r.name}
               </motion.li>
             ))}
@@ -420,15 +416,13 @@ function Residence() {
               </p>
             ))}
           </motion.div>
-          <motion.div variants={PIECE}>
-            <Link className="sh-request" href="/contact">
-              <span className="sh-request-word">
-                <span>Discuss your space</span>
-                <span aria-hidden>Discuss your space</span>
-              </span>
-              <ArrowRight size={16} strokeWidth={1.6} aria-hidden />
-            </Link>
-          </motion.div>
+          <Link className="sh-request" href="/contact">
+            <span className="sh-request-word">
+              <span>Build this concept</span>
+              <span aria-hidden>Build this concept</span>
+            </span>
+            <ArrowRight size={16} strokeWidth={1.6} aria-hidden />
+          </Link>
         </motion.div>
       </div>
     </div>
@@ -439,6 +433,7 @@ const Stills = () => (
   <div className="sh-stills" id={ANCHOR_HOUSE} tabIndex={-1}>
     {ROOMS.map((r) => (
       <figure key={r.name}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={r.image} alt={r.alt} loading="lazy" decoding="async" />
         <figcaption>
           <b>{r.name}</b>
@@ -448,226 +443,6 @@ const Stills = () => (
     ))}
   </div>
 );
-
-const SOUND = {
-  birds: "https://cdn.21st.dev/assets/mirror/7a/7af382ed61b923aa25a9e8440ebb1612f78fc381113433a1584695442f67ee93.mp3",
-  wald: "https://cdn.21st.dev/assets/mirror/90/90742736a1d3cd3ae77a81769743c5b862bad466d4ec0d5b93382c9bffbccc8c.mp3",
-  surf: "https://cdn.21st.dev/assets/mirror/66/6681e5dfb057ab1909691b2e160fdc3d23814333816ac0ace7a4b69e6c68b610.mp3",
-  water: "https://cdn.21st.dev/assets/mirror/60/6007a02e1f8e559126c9c8f86f06f63b3a2f57cd1c6dc6ad1a52c0241468892e.mp3",
-  room: "https://cdn.21st.dev/assets/mirror/30/309081f512bb443e92c1296013146c579b45334d30ac70ad58e323823c95898f.mp3",
-} as const;
-const CALLS = [
-  "https://cdn.21st.dev/assets/mirror/1a/1aee8e33751c07a4b1d46d08c0955d4eb7f3f40e705c5caea0e8a8e16ea62518.mp3",
-  "https://cdn.21st.dev/assets/mirror/d4/d4b6bf9be056f8e8516ab1a83c6d5bc733be7a885b83968484685935c32a0f1d.mp3",
-] as const;
-const DOOR =
-  "https://cdn.21st.dev/assets/mirror/b6/b66c7b3c317c14bf0bb09be17ee7795b27e5d8b699270422e56204dbd101ec2b.mp3";
-const DOOR_TIME = 11.92;
-const TIP = { birds: 0.9, wald: 0.7, surf: 0.45, water: 0.5, room: 0.75 } as const;
-
-type Track = keyof typeof SOUND;
-type Mix = Record<Track, number> & { muffled: number };
-
-type Anlage = {
-  set: (m: Mix) => void;
-  door: () => void;
-  toggle: (shown: boolean) => void;
-  setVisible: (yes: boolean) => void;
-  close: () => void;
-};
-
-const bounds = (b: AudioBuffer) => {
-  const d = b.getChannelData(0);
-  let a = 0;
-  while (a < Math.min(d.length, 6000) && Math.abs(d[a]) < 1e-4) a += 1;
-  let e = d.length - 1;
-  while (e > d.length - 6000 && e > a && Math.abs(d[e]) < 1e-4) e -= 1;
-  return [a / b.sampleRate, (e + 1) / b.sampleRate] as const;
-};
-
-const buildSound = (): Anlage | null => {
-  const Ctx =
-    window.AudioContext ??
-    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctx) return null;
-  const ctx = new Ctx();
-  const sum = ctx.createGain();
-  sum.gain.value = 0;
-  sum.connect(ctx.destination);
-  const muffled = ctx.createBiquadFilter();
-  muffled.type = "lowpass";
-  muffled.frequency.value = 16000;
-  muffled.Q.value = 0.4;
-  muffled.connect(sum);
-  const tracks: Record<Track, GainNode> = {
-    birds: ctx.createGain(),
-    wald: ctx.createGain(),
-    surf: ctx.createGain(),
-    water: ctx.createGain(),
-    room: ctx.createGain(),
-  };
-  tracks.birds.connect(muffled);
-  tracks.wald.connect(muffled);
-  tracks.surf.connect(muffled);
-  tracks.water.connect(muffled);
-  tracks.room.connect(sum);
-  for (const g of Object.values(tracks)) g.gain.value = 0;
-
-  let calls: AudioBuffer[] = [];
-  let door: AudioBuffer | null = null;
-  let shown = false;
-  let onScreen = true;
-  let nextCall = 0;
-  let sleep = 0;
-  const alt: Mix = { birds: -1, wald: -1, surf: -1, water: -1, room: -1, muffled: -1 };
-
-  const loadBuffer = async (url: string) => {
-    const reply = await fetch(url);
-    return ctx.decodeAudioData(await reply.arrayBuffer());
-  };
-  void Promise.all([...Object.values(SOUND), ...CALLS, DOOR].map(loadBuffer))
-    .then((puffer) => {
-      (Object.keys(SOUND) as Track[]).forEach((track, i) => {
-        const b = puffer[i];
-        const [a, e] = bounds(b);
-        const q = ctx.createBufferSource();
-        q.buffer = b;
-        q.loop = true;
-        q.loopStart = a;
-        q.loopEnd = e;
-        q.connect(tracks[track]);
-        q.start(0, a + Math.random() * (e - a));
-      });
-      calls = puffer.slice(Object.keys(SOUND).length, -1);
-      door = puffer[puffer.length - 1];
-    })
-    .catch(() => {});
-
-  const updateLevel = () => {
-    const loud = shown && onScreen;
-    window.clearTimeout(sleep);
-    if (loud && ctx.state !== "running") void ctx.resume();
-    sum.gain.setTargetAtTime(loud ? 1 : 0, ctx.currentTime, loud ? 0.6 : 0.2);
-    if (!loud) sleep = window.setTimeout(() => void ctx.suspend(), 1200);
-  };
-
-  const call = (strength: number) => {
-    const b = calls[Math.floor(Math.random() * calls.length)];
-    if (!b) return;
-    const q = ctx.createBufferSource();
-    q.buffer = b;
-    q.playbackRate.value = 0.93 + Math.random() * 0.14;
-    const g = ctx.createGain();
-    g.gain.value = (0.3 + Math.random() * 0.35) * strength;
-    q.connect(g);
-    if (typeof ctx.createStereoPanner === "function") {
-      const side = ctx.createStereoPanner();
-      side.pan.value = (Math.random() * 2 - 1) * 0.75;
-      g.connect(side);
-      side.connect(muffled);
-    } else {
-      g.connect(muffled);
-    }
-    q.start();
-  };
-
-  return {
-    set(m) {
-      if (!shown || ctx.state !== "running") return;
-      const current = ctx.currentTime;
-      for (const track of Object.keys(SOUND) as Track[]) {
-        if (Math.abs(m[track] - alt[track]) < 0.01) continue;
-        alt[track] = m[track];
-        tracks[track].gain.setTargetAtTime(m[track] * TIP[track], current, 0.35);
-      }
-      if (Math.abs(m.muffled - alt.muffled) >= 0.01) {
-        alt.muffled = m.muffled;
-        muffled.frequency.setTargetAtTime(16000 * Math.pow(900 / 16000, m.muffled), current, 0.35);
-      }
-      const clock = performance.now();
-      if (calls.length && m.birds > 0.35 && clock > nextCall) {
-        if (nextCall) call(m.birds);
-        nextCall = clock + 3500 + Math.random() * 6500;
-      }
-    },
-    door() {
-      if (!shown || !onScreen || !door || ctx.state !== "running") return;
-      const q = ctx.createBufferSource();
-      q.buffer = door;
-      const g = ctx.createGain();
-      g.gain.value = 0.85;
-      q.connect(g);
-      g.connect(sum);
-      q.start();
-    },
-    toggle(yes) {
-      shown = yes;
-      updateLevel();
-    },
-    setVisible(yes) {
-      onScreen = yes;
-      updateLevel();
-    },
-    close() {
-      window.clearTimeout(sleep);
-      void ctx.close();
-    },
-  };
-};
-
-const KLANG = {
-  wald: [
-    [0, 0.55],
-    [5.3, 0.6],
-    [6.15, 0.45],
-    [7.52, 0.25],
-    [12.95, 0.25],
-    [15.9, 0.45],
-    [HALT, 0.4],
-  ],
-  surf: [
-    [0, 0.35],
-    [2.7, 0.2],
-    [7.52, 0.08],
-    [12.3, 0.08],
-    [15.3, 0.4],
-    [18.07, 0.8],
-    [HALT, 0.85],
-  ],
-  birds: [
-    [0, 1],
-    [5.3, 1],
-    [6.15, 0.75],
-    [7.52, 0.3],
-    [12.95, 0.3],
-    [15.9, 0.7],
-    [HALT, 0.6],
-  ],
-  water: [
-    [12.3, 0],
-    [14.66, 0.5],
-    [16.86, 1],
-    [HALT, 0.9],
-  ],
-  room: [
-    [0, 0.1],
-    [6.15, 0.15],
-    [7.76, 0.9],
-    [12.95, 0.9],
-    [15.9, 0.2],
-    [HALT, 0.15],
-  ],
-  muffled: [
-    [6.45, 0],
-    [7.76, 1],
-    [12.95, 1],
-    [15.3, 0],
-  ],
-} as const;
-
-const TONE_COLOR = { wide: [14.65], high: [6.0, 14.5] } as const;
-const toneLight = (time: number, portrait: boolean) =>
-  portrait ? time >= TONE_COLOR.high[0] && time < TONE_COLOR.high[1] : time < TONE_COLOR.wide[0];
 
 const STILE = `
 .stone-house {
@@ -680,18 +455,32 @@ const STILE = `
   position: relative;
   background: var(--sh-base);
   color: var(--sh-bright);
-  font-family: "Albert Sans", var(--font-montserrat), system-ui, sans-serif;
+  font-family: var(--font-albert-sans), "Albert Sans", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 .stone-house *, .stone-house *::before, .stone-house *::after { box-sizing: border-box; }
+.stone-house h2, .stone-house p {
+  font-family: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+}
 
-.stone-house .sh-segment { position: relative; height: 780svh; }
+.stone-house .sh-segment { position: relative; height: 740svh; }
 .stone-house .sh-frame {
   position: sticky;
   top: 0;
   height: 100svh;
   overflow: hidden;
   background: var(--sh-base);
+  transform: translate3d(0, 0, 0);
+}
+.stone-house .sh-poster-base {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translate3d(0, 0, 0);
 }
 .stone-house .sh-film {
   position: absolute;
@@ -700,6 +489,8 @@ const STILE = `
   height: 100%;
   object-fit: cover;
   transform-origin: 56% 46%;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
 }
 .stone-house .sh-exposure,
 .stone-house .sh-handover,
@@ -708,9 +499,9 @@ const STILE = `
   inset: 0;
   pointer-events: none;
 }
-.stone-house .sh-exposure { background: #0c0b09; opacity: 0; }
+.stone-house .sh-exposure { background: #0c0b09; opacity: 0; will-change: opacity; }
 .stone-house .sh-grain {
-  opacity: 0.55;
+  opacity: 0.45;
   background-repeat: repeat;
   image-rendering: pixelated;
 }
@@ -718,6 +509,7 @@ const STILE = `
   top: auto;
   height: 42%;
   opacity: 0;
+  will-change: opacity;
   background: linear-gradient(
     to bottom,
     rgba(17, 16, 13, 0) 0%,
@@ -733,7 +525,12 @@ const STILE = `
   );
 }
 
-.stone-house .sh-part { position: absolute; z-index: 2; pointer-events: none; }
+.stone-house .sh-part {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
 .stone-house .sh-part a,
 .stone-house .sh-part button { pointer-events: auto; }
 
@@ -744,13 +541,13 @@ const STILE = `
   padding: 0.12em 0.14em 0.22em;
   margin: -0.12em -0.14em -0.22em;
 }
-.stone-house .sh-zi { display: block; }
+.stone-house .sh-zi { display: block; will-change: transform; }
 .stone-house .sh-ink { color: var(--sh-ink); }
 .stone-house .sh-light { color: var(--sh-bright); }
 
 .stone-house .sh-left { left: clamp(var(--sh-edge), calc((100vw - var(--sh-w)) / 2 + var(--x) * var(--sh-w)), 70vw); }
 .stone-house .sh-right { right: max(var(--sh-edge), calc((100vw - var(--sh-w)) / 2 + var(--xr) * var(--sh-w))); }
-.stone-house .sh-top { top: max(84px, calc((100svh - var(--sh-h)) / 2 + var(--y) * var(--sh-h))); }
+.stone-house .sh-top { top: max(28px, calc((100svh - var(--sh-h)) / 2 + var(--y) * var(--sh-h))); }
 .stone-house .sh-bottom { bottom: max(32px, calc((100svh - var(--sh-h)) / 2 + var(--yb) * var(--sh-h))); }
 .stone-house .sh-left.sh-frei { left: calc((100vw - var(--sh-w)) / 2 + var(--x) * var(--sh-w)); }
 
@@ -765,8 +562,29 @@ const STILE = `
 .stone-house .sh-small b { font-weight: 600; }
 
 .stone-house .sh-brand,
-.stone-house .sh-place { top: 88px; }
+.stone-house .sh-place { top: clamp(20px, 3.4svh, 38px); }
 .stone-house .sh-brand { left: var(--sh-edge); }
+.stone-house .sh-scroll-cue {
+  left: 50%;
+  translate: -50% 0;
+  bottom: clamp(24px, 4.2svh, 46px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+}
+.stone-house .sh-scroll-line {
+  width: 1px;
+  height: 26px;
+  background: linear-gradient(to bottom, rgba(245, 239, 230, 0.85), rgba(245, 239, 230, 0));
+  transform-origin: top center;
+  animation: sh-scroll-pulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes sh-scroll-pulse {
+  0%, 100% { transform: scaleY(0.55); opacity: 0.45; }
+  50% { transform: scaleY(1); opacity: 0.95; }
+}
 .stone-house .sh-brand .sh-brand-name {
   display: block;
   font-size: 12px;
@@ -774,47 +592,15 @@ const STILE = `
   letter-spacing: 0.22em;
   text-transform: uppercase;
 }
-.stone-house .sh-sound {
-  position: absolute;
-  z-index: 3;
-  top: 86px;
-  right: var(--sh-edge);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: -8px;
-  padding: 8px;
-  border: 0;
-  background: none;
-  color: var(--sh-ink);
-  font: inherit;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  line-height: 1;
-  text-transform: uppercase;
-  opacity: 0.82;
-  cursor: pointer;
-  transition: color 0.6s ease, opacity 0.6s ease;
-}
-.stone-house .sh-sound:hover { opacity: 1; }
-.stone-house .sh-sound[data-present="false"] {
-  opacity: 0;
-  visibility: hidden;
-  transition: color 0.6s ease, opacity 0.5s ease, visibility 0s linear 0.5s;
-}
-.stone-house .sh-sound:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
-.stone-house .sh-private { left: var(--sh-edge); top: 110px; opacity: 0.72; }
+.stone-house .sh-private { left: var(--sh-edge); top: calc(clamp(20px, 3.4svh, 38px) + 22px); opacity: 0.72; }
 .stone-house .sh-place { left: 50%; translate: -50% 0; white-space: nowrap; opacity: 0.8; }
 
 .stone-house .sh-one p {
   margin: 0;
-  font-family: var(--font-display), Impact, sans-serif;
-  font-size: clamp(44px, 4.8vw, 92px);
+  font-size: clamp(38px, 4.1vw, 80px);
   font-weight: 400;
-  text-transform: uppercase;
-  line-height: 0.96;
-  letter-spacing: 0.015em;
+  line-height: 1.06;
+  letter-spacing: -0.028em;
 }
 
 .stone-house .sh-sentence {
@@ -840,15 +626,14 @@ const STILE = `
 
 .stone-house .sh-serif {
   margin: 14px 0 0;
-  font-family: var(--font-display), Impact, sans-serif;
+  font-family: var(--font-instrument-serif), "Instrument Serif", Georgia, serif !important;
   font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.015em;
+  letter-spacing: -0.012em;
 }
-.stone-house .sh-light-sentence { font-size: clamp(54px, 5.8vw, 112px); line-height: 0.96; }
+.stone-house .sh-light-sentence { font-size: clamp(52px, 5.4vw, 104px); line-height: 1.02; }
 
 .stone-house .sh-end { display: flex; align-items: flex-end; gap: clamp(28px, 3.4vw, 64px); }
-.stone-house .sh-end-sentence { font-size: clamp(62px, 6.8vw, 132px); line-height: 0.95; }
+.stone-house .sh-end-sentence { font-size: clamp(60px, 6.6vw, 128px); line-height: 1; }
 .stone-house .sh-stairs { opacity: 0; }
 .stone-house .sh-end-text {
   margin: 20px 0 0;
@@ -857,120 +642,8 @@ const STILE = `
   color: rgba(245, 239, 230, 0.76);
 }
 
-.stone-house .sh-invite {
-  display: inline-flex;
-  align-items: center;
-  gap: 20px;
-  margin: -12px;
-  padding: 12px;
-  border: 0;
-  background: none;
-  color: var(--sh-bright);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  animation: sh-rein 1.1s cubic-bezier(0.22, 1, 0.36, 1) 1.2s both;
-}
-@keyframes sh-rein {
-  from { opacity: 0; transform: translate3d(0, 10px, 0); }
-  to { opacity: 1; transform: none; }
-}
-.stone-house .sh-waves { display: inline-flex; align-items: center; gap: 4px; height: 38px; }
-.stone-house .sh-waves i {
-  width: 2.5px;
-  height: 100%;
-  border-radius: 1px;
-  background: currentColor;
-  transform: scaleY(0.3);
-  animation: sh-atmen 2.4s ease-in-out infinite;
-}
-.stone-house .sh-waves i:nth-child(2) { animation-delay: -0.4s; }
-.stone-house .sh-waves i:nth-child(3) { animation-delay: -0.8s; }
-.stone-house .sh-waves i:nth-child(4) { animation-delay: -1.2s; }
-.stone-house .sh-waves i:nth-child(5) { animation-delay: -1.6s; }
-.stone-house .sh-waves[data-on="true"] i { animation: sh-klingen 0.9s ease-in-out infinite; }
-.stone-house .sh-waves[data-on="true"] i:nth-child(2) { animation-duration: 0.7s; }
-.stone-house .sh-waves[data-on="true"] i:nth-child(3) { animation-duration: 1.1s; }
-.stone-house .sh-waves[data-on="true"] i:nth-child(4) { animation-duration: 0.8s; }
-.stone-house .sh-waves[data-on="true"] i:nth-child(5) { animation-duration: 1s; }
-@keyframes sh-atmen { 0%, 100% { transform: scaleY(0.22); } 50% { transform: scaleY(0.5); } }
-@keyframes sh-klingen { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
-.stone-house .sh-invite small {
-  display: block;
-  margin-bottom: 7px;
-  font-size: 11px;
-  font-weight: 550;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  opacity: 0.72;
-}
-.stone-house .sh-invite-word {
-  position: relative;
-  display: inline-block;
-  font-size: clamp(19px, 1.35vw, 24px);
-  font-weight: 430;
-  letter-spacing: -0.012em;
-  transition: font-weight 0.45s ease;
-}
-.stone-house .sh-invite-word::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -5px;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0.18);
-  transform-origin: 0 50%;
-  opacity: 0.6;
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
-}
-.stone-house .sh-invite:hover .sh-invite-word,
-.stone-house .sh-invite:focus-visible .sh-invite-word { font-weight: 560; }
-.stone-house .sh-invite:hover .sh-invite-word::after,
-.stone-house .sh-invite:focus-visible .sh-invite-word::after { transform: scaleX(1); opacity: 1; }
-.stone-house .sh-invite:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
-
-.stone-house .sh-cta { position: relative; flex: none; }
-.stone-house .sh-cta a {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: clamp(108px, 7vw, 136px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  color: var(--sh-bright);
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.stone-house .sh-cta a::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(245, 239, 230, 0.5);
-  transition: border-color 0.4s ease;
-}
-.stone-house .sh-ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  animation: sh-drehen 60s linear infinite;
-}
-.stone-house .sh-ring text {
-  fill: currentColor;
-  font-size: 7.4px;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-.stone-house .sh-cta svg.sh-arrow { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
-.stone-house .sh-cta a:hover { transform: scale(1.03); }
-.stone-house .sh-cta a:hover::before { border-color: rgba(245, 239, 230, 0.9); }
-.stone-house .sh-cta a:hover svg.sh-arrow { transform: translate(2px, 2px); }
 .stone-house a:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
 .stone-house [tabindex="-1"]:focus { outline: none; }
-@keyframes sh-drehen { to { transform: rotate(360deg); } }
 
 .stone-house .sh-after { position: relative; }
 .stone-house .sh-after > .sh-grain { z-index: 3; }
@@ -988,44 +661,43 @@ const STILE = `
 
 .stone-house .sh-next {
   position: relative;
-  padding: clamp(150px, 28svh, 320px) var(--sh-edge) clamp(130px, 22svh, 260px);
+  padding: clamp(72px, 10svh, 128px) var(--sh-edge) clamp(64px, 9svh, 110px);
   scroll-margin-top: 0;
 }
 .stone-house .sh-next-head {
   display: grid;
   grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
-  gap: 0 clamp(32px, 6vw, 120px);
+  gap: 0 clamp(32px, 5vw, 96px);
   align-items: end;
   max-width: 1320px;
+  margin-inline: auto;
 }
 .stone-house .sh-next-head > .sh-small {
   grid-column: 1 / -1;
-  margin-bottom: 26px;
+  margin-bottom: 18px;
   color: rgba(245, 239, 230, 0.42);
 }
 .stone-house .sh-next-sentence {
   margin: 0;
-  font-family: var(--font-display), Impact, sans-serif;
-  font-size: clamp(40px, 4.2vw, 76px);
-  font-weight: 400;
-  text-transform: uppercase;
-  line-height: 0.98;
-  letter-spacing: 0.015em;
+  font-size: clamp(32px, 3.5vw, 62px);
+  font-weight: 380;
+  line-height: 1.08;
+  letter-spacing: -0.028em;
 }
 .stone-house .sh-next-text {
-  margin: 0 0 0.5em;
-  max-width: 36ch;
+  margin: 0 0 0.35em;
+  max-width: 38ch;
   font-size: 16px;
   line-height: 1.65;
-  color: rgba(245, 239, 230, 0.56);
+  color: rgba(245, 239, 230, 0.62);
 }
 
 .stone-house .sh-data {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 56px clamp(28px, 4vw, 80px);
+  gap: 36px clamp(24px, 4vw, 64px);
   max-width: 1320px;
-  margin: clamp(110px, 18svh, 220px) 0 0;
+  margin: clamp(56px, 8svh, 96px) auto 0;
 }
 .stone-house .sh-datum { display: grid; align-content: start; gap: 10px; }
 .stone-house .sh-datum svg {
@@ -1066,6 +738,7 @@ const STILE = `
   border-radius: 12px;
   background: #0c0b09;
   transform-origin: 50% 60%;
+  will-change: transform;
 }
 .stone-house .sh-sheet {
   position: absolute;
@@ -1094,14 +767,12 @@ const STILE = `
   display: flex;
   align-items: baseline;
   gap: 18px;
-  font-family: var(--font-display), Impact, sans-serif;
-  font-size: clamp(36px, 3.6vw, 64px);
-  font-weight: 400;
-  text-transform: uppercase;
-  line-height: 1.06;
-  letter-spacing: 0.015em;
+  font-size: clamp(34px, 3.3vw, 60px);
+  font-weight: 330;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
   color: rgba(245, 239, 230, 0.22);
-  transition: color 0.7s ease;
+  transition: color 0.7s ease, font-weight 0.7s ease;
 }
 .stone-house .sh-name small {
   min-width: 2.2em;
@@ -1175,7 +846,6 @@ const STILE = `
 .stone-house.sh-calm .sh-segment { height: 100svh; }
 .stone-house.sh-calm .sh-frame { position: relative; }
 .stone-house.sh-calm .sh-handover { opacity: 1; }
-.stone-house.sh-calm .sh-ring { animation: none; }
 
 @media (max-width: 900px) {
   .stone-house .sh-next-head { grid-template-columns: minmax(0, 1fr); gap: 28px; }
@@ -1216,7 +886,6 @@ const STILE = `
   .stone-house .sh-place { display: none; }
   .stone-house .sh-end { flex-direction: column; align-items: flex-start; gap: 24px; }
   .stone-house .sh-achse { translate: none; text-align: left; }
-  .stone-house .sh-part.sh-invitation { bottom: calc(env(safe-area-inset-bottom, 0px) + 11svh + 132px); }
 }
 
 @media ${COLUMN} {
@@ -1229,9 +898,6 @@ const STILE = `
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stone-house .sh-ring { animation: none; }
-  .stone-house .sh-cta a,
-  .stone-house .sh-cta svg.sh-arrow,
   .stone-house .sh-datum svg,
   .stone-house .sh-request svg,
   .stone-house .sh-request-word span { transition: none; }
@@ -1239,7 +905,7 @@ const STILE = `
 `;
 
 const grainTile = () => {
-  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
   const side = Math.round(96 * dpr);
   const c = document.createElement("canvas");
   c.width = side;
@@ -1254,15 +920,20 @@ const grainTile = () => {
     d[i] = v;
     d[i + 1] = v;
     d[i + 2] = v;
-    d[i + 3] = Math.round(Math.random() * (bright ? 16 : 22));
+    d[i + 3] = Math.round(Math.random() * (bright ? 14 : 20));
   }
   g.putImageData(image, 0, 0);
   return { url: c.toDataURL("image/png"), size: side / dpr };
 };
 
-export function StoneHouseScrollHero() {
+export function StoneHouseScrollHero({
+  studioName = "Stone House",
+}: {
+  studioName?: string;
+  tagline?: string;
+}) {
   const calm = useReducedMotion() ?? false;
-  const ringId = useId().replace(/:/g, "");
+  const [videoReady, setVideoReady] = useState(false);
   const segment = useRef<HTMLDivElement>(null);
   const frameBox = useRef<HTMLDivElement>(null);
   const film = useRef<HTMLVideoElement>(null);
@@ -1271,22 +942,10 @@ export function StoneHouseScrollHero() {
   const grain = useRef<HTMLDivElement>(null);
   const grainAfter = useRef<HTMLDivElement>(null);
   const parts = useRef<Partial<Record<Name, HTMLElement | null>>>({});
-  const soundButton = useRef<HTMLButtonElement>(null);
   const stairs = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLParagraphElement>(null);
   const words = useRef<(HTMLElement | null)[]>([]);
-  const anlage = useRef<Anlage | null>(null);
-  const [sound, setSound] = useState(false);
-  const heard = useRef(false);
 
-  const toggleSound = () => {
-    if (!anlage.current) anlage.current = buildSound();
-    const fresh = !sound;
-    if (fresh) heard.current = true;
-    anlage.current?.toggle(fresh);
-    setSound(fresh);
-  };
-  useEffect(() => () => anlage.current?.close(), []);
   const hold = (name: Name) => (el: HTMLElement | null) => {
     parts.current[name] = el;
   };
@@ -1350,6 +1009,7 @@ export function StoneHouseScrollHero() {
       if (block) rows.set(name, [...block.querySelectorAll<HTMLElement>(".sh-zi")]);
     }
 
+    // Pure GPU transforms + opacity (no expensive per-frame filter blur over video)
     const set = (name: Name, p: number) => {
       const target = parts.current[name];
       if (!target) return;
@@ -1379,39 +1039,27 @@ export function StoneHouseScrollHero() {
         });
         write(target, "opacity", opaque.toFixed(3));
         write(target, "transform", `translate3d(0, ${(-exit * 8).toFixed(2)}px, 0)`);
-        write(
-          target,
-          "filter",
-          exit < 0.02 || opaque < 0.002 ? "none" : `blur(${(exit * 1.5).toFixed(2)}px)`
-        );
         return;
       }
+
       const y = (1 - enter) * 14 - exit * 8;
-      const blur = (1 - enter) * 3.5 + exit * 1.5;
       write(target, "opacity", opaque.toFixed(3));
       write(target, "transform", `translate3d(0, ${y.toFixed(2)}px, 0)`);
-      write(
-        target,
-        "filter",
-        blur < 0.02 || visibility < 0.002 ? "none" : `blur(${blur.toFixed(2)}px)`
-      );
-      if (INTERACTIVE.has(name))
-        write(target, "visibility", visibility < 0.02 ? "hidden" : "visible");
     };
 
     let frame = 0;
     let running = false;
     let erst = true;
     let actual = 0;
-    let doorReady = true;
-    let lastDoor = Number.POSITIVE_INFINITY;
     let lastTime = 0;
+    let lastSeekAt = 0;
+
     const beat = (current: number) => {
       if (!running) return;
       frame = requestAnimationFrame(beat);
-      const dt = lastTime ? Math.min(64, current - lastTime) : 16.7;
+      const dt = lastTime ? Math.min(48, current - lastTime) : 16.7;
       lastTime = current;
-      const follow = 1 - Math.pow(1 - 0.12, dt / 16.7);
+      const follow = 1 - Math.pow(1 - 0.22, dt / 16.7);
 
       const high = image.clientHeight;
       const r = el.getBoundingClientRect();
@@ -1428,6 +1076,7 @@ export function StoneHouseScrollHero() {
       const wide = image.clientWidth;
       const filmWide = Math.max(wide, (high * 16) / 9);
       const filmHigh = Math.max(high, wide * 0.5625);
+
       const open = stairs.current;
       let openTop = 0;
       let openBottom = 0;
@@ -1440,15 +1089,15 @@ export function StoneHouseScrollHero() {
 
       const time = Math.min(filmTime(p), HALT);
       const imageTime = Math.min((Math.floor(fileImage(time)) + 0.5) / FRAME_RATE, HALT_FILE);
-      if (v.readyState >= 1 && !v.seeking && Math.abs(v.currentTime - imageTime) > 0.04) {
+      if (
+        v.readyState >= 2 &&
+        !v.seeking &&
+        Math.abs(v.currentTime - imageTime) > 0.04 &&
+        current - lastSeekAt > 36
+      ) {
         v.currentTime = imageTime;
+        lastSeekAt = current;
       }
-      if (doorReady && time >= DOOR_TIME && lastDoor < DOOR_TIME) {
-        anlage.current?.door();
-        doorReady = false;
-      }
-      if (time < DOOR_TIME - 0.5) doorReady = true;
-      lastDoor = time;
 
       const halt = gentle(clamp((p - 0.96) / 0.04));
       const walk = clamp((travel - range) / high);
@@ -1498,26 +1147,8 @@ export function StoneHouseScrollHero() {
           write(open, "opacity", "1");
         }
       }
-
-      const tk = soundButton.current;
-      if (tk) {
-        const present = heard.current || p > 0.175;
-        if (tk.dataset.present !== String(present)) tk.dataset.present = String(present);
-        const bright = toneLight(time, wide < high);
-        write(tk, "color", bright ? "var(--sh-bright)" : "var(--sh-ink)");
-      }
-      anlage.current?.set({
-        birds: curve(KLANG.birds, time),
-        wald: curve(KLANG.wald, time),
-        surf: curve(KLANG.surf, time),
-        water: curve(KLANG.water, time),
-        room: curve(KLANG.room, time),
-        muffled: curve(KLANG.muffled, time),
-      });
     };
 
-    let inImage = false;
-    const audible = () => anlage.current?.setVisible(inImage && !document.hidden);
     const start = () => {
       if (running) return;
       running = true;
@@ -1530,74 +1161,37 @@ export function StoneHouseScrollHero() {
     };
     const awake = new IntersectionObserver(
       ([entry]) => {
-        inImage = !!entry?.isIntersecting;
-        if (inImage) start();
+        if (entry?.isIntersecting) start();
         else pause();
-        audible();
       },
       { rootMargin: "35% 0px" }
     );
     awake.observe(el);
-    document.addEventListener("visibilitychange", audible);
+
     return () => {
       awake.disconnect();
-      document.removeEventListener("visibilitychange", audible);
       window.removeEventListener("touchend", wake);
       window.removeEventListener("pointerup", wake);
       pause();
     };
   }, [calm]);
 
-  const springe = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
-    const target = document.getElementById(id);
-    if (!target) return;
-    e.preventDefault();
-    target.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
-    target.focus({ preventScroll: true });
-  };
-
-  const cta = (
-    <div
-      className="sh-cta"
-      ref={hold("cta")}
-      style={calm ? undefined : { opacity: 0, visibility: "hidden" }}
-    >
-      <a
-        href={`#${ANCHOR_DETAILS}`}
-        aria-label="Explore Gruham Spaces & Design"
-        onClick={(e) => springe(e, ANCHOR_DETAILS)}
-      >
-        <svg className="sh-ring" viewBox="0 0 100 100" aria-hidden>
-          <defs>
-            <path id={ringId} d="M 50,50 m -39,0 a 39,39 0 1,1 78,0 a 39,39 0 1,1 -78,0" />
-          </defs>
-          <text>
-            <textPath href={`#${ringId}`} textLength={243} lengthAdjust="spacing">
-              Explore the studio · Explore the studio ·
-            </textPath>
-          </text>
-        </svg>
-        <ArrowDownRight className="sh-arrow" size={22} strokeWidth={1.25} aria-hidden />
-      </a>
-    </div>
-  );
-
   return (
-    <section
-      className={`stone-house${calm ? " sh-calm" : ""}`}
-      aria-label="Gruham Spaces & Design"
-    >
+    <section className={`stone-house${calm ? " sh-calm" : ""}`} aria-label={studioName}>
       <style>{STILE}</style>
 
       <div className="sh-segment" ref={segment}>
         <div className="sh-frame" ref={frameBox}>
-          {calm ? (
-            <img
-              className="sh-film"
-              src={POSTER}
-              alt="Architectural space overlooking greenery at dusk"
-            />
-          ) : (
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={calm ? POSTER : FIRST_IMAGE}
+            alt="Two steep green peaks rising from the sea at dusk, seen from a forested ridge"
+            className="sh-poster-base"
+            loading="eager"
+            decoding="sync"
+          />
+
+          {!calm && (
             <video
               ref={film}
               className="sh-film"
@@ -1606,7 +1200,13 @@ export function StoneHouseScrollHero() {
               muted
               playsInline
               disablePictureInPicture
-              aria-label="Architectural camera flight up stone steps, under a timber roof, through glass walls and out across the terrace"
+              onLoadedData={() => setVideoReady(true)}
+              onCanPlay={() => setVideoReady(true)}
+              style={{
+                opacity: videoReady ? 1 : 0,
+                transition: "opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1)",
+              }}
+              aria-label="A camera flight over a forested ridge above the sea, up stone steps onto a terrace, through a house with a deep timber roof and glass walls, and out over an infinity pool towards two steep peaks"
             >
               <source src={FILM_MP4} type='video/mp4; codecs="avc1.640032"' />
               <source src={FILM_WEBM} type="video/webm" />
@@ -1621,60 +1221,15 @@ export function StoneHouseScrollHero() {
             ref={hold("brand")}
             style={calm ? undefined : { opacity: 0 }}
           >
-            <span className="sh-brand-name">Gruham Spaces &amp; Design</span>
+            <span className="sh-brand-name">{studioName}</span>
           </div>
           <span
             className="sh-part sh-private sh-ink sh-small"
             ref={hold("privateNote")}
             style={calm ? undefined : { opacity: 0 }}
           >
-            Design. Build. Transform.
+            Design Concept
           </span>
-          {!calm && (
-            <button
-              type="button"
-              ref={soundButton}
-              className="sh-sound"
-              data-present="false"
-              aria-pressed={sound}
-              onClick={toggleSound}
-            >
-              {sound ? (
-                <Volume2 size={14} strokeWidth={1.5} aria-hidden />
-              ) : (
-                <VolumeX size={14} strokeWidth={1.5} aria-hidden />
-              )}
-              <span>{sound ? "Sound on" : "Sound off"}</span>
-            </button>
-          )}
-          {!calm && (
-            <div
-              className="sh-part sh-right sh-bottom sh-light sh-invitation"
-              ref={hold("invitation")}
-              style={{ "--xr": 0.052, "--yb": 0.085 } as CSSProperties}
-            >
-              <button
-                type="button"
-                className="sh-invite"
-                aria-pressed={sound}
-                onClick={toggleSound}
-              >
-                <span className="sh-waves" data-on={sound} aria-hidden>
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span>
-                  <small>{sound ? "Sound on" : "Best with sound"}</small>
-                  <span className="sh-invite-word">
-                    {sound ? "Now scroll slowly" : "Turn the sound on"}
-                  </span>
-                </span>
-              </button>
-            </div>
-          )}
           <span
             className="sh-part sh-place sh-ink sh-small"
             ref={hold("place")}
@@ -1691,23 +1246,30 @@ export function StoneHouseScrollHero() {
               <div className="sh-end">
                 <div>
                   <p className="sh-serif sh-end-sentence">
-                    Spaces shaped
+                    Designed from
                     <br />
-                    around you.
+                    the ground up.
                   </p>
                 </div>
-                {cta}
               </div>
             </div>
           ) : (
             <>
+              <div
+                className="sh-part sh-scroll-cue sh-light"
+                ref={hold("scrollCue")}
+              >
+                <span className="sh-small">Scroll</span>
+                <span className="sh-scroll-line" aria-hidden />
+              </div>
+
               <div
                 className="sh-part sh-one sh-left sh-bottom sh-light"
                 ref={hold("one")}
                 style={{ "--x": 0.052, "--yb": 0.085, opacity: 0 } as CSSProperties}
               >
                 <p>
-                  <Rows rows={["Spaces shaped", "around you."]} />
+                  <Rows rows={["Designed from", "the ground up."]} />
                 </p>
               </div>
 
@@ -1716,17 +1278,17 @@ export function StoneHouseScrollHero() {
                 style={{ "--x": 0.62, "--y": 0.25 } as CSSProperties}
               >
                 <span className="sh-small" ref={hold("stoneNumber")} style={{ opacity: 0 }}>
-                  <b>01</b> / Material
+                  Material
                 </span>
                 <p className="sh-sentence" ref={hold("stoneSentence")} style={{ opacity: 0 }}>
-                  <Rows rows={["One palette.", "Thoughtful ways", "to hold light."]} />
+                  <Rows rows={["One concept.", "A hundred ways", "to hold light."]} />
                 </p>
                 <span
                   className="sh-small sh-note"
                   ref={hold("stoneNote")}
                   style={{ opacity: 0, marginTop: 18 }}
                 >
-                  Tactile surfaces
+                  Concept palette
                 </span>
               </div>
 
@@ -1735,9 +1297,7 @@ export function StoneHouseScrollHero() {
                 ref={hold("shadow")}
                 style={{ "--x": 0.507, "--y": 0.042, opacity: 0 } as CSSProperties}
               >
-                <span className="sh-small">
-                  <b>02</b> / Proportion
-                </span>
+                <span className="sh-small">Shade</span>
               </div>
 
               <div
@@ -1745,9 +1305,7 @@ export function StoneHouseScrollHero() {
                 ref={hold("wordHead")}
                 style={{ "--x": 0.04, "--y": 0.165, opacity: 0 } as CSSProperties}
               >
-                <span className="sh-small">
-                  <b>03</b> / Principles
-                </span>
+                <span className="sh-small">Elements</span>
               </div>
               <div
                 className="sh-part sh-word sh-left sh-frei sh-top sh-ink sh-row sh-w1"
@@ -1755,9 +1313,9 @@ export function StoneHouseScrollHero() {
                 style={{ "--x": 0.25, "--y": 0.165, opacity: 0 } as CSSProperties}
               >
                 <strong>
-                  <Rows rows={["Design"]} />
+                  <Rows rows={["Stone"]} />
                 </strong>
-                <span className="sh-small">Personal</span>
+                <span className="sh-small">Mass</span>
               </div>
               <div
                 className="sh-part sh-word sh-left sh-frei sh-top sh-ink sh-row sh-w2"
@@ -1765,9 +1323,9 @@ export function StoneHouseScrollHero() {
                 style={{ "--x": 0.525, "--y": 0.165, opacity: 0 } as CSSProperties}
               >
                 <strong>
-                  <Rows rows={["Build"]} />
+                  <Rows rows={["Shadow"]} />
                 </strong>
-                <span className="sh-small">Functional</span>
+                <span className="sh-small">Filter</span>
               </div>
               <div
                 className="sh-part sh-word sh-left sh-frei sh-top sh-ink sh-row sh-w3"
@@ -1775,9 +1333,9 @@ export function StoneHouseScrollHero() {
                 style={{ "--x": 0.794, "--y": 0.165, opacity: 0 } as CSSProperties}
               >
                 <strong>
-                  <Rows rows={["Transform"]} />
+                  <Rows rows={["Air"]} />
                 </strong>
-                <span className="sh-small">Balanced</span>
+                <span className="sh-small">Void</span>
               </div>
 
               <div
@@ -1785,11 +1343,9 @@ export function StoneHouseScrollHero() {
                 ref={hold("light")}
                 style={{ "--x": 0.052, "--yb": 0.06, opacity: 0 } as CSSProperties}
               >
-                <span className="sh-small">
-                  <b>04</b> / Balance
-                </span>
+                <span className="sh-small">Light</span>
                 <p className="sh-serif sh-light-sentence">
-                  <Rows rows={["Between form", "and function."]} />
+                  <Rows rows={["Between stone", "and light."]} />
                 </p>
               </div>
 
@@ -1804,16 +1360,15 @@ export function StoneHouseScrollHero() {
                     </span>
                     <div className="sh-stairs" ref={stairs}>
                       <p className="sh-serif sh-end-sentence" ref={title}>
-                        Crafted for
+                        Built around
                         <br />
-                        everyday life.
+                        your vision.
                       </p>
                     </div>
                     <p className="sh-end-text" ref={hold("endText")} style={{ opacity: 0 }}>
-                      Residential and commercial interiors by Gruham Spaces &amp; Design.
+                      A concept we can design, detail and build for you.
                     </p>
                   </div>
-                  {cta}
                 </div>
               </div>
             </>
@@ -1823,43 +1378,41 @@ export function StoneHouseScrollHero() {
 
       <div className="sh-after">
         <div className="sh-grain" ref={grainAfter} aria-hidden />
-        <motion.div
-          className="sh-next"
-          id={ANCHOR_DETAILS}
-          tabIndex={-1}
-          variants={SEQUENCE}
-          initial={calm ? false : "exit"}
-          whileInView="shown"
-          viewport={{ once: true, margin: "0px 0px -12% 0px" }}
-        >
-          <div className="sh-next-head">
-            <motion.span className="sh-small" variants={PIECE}>
-              The Studio
-            </motion.span>
-            <motion.h2 className="sh-next-sentence" variants={SEQUENCE}>
-              {["Beautiful spaces", "that work beautifully."].map((z) => (
-                <span className="sh-z" key={z}>
-                  <motion.span className="sh-zi" variants={ROW}>
-                    {z}
-                  </motion.span>
-                </span>
-              ))}
-            </motion.h2>
-            <motion.p className="sh-next-text" variants={PIECE}>
-              From 2D AutoCAD drawings and 3D visualisations to material guidance and
-              site-aligned coordination across Vadodara.
-            </motion.p>
-          </div>
-          <motion.dl className="sh-data" variants={SEQUENCE}>
-            {DATA.map(({ title, value, Icon }) => (
-              <motion.div className="sh-datum" key={title} variants={PIECE}>
+        <div className="sh-next" id={ANCHOR_DETAILS} tabIndex={-1}>
+          <motion.div
+            className="sh-next-head"
+            initial={calm ? false : { opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.75, ease: SOFT }}
+          >
+            <span className="sh-small">The concept</span>
+            <h2 className="sh-next-sentence">
+              A concept ready
+              <br />
+              to be shaped around you.
+            </h2>
+            <p className="sh-next-text">
+              Natural stone masonry, deep timber roofs and sliding glass walls—envisioned as a
+              buildable concept tailored to your site and climate.
+            </p>
+          </motion.div>
+          <motion.dl
+            className="sh-data"
+            initial={calm ? false : { opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.75, delay: 0.08, ease: SOFT }}
+          >
+            {DATA.map(({ title: label, value, Icon }) => (
+              <div className="sh-datum" key={label}>
                 <Icon size={22} strokeWidth={1.3} aria-hidden />
-                <dt className="sh-small">{title}</dt>
+                <dt className="sh-small">{label}</dt>
                 <dd>{value}</dd>
-              </motion.div>
+              </div>
             ))}
           </motion.dl>
-        </motion.div>
+        </div>
 
         {calm ? <Stills /> : <Residence />}
       </div>

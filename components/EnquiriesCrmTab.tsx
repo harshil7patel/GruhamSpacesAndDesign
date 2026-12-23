@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { FloatingGlassBox } from "@/components/FloatingGlassBox";
 import { SpringPillTabs } from "@/components/SpringPillTabs";
 import {
   Calendar,
@@ -98,37 +99,37 @@ const STAGES: readonly {
     id: "new",
     label: "New Lead",
     short: "New",
-    badgeClass: "bg-[#6366F1]/15 text-[#4338CA] border-[#6366F1]/30",
+    badgeClass: "bg-[#6366F1]/25 text-[#A5B4FC] border-[#818CF8]/40",
   },
   {
     id: "contacted",
     label: "Contacted",
     short: "Contacted",
-    badgeClass: "bg-sky-500/15 text-sky-900 border-sky-500/30",
+    badgeClass: "bg-sky-500/20 text-sky-200 border-sky-400/35",
   },
   {
     id: "consultation",
     label: "Site Visit / Consult",
     short: "Consult",
-    badgeClass: "bg-amber-500/15 text-amber-900 border-amber-500/30",
+    badgeClass: "bg-amber-500/20 text-amber-200 border-amber-400/35",
   },
   {
     id: "proposal",
     label: "Quote Sent",
     short: "Proposal",
-    badgeClass: "bg-violet-500/15 text-violet-900 border-violet-500/30",
+    badgeClass: "bg-violet-500/20 text-violet-200 border-violet-400/35",
   },
   {
     id: "won",
     label: "Booked / Won",
     short: "Won",
-    badgeClass: "bg-emerald-500/15 text-emerald-900 border-emerald-500/30",
+    badgeClass: "bg-emerald-500/20 text-emerald-200 border-emerald-400/35",
   },
   {
     id: "archived",
     label: "Archived",
     short: "Archived",
-    badgeClass: "bg-[#131313]/10 text-[#525252] border-[#131313]/15",
+    badgeClass: "bg-white/10 text-white/65 border-white/15",
   },
 ];
 
@@ -144,28 +145,28 @@ const PRIORITIES: readonly {
     label: "Low",
     weight: 1,
     dotClass: "bg-slate-400",
-    pillClass: "bg-slate-500/10 text-slate-700 border-slate-400/30",
+    pillClass: "bg-white/10 text-white/70 border-white/20",
   },
   {
     id: "normal",
     label: "Normal",
     weight: 2,
     dotClass: "bg-[#6366F1]",
-    pillClass: "bg-[#6366F1]/10 text-[#4338CA] border-[#6366F1]/25",
+    pillClass: "bg-[#6366F1]/25 text-[#A5B4FC] border-[#818CF8]/35",
   },
   {
     id: "high",
     label: "High",
     weight: 3,
     dotClass: "bg-amber-500",
-    pillClass: "bg-amber-500/15 text-amber-900 border-amber-500/30",
+    pillClass: "bg-amber-500/20 text-amber-200 border-amber-400/35",
   },
   {
     id: "urgent",
     label: "Urgent",
     weight: 4,
     dotClass: "bg-rose-600",
-    pillClass: "bg-rose-500/15 text-rose-900 border-rose-500/30",
+    pillClass: "bg-rose-500/20 text-rose-200 border-rose-400/35",
   },
 ];
 
@@ -566,12 +567,12 @@ export function EnquiriesCrmTab({
       {crmSchemaNeedsUpgrade && (
         <div className="rounded-3xl bg-[#6366F1]/10 backdrop-blur-xl border border-[#6366F1]/30 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <Database className="w-5 h-5 text-[#4338CA] shrink-0 mt-0.5" />
+            <Database className="w-5 h-5 text-[#A5B4FC] shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#4338CA]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A5B4FC]">
                 Sync CRM Pipeline Stages, Notes &amp; Follow-Ups Across All Devices
               </p>
-              <p className="text-xs text-[#131313]/80 leading-relaxed">
+              <p className="text-xs text-[#F5F4F0]/85 leading-relaxed">
                 Your CRM changes are saved in this browser for now. Run the 6-line SQL upgrade once in Supabase SQL Editor so pipeline stages, priority tags, follow-up dates, budget &amp; team notes sync for every admin.
               </p>
             </div>
@@ -581,7 +582,7 @@ export function EnquiriesCrmTab({
             onClick={() =>
               copyText("sql-upgrade", SQL_UPGRADE_SNIPPET, "1-Time SQL Upgrade")
             }
-            className="inline-flex items-center gap-2 rounded-t-xl rounded-b-md bg-[#4338CA] text-white px-4 py-2.5 text-[11px] tracking-[0.14em] uppercase hover:bg-[#131313] transition-colors shrink-0"
+            className="inline-flex items-center gap-2 rounded-t-xl rounded-b-md bg-[#6366F1] text-white px-4 py-2.5 text-[11px] tracking-[0.14em] uppercase hover:bg-[#131313] transition-colors shrink-0"
           >
             {copiedKey === "sql-upgrade" ? (
               <Check className="w-3.5 h-3.5" />
@@ -601,28 +602,28 @@ export function EnquiriesCrmTab({
             label: "Unread Inbox",
             value: stats.unread,
             sub: `${stats.total} total leads`,
-            accent: "text-[#6366F1]",
+            accent: "text-[#818CF8]",
           },
           {
             id: "pipeline" as ViewFilter,
             label: "Active Pipeline",
             value: stats.activePipeline,
             sub: "Contacted · Consult · Proposal",
-            accent: "text-amber-700",
+            accent: "text-amber-300",
           },
           {
             id: "followups" as ViewFilter,
             label: "Attention & Follow-Ups",
             value: stats.followUps,
             sub: "High priority or due soon",
-            accent: "text-rose-700",
+            accent: "text-rose-300",
           },
           {
             id: "won" as ViewFilter,
             label: "Booked / Won",
             value: stats.won,
             sub: "Converted studio projects",
-            accent: "text-emerald-700",
+            accent: "text-emerald-300",
           },
         ].map((card) => {
           const active = viewFilter === card.id;
@@ -635,13 +636,13 @@ export function EnquiriesCrmTab({
               }
               className={`text-left rounded-t-2xl rounded-b-xl p-5 backdrop-blur-xl border transition-all ${
                 active
-                  ? "bg-[#131313]/90 text-white border-[#131313] shadow-lg"
-                  : "bg-white/60 hover:bg-white/80 text-[#131313] border-white/70 shadow-sm"
+                  ? "bg-[#6366F1]/25 text-white border-[#818CF8]/60 shadow-lg"
+                  : "bg-[#16110D]/75 hover:bg-[#1E1711]/90 text-[#F5F4F0] border-white/14 shadow-sm"
               }`}
             >
               <p
                 className={`text-[10px] tracking-[0.18em] uppercase font-medium ${
-                  active ? "text-white/70" : "text-[#525252]"
+                  active ? "text-white/70" : "text-white/60"
                 }`}
               >
                 {card.label}
@@ -655,7 +656,7 @@ export function EnquiriesCrmTab({
               </p>
               <p
                 className={`text-[11px] mt-1 ${
-                  active ? "text-white/70" : "text-[#525252]"
+                  active ? "text-white/70" : "text-white/60"
                 }`}
               >
                 {card.sub}
@@ -666,10 +667,10 @@ export function EnquiriesCrmTab({
       </div>
 
       {/* 2. Power Toolbar */}
-      <div className="bg-white/60 backdrop-blur-xl rounded-3xl p-5 sm:p-6 border border-white/60 shadow-lg space-y-4">
+      <FloatingGlassBox tone="dark" hoverLift={false} innerClassName="p-5 sm:p-6 space-y-4">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="font-heading text-3xl text-[#131313]">
+            <h2 className="font-heading text-3xl text-[#F5F4F0]">
               Studio Enquiries ({filteredEnquiries.length})
             </h2>
             <button
@@ -684,13 +685,13 @@ export function EnquiriesCrmTab({
 
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative flex-1 sm:flex-initial">
-              <Search className="w-4 h-4 text-[#525252] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-white/60 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, phone, notes, budget..."
-                className="w-full sm:w-64 rounded-xl bg-white/80 border border-[#131313]/15 pl-9 pr-3 py-2 text-xs"
+                className="w-full sm:w-64 rounded-xl bg-white/[0.08] text-[#F5F4F0] border border-white/15 pl-9 pr-3 py-2 text-xs"
               />
             </div>
 
@@ -698,7 +699,7 @@ export function EnquiriesCrmTab({
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               aria-label="Sort enquiries"
-              className="rounded-xl bg-white/80 border border-[#131313]/15 px-3 py-2 text-xs text-[#131313]"
+              className="rounded-xl bg-white/[0.08] text-[#F5F4F0] border border-white/15 px-3 py-2 text-xs text-[#F5F4F0]"
             >
               <option value="newest">Sort: Newest First</option>
               <option value="oldest">Sort: Oldest First</option>
@@ -710,7 +711,7 @@ export function EnquiriesCrmTab({
               <button
                 type="button"
                 onClick={() => exportCsv(filteredEnquiries, viewFilter)}
-                className="inline-flex items-center gap-1.5 rounded-t-xl rounded-b-md bg-[#131313]/85 text-white px-4 py-2 text-[11px] tracking-[0.14em] uppercase hover:bg-[#6366F1] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-t-xl rounded-b-md bg-white/[0.12] text-white px-4 py-2 text-[11px] tracking-[0.14em] uppercase hover:bg-[#6366F1] transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
                 Export CSV
@@ -719,11 +720,11 @@ export function EnquiriesCrmTab({
           </div>
         </div>
 
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2 border-t border-[#131313]/10">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2 border-t border-white/10">
           <SpringPillTabs
             groupId="admin-enquiry-view"
             ariaLabel="Filter enquiries by view"
-            variant="compact"
+            variant="dark"
             value={viewFilter}
             onChange={setViewFilter}
             options={[
@@ -744,8 +745,8 @@ export function EnquiriesCrmTab({
                 onClick={() => setSpaceFilter("All")}
                 className={`rounded-t-xl rounded-b-md px-3 py-1.5 text-[10px] tracking-[0.14em] uppercase border transition-colors ${
                   spaceFilter === "All"
-                    ? "bg-[#131313] text-white border-[#131313]"
-                    : "bg-white/70 text-[#525252] border-[#131313]/15 hover:border-[#6366F1]"
+                    ? "bg-[#6366F1] text-white border-[#818CF8]"
+                    : "bg-white/[0.06] text-[#F5F4F0] text-white/60 border-white/15 hover:border-[#6366F1]"
                 }`}
               >
                 All Spaces
@@ -758,7 +759,7 @@ export function EnquiriesCrmTab({
                   className={`rounded-t-xl rounded-b-md px-3 py-1.5 text-[10px] tracking-[0.14em] uppercase border transition-colors ${
                     spaceFilter === type
                       ? "bg-[#6366F1] text-white border-[#6366F1]"
-                      : "bg-white/70 text-[#525252] border-[#131313]/15 hover:border-[#6366F1]"
+                      : "bg-white/[0.06] text-[#F5F4F0] text-white/60 border-white/15 hover:border-[#6366F1]"
                   }`}
                 >
                   {type} ({count})
@@ -772,7 +773,7 @@ export function EnquiriesCrmTab({
         {showAddModal && (
           <form
             onSubmit={handleCreateLeadSubmit}
-            className="rounded-2xl bg-white/80 border border-[#6366F1]/25 p-5 space-y-4 mt-2"
+            className="rounded-2xl bg-white/[0.08] text-[#F5F4F0] border border-[#6366F1]/25 p-5 space-y-4 mt-2"
           >
             <div className="flex items-center justify-between">
               <p className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#6366F1] font-semibold">
@@ -794,7 +795,7 @@ export function EnquiriesCrmTab({
                 placeholder="Client Name *"
                 value={mName}
                 onChange={(e) => setMName(e.target.value)}
-                className="rounded-xl bg-white border border-[#131313]/15 px-3.5 py-2 text-xs"
+                className="rounded-xl bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-3.5 py-2 text-xs"
               />
               <input
                 type="text"
@@ -802,20 +803,20 @@ export function EnquiriesCrmTab({
                 placeholder="Phone / WhatsApp *"
                 value={mPhone}
                 onChange={(e) => setMPhone(e.target.value)}
-                className="rounded-xl bg-white border border-[#131313]/15 px-3.5 py-2 text-xs"
+                className="rounded-xl bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-3.5 py-2 text-xs"
               />
               <input
                 type="email"
                 placeholder="Email (optional)"
                 value={mEmail}
                 onChange={(e) => setMEmail(e.target.value)}
-                className="rounded-xl bg-white border border-[#131313]/15 px-3.5 py-2 text-xs"
+                className="rounded-xl bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-3.5 py-2 text-xs"
               />
               <select
                 value={mSpaceType}
                 onChange={(e) => setMSpaceType(e.target.value)}
                 aria-label="Space type"
-                className="rounded-xl bg-white border border-[#131313]/15 px-3.5 py-2 text-xs"
+                className="rounded-xl bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-3.5 py-2 text-xs"
               >
                 {SPACE_TYPE_OPTIONS.map((opt) => (
                   <option key={opt} value={opt}>
@@ -838,13 +839,13 @@ export function EnquiriesCrmTab({
                 placeholder="Est. Budget (e.g. ₹12L – ₹25L)"
                 value={mBudget}
                 onChange={(e) => setMBudget(e.target.value)}
-                className="rounded-xl bg-white border border-[#131313]/15 px-3.5 py-2 text-xs"
+                className="rounded-xl bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-3.5 py-2 text-xs"
               />
               <select
                 value={mPriority}
                 onChange={(e) => setMPriority(e.target.value as EnquiryPriority)}
                 aria-label="Lead priority"
-                className="rounded-xl bg-white border border-[#131313]/15 px-3.5 py-2 text-xs"
+                className="rounded-xl bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-3.5 py-2 text-xs"
               >
                 <option value="normal">Priority: Normal</option>
                 <option value="high">Priority: High</option>
@@ -857,13 +858,13 @@ export function EnquiriesCrmTab({
                 placeholder="Requirement summary *"
                 value={mMessage}
                 onChange={(e) => setMMessage(e.target.value)}
-                className="sm:col-span-2 rounded-xl bg-white border border-[#131313]/15 px-3.5 py-2 text-xs"
+                className="sm:col-span-2 rounded-xl bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-3.5 py-2 text-xs"
               />
             </div>
             <button
               type="submit"
               disabled={addingLead}
-              className="rounded-t-xl rounded-b-md bg-[#131313] text-white px-5 py-2.5 text-[11px] tracking-[0.14em] uppercase hover:bg-[#6366F1] transition-colors"
+              className="rounded-t-xl rounded-b-md bg-[#6366F1] text-white px-5 py-2.5 text-[11px] tracking-[0.14em] uppercase hover:bg-[#6366F1] transition-colors"
             >
               {addingLead ? "Saving Lead..." : "Save Lead to Enquiries"}
             </button>
@@ -872,7 +873,7 @@ export function EnquiriesCrmTab({
 
         {/* Contextual Bulk Action Bar */}
         {selectedIds.length > 0 && (
-          <div className="rounded-2xl bg-[#131313] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-2xl bg-[#6366F1] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 text-xs">
               <span className="font-mono uppercase tracking-[0.14em]">
                 {selectedIds.length} Selected
@@ -943,16 +944,16 @@ export function EnquiriesCrmTab({
             </div>
           </div>
         )}
-      </div>
+      </FloatingGlassBox>
 
       {/* 3. Master-Detail Split Workspace */}
       {filteredEnquiries.length === 0 ? (
-        <div className="bg-white/60 backdrop-blur-xl rounded-3xl p-12 border border-white/60 text-center space-y-3">
-          <Mail className="w-8 h-8 text-[#525252]/50 mx-auto" />
-          <p className="font-heading text-2xl text-[#131313]">
+        <FloatingGlassBox tone="dark" hoverLift={false} innerClassName="p-12 text-center space-y-3">
+          <Mail className="w-8 h-8 text-white/40 mx-auto" />
+          <p className="font-heading text-2xl text-[#F5F4F0]">
             No enquiries match your current filter
           </p>
-          <p className="text-xs text-[#525252]">
+          <p className="text-xs text-white/60">
             Try clearing the search query or switching back to All Leads.
           </p>
           {(viewFilter !== "all" || spaceFilter !== "All" || search) && (
@@ -963,22 +964,22 @@ export function EnquiriesCrmTab({
                 setSpaceFilter("All");
                 setSearch("");
               }}
-              className="rounded-t-xl rounded-b-md bg-[#131313] text-white px-5 py-2 text-[11px] tracking-[0.14em] uppercase hover:bg-[#6366F1]"
+              className="rounded-t-xl rounded-b-md bg-[#6366F1] text-white px-5 py-2 text-[11px] tracking-[0.14em] uppercase hover:bg-[#6366F1]"
             >
               Reset Filters
             </button>
           )}
-        </div>
+        </FloatingGlassBox>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT QUEUE */}
           <div
-            className={`lg:col-span-5 bg-white/60 backdrop-blur-xl rounded-3xl border border-white/60 shadow-lg overflow-hidden ${
+            className={`lg:col-span-5 bg-[#16110D]/80 backdrop-blur-xl rounded-3xl border border-white/15 shadow-lg overflow-hidden ${
               mobileDetailOpen ? "hidden lg:block" : "block"
             }`}
           >
-            <div className="px-5 py-3.5 border-b border-[#131313]/10 flex items-center justify-between bg-white/40">
-              <label className="inline-flex items-center gap-2 text-[11px] tracking-[0.14em] uppercase text-[#525252] cursor-pointer">
+            <div className="px-5 py-3.5 border-b border-white/10 flex items-center justify-between bg-white/[0.04]">
+              <label className="inline-flex items-center gap-2 text-[11px] tracking-[0.14em] uppercase text-white/60 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={allVisibleSelected}
@@ -987,12 +988,12 @@ export function EnquiriesCrmTab({
                 />
                 Select All ({filteredEnquiries.length})
               </label>
-              <span className="text-[11px] text-[#525252]">
+              <span className="text-[11px] text-white/60">
                 Click a lead to inspect
               </span>
             </div>
 
-            <div className="divide-y divide-[#131313]/10 max-h-[760px] overflow-y-auto">
+            <div className="divide-y divide-white/10 max-h-[760px] overflow-y-auto">
               {filteredEnquiries.map((item) => {
                 const st = getStage(item);
                 const stageMeta = STAGES.find((s) => s.id === st) ?? STAGES[0];
@@ -1021,8 +1022,8 @@ export function EnquiriesCrmTab({
                     }}
                     className={`p-4 sm:p-5 cursor-pointer transition-all relative ${
                       isSelected
-                        ? "bg-white/95 shadow-inner border-l-4 border-l-[#6366F1]"
-                        : "hover:bg-white/75"
+                        ? "bg-[#6366F1]/20 shadow-inner border-l-4 border-l-[#818CF8]"
+                        : "hover:bg-white/[0.05]"
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -1047,8 +1048,8 @@ export function EnquiriesCrmTab({
                             <span
                               className={`truncate text-sm ${
                                 !item.is_read
-                                  ? "font-semibold text-[#131313]"
-                                  : "font-medium text-[#131313]/85"
+                                  ? "font-semibold text-[#F5F4F0]"
+                                  : "font-medium text-[#F5F4F0]/90"
                               }`}
                             >
                               {item.name}
@@ -1060,7 +1061,7 @@ export function EnquiriesCrmTab({
                           </div>
 
                           <div className="flex items-center gap-1.5 shrink-0">
-                            <span className="text-[10px] text-[#525252]">
+                            <span className="text-[10px] text-white/60">
                               {formatRelativeOrShortDate(
                                 item.created_at,
                                 todayIso
@@ -1077,13 +1078,13 @@ export function EnquiriesCrmTab({
                               aria-label={
                                 item.starred ? "Remove star" : "Star lead"
                               }
-                              className="p-1 rounded-t-lg rounded-b-sm hover:bg-[#131313]/5"
+                              className="p-1 rounded-t-lg rounded-b-sm hover:bg-white/10"
                             >
                               <Star
                                 className={`w-3.5 h-3.5 ${
                                   item.starred
                                     ? "fill-amber-400 text-amber-500"
-                                    : "text-[#525252]/60"
+                                    : "text-white/45"
                                 }`}
                               />
                             </button>
@@ -1096,11 +1097,11 @@ export function EnquiriesCrmTab({
                           >
                             {stageMeta.short}
                           </span>
-                          <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-lg rounded-b-sm bg-[#131313]/5 text-[#131313]/75">
+                          <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-lg rounded-b-sm bg-white/10 text-white/75">
                             {item.space_type}
                           </span>
                           {item.budget_range && (
-                            <span className="text-[10px] px-2 py-0.5 rounded-t-lg rounded-b-sm bg-emerald-500/10 text-emerald-900">
+                            <span className="text-[10px] px-2 py-0.5 rounded-t-lg rounded-b-sm bg-emerald-500/20 text-emerald-200">
                               {item.budget_range}
                             </span>
                           )}
@@ -1108,10 +1109,10 @@ export function EnquiriesCrmTab({
                             <span
                               className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-t-lg rounded-b-sm ${
                                 isOverdue
-                                  ? "bg-rose-500/15 text-rose-800 font-medium"
+                                  ? "bg-rose-500/20 text-rose-200 font-medium"
                                   : isDueToday
-                                    ? "bg-amber-500/20 text-amber-900 font-medium"
-                                    : "bg-white/80 text-[#525252]"
+                                    ? "bg-amber-500/20 text-amber-200 font-medium"
+                                    : "bg-white/[0.08] text-[#F5F4F0] text-white/60"
                               }`}
                             >
                               <Clock className="w-2.5 h-2.5" />
@@ -1124,7 +1125,7 @@ export function EnquiriesCrmTab({
                           )}
                         </div>
 
-                        <p className="text-xs text-[#525252] line-clamp-2 leading-relaxed">
+                        <p className="text-xs text-white/60 line-clamp-2 leading-relaxed">
                           {item.message}
                         </p>
                       </div>
@@ -1138,7 +1139,7 @@ export function EnquiriesCrmTab({
           {/* RIGHT DETAIL INSPECTOR */}
           {activeEnquiry && (
             <div
-              className={`lg:col-span-7 lg:sticky lg:top-24 bg-white/75 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-white/70 shadow-lg space-y-6 ${
+              className={`lg:col-span-7 lg:sticky lg:top-24 bg-[#16110D]/85 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-white/15 shadow-lg space-y-6 ${
                 mobileDetailOpen ? "block" : "hidden lg:block"
               }`}
             >
@@ -1146,29 +1147,29 @@ export function EnquiriesCrmTab({
               <button
                 type="button"
                 onClick={() => setMobileDetailOpen(false)}
-                className="lg:hidden inline-flex items-center gap-1.5 rounded-t-xl rounded-b-md bg-white/80 border border-[#131313]/15 px-3.5 py-2 text-xs text-[#131313]"
+                className="lg:hidden inline-flex items-center gap-1.5 rounded-t-xl rounded-b-md bg-white/[0.08] text-[#F5F4F0] border border-white/15 px-3.5 py-2 text-xs text-[#F5F4F0]"
               >
                 <ChevronLeft className="w-4 h-4" />
                 Back to Enquiries
               </button>
 
               {/* Lead Header */}
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[#131313]/10">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-white/10">
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <h3 className="font-heading text-3xl sm:text-4xl text-[#131313]">
+                    <h3 className="font-heading text-3xl sm:text-4xl text-[#F5F4F0]">
                       {activeEnquiry.name}
                     </h3>
-                    <span className="text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-t-xl rounded-b-md bg-[#6366F1]/15 text-[#4338CA] font-semibold">
+                    <span className="text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-t-xl rounded-b-md bg-[#6366F1]/15 text-[#A5B4FC] font-semibold">
                       {activeEnquiry.space_type}
                     </span>
                     {!activeEnquiry.is_read && (
-                      <span className="text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-t-xl rounded-b-md bg-[#131313] text-white">
+                      <span className="text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-t-xl rounded-b-md bg-[#6366F1] text-white">
                         Unread
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-[#525252]">
+                  <p className="text-xs text-white/60">
                     Received{" "}
                     {new Date(activeEnquiry.created_at).toLocaleString()}
                   </p>
@@ -1182,13 +1183,13 @@ export function EnquiriesCrmTab({
                         starred: !activeEnquiry.starred,
                       })
                     }
-                    className="inline-flex items-center gap-1.5 rounded-t-xl rounded-b-md bg-white border border-[#131313]/15 px-3 py-2 text-[11px] uppercase tracking-[0.12em] hover:border-amber-500"
+                    className="inline-flex items-center gap-1.5 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-3 py-2 text-[11px] uppercase tracking-[0.12em] hover:border-amber-500"
                   >
                     <Star
                       className={`w-3.5 h-3.5 ${
                         activeEnquiry.starred
                           ? "fill-amber-400 text-amber-500"
-                          : "text-[#525252]"
+                          : "text-white/60"
                       }`}
                     />
                     {activeEnquiry.starred ? "Starred" : "Star"}
@@ -1201,7 +1202,7 @@ export function EnquiriesCrmTab({
                         is_read: !activeEnquiry.is_read,
                       })
                     }
-                    className="inline-flex items-center gap-1.5 rounded-t-xl rounded-b-md bg-white border border-[#131313]/15 px-3 py-2 text-[11px] uppercase tracking-[0.12em] hover:border-[#6366F1]"
+                    className="inline-flex items-center gap-1.5 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-3 py-2 text-[11px] uppercase tracking-[0.12em] hover:border-[#6366F1]"
                   >
                     <Check className="w-3.5 h-3.5" />
                     {activeEnquiry.is_read ? "Mark Unread" : "Mark Read"}
@@ -1212,7 +1213,7 @@ export function EnquiriesCrmTab({
                       type="button"
                       onClick={() => setConfirmDeleteId(activeEnquiry.id)}
                       title="Delete Enquiry"
-                      className="p-2 rounded-t-xl rounded-b-md bg-white border border-[#131313]/15 text-red-700 hover:border-red-500"
+                      className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] text-red-400 hover:border-red-500"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -1234,7 +1235,7 @@ export function EnquiriesCrmTab({
 
               {/* Pipeline Stage Stepper */}
               <div className="space-y-2">
-                <p className="text-[11px] tracking-[0.16em] uppercase text-[#525252] font-medium">
+                <p className="text-[11px] tracking-[0.16em] uppercase text-white/60 font-medium">
                   Lead Pipeline Stage
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
@@ -1252,8 +1253,8 @@ export function EnquiriesCrmTab({
                         }
                         className={`rounded-t-xl rounded-b-md px-2.5 py-2 text-[10px] tracking-[0.12em] uppercase border transition-all text-center ${
                           current
-                            ? "bg-[#131313] text-white border-[#131313] shadow-sm font-semibold"
-                            : "bg-white/75 text-[#525252] border-[#131313]/15 hover:border-[#6366F1] hover:text-[#131313]"
+                            ? "bg-[#6366F1] text-white border-[#818CF8] shadow-sm font-semibold"
+                            : "bg-white/[0.06] text-[#F5F4F0] text-white/60 border-white/15 hover:border-[#6366F1] hover:text-[#F5F4F0]"
                         }`}
                       >
                         {stage.short}
@@ -1264,23 +1265,23 @@ export function EnquiriesCrmTab({
               </div>
 
               {/* Original Message */}
-              <div className="rounded-2xl bg-white/80 border border-[#131313]/10 p-4 sm:p-5 space-y-2">
-                <p className="text-[10px] tracking-[0.16em] uppercase text-[#525252] font-medium">
+              <div className="rounded-2xl bg-white/[0.08] text-[#F5F4F0] border border-white/10 p-4 sm:p-5 space-y-2">
+                <p className="text-[10px] tracking-[0.16em] uppercase text-white/60 font-medium">
                   Client Requirement / Message
                 </p>
-                <p className="text-sm sm:text-base text-[#131313] leading-relaxed whitespace-pre-wrap">
+                <p className="text-sm sm:text-base text-[#F5F4F0] leading-relaxed whitespace-pre-wrap">
                   {activeEnquiry.message}
                 </p>
               </div>
 
               {/* Direct Contact Channels + Copy */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-white/75 border border-[#131313]/10 p-3.5 flex items-center justify-between gap-2">
+                <div className="rounded-2xl bg-white/[0.06] text-[#F5F4F0] border border-white/10 p-3.5 flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-[10px] tracking-[0.14em] uppercase text-[#525252]">
+                    <p className="text-[10px] tracking-[0.14em] uppercase text-white/60">
                       Phone / WhatsApp
                     </p>
-                    <p className="text-sm font-medium text-[#131313] truncate">
+                    <p className="text-sm font-medium text-[#F5F4F0] truncate">
                       {activeEnquiry.phone}
                     </p>
                   </div>
@@ -1291,7 +1292,7 @@ export function EnquiriesCrmTab({
                         copyText("phone", activeEnquiry.phone, "Phone number")
                       }
                       title="Copy Phone"
-                      className="p-2 rounded-t-xl rounded-b-md bg-white border border-[#131313]/15 hover:border-[#6366F1]"
+                      className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] hover:border-[#6366F1]"
                     >
                       {copiedKey === "phone" ? (
                         <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -1302,7 +1303,7 @@ export function EnquiriesCrmTab({
                     <a
                       href={`tel:${activeEnquiry.phone}`}
                       title="Call Client"
-                      className="inline-flex items-center gap-1 rounded-t-xl rounded-b-md bg-[#131313] text-white px-3 py-2 text-[10px] tracking-[0.12em] uppercase hover:bg-[#6366F1]"
+                      className="inline-flex items-center gap-1 rounded-t-xl rounded-b-md bg-[#6366F1] text-white px-3 py-2 text-[10px] tracking-[0.12em] uppercase hover:bg-[#6366F1]"
                     >
                       <Phone className="w-3.5 h-3.5" />
                       Call
@@ -1310,12 +1311,12 @@ export function EnquiriesCrmTab({
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white/75 border border-[#131313]/10 p-3.5 flex items-center justify-between gap-2">
+                <div className="rounded-2xl bg-white/[0.06] text-[#F5F4F0] border border-white/10 p-3.5 flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-[10px] tracking-[0.14em] uppercase text-[#525252]">
+                    <p className="text-[10px] tracking-[0.14em] uppercase text-white/60">
                       Email Address
                     </p>
-                    <p className="text-sm font-medium text-[#131313] truncate">
+                    <p className="text-sm font-medium text-[#F5F4F0] truncate">
                       {activeEnquiry.email || "Not provided"}
                     </p>
                   </div>
@@ -1327,7 +1328,7 @@ export function EnquiriesCrmTab({
                           copyText("email", activeEnquiry.email!, "Email")
                         }
                         title="Copy Email"
-                        className="p-2 rounded-t-xl rounded-b-md bg-white border border-[#131313]/15 hover:border-[#6366F1]"
+                        className="p-2 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] hover:border-[#6366F1]"
                       >
                         {copiedKey === "email" ? (
                           <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -1339,7 +1340,7 @@ export function EnquiriesCrmTab({
                         href={`mailto:${activeEnquiry.email}?subject=${encodeURIComponent(
                           `Re: Your ${activeEnquiry.space_type} Enquiry — ${studioName}`
                         )}`}
-                        className="inline-flex items-center gap-1 rounded-t-xl rounded-b-md bg-[#131313] text-white px-3 py-2 text-[10px] tracking-[0.12em] uppercase hover:bg-[#6366F1]"
+                        className="inline-flex items-center gap-1 rounded-t-xl rounded-b-md bg-[#6366F1] text-white px-3 py-2 text-[10px] tracking-[0.12em] uppercase hover:bg-[#6366F1]"
                       >
                         <Mail className="w-3.5 h-3.5" />
                         Email
@@ -1350,9 +1351,9 @@ export function EnquiriesCrmTab({
               </div>
 
               {/* Qualification: Priority, Follow-up Date & Budget */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#131313]/10">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-white/10">
                 <div className="space-y-2">
-                  <p className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  <p className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                     Lead Priority
                   </p>
                   <div className="grid grid-cols-4 gap-1.5">
@@ -1369,8 +1370,8 @@ export function EnquiriesCrmTab({
                           }
                           className={`inline-flex items-center justify-center gap-1.5 rounded-t-xl rounded-b-md py-2 text-[10px] tracking-[0.12em] uppercase border transition-colors ${
                             active
-                              ? "bg-[#131313] text-white border-[#131313]"
-                              : "bg-white/80 text-[#525252] border-[#131313]/15 hover:border-[#6366F1]"
+                              ? "bg-[#6366F1] text-white border-[#818CF8]"
+                              : "bg-white/[0.08] text-[#F5F4F0] text-white/60 border-white/15 hover:border-[#6366F1]"
                           }`}
                         >
                           <span
@@ -1384,7 +1385,7 @@ export function EnquiriesCrmTab({
                 </div>
 
                 <div className="space-y-2">
-                  <label className="flex items-center gap-1.5 text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  <label className="flex items-center gap-1.5 text-[11px] tracking-[0.14em] uppercase text-white/60">
                     <Calendar className="w-3.5 h-3.5" />
                     Next Follow-Up Date
                   </label>
@@ -1397,7 +1398,7 @@ export function EnquiriesCrmTab({
                           follow_up_at: e.target.value || null,
                         })
                       }
-                      className="flex-1 min-w-[140px] rounded-xl bg-white border border-[#131313]/15 px-3 py-1.5 text-xs"
+                      className="flex-1 min-w-[140px] rounded-xl bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-3 py-1.5 text-xs"
                     />
                     {todayIso && (
                       <>
@@ -1408,7 +1409,7 @@ export function EnquiriesCrmTab({
                               follow_up_at: shiftDateIso(todayIso, 1),
                             })
                           }
-                          className="rounded-t-xl rounded-b-md bg-white border border-[#131313]/15 px-2.5 py-1.5 text-[10px] uppercase tracking-wider hover:border-[#6366F1]"
+                          className="rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-2.5 py-1.5 text-[10px] uppercase tracking-wider hover:border-[#6366F1]"
                         >
                           Tomorrow
                         </button>
@@ -1419,7 +1420,7 @@ export function EnquiriesCrmTab({
                               follow_up_at: shiftDateIso(todayIso, 3),
                             })
                           }
-                          className="rounded-t-xl rounded-b-md bg-white border border-[#131313]/15 px-2.5 py-1.5 text-[10px] uppercase tracking-wider hover:border-[#6366F1]"
+                          className="rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-2.5 py-1.5 text-[10px] uppercase tracking-wider hover:border-[#6366F1]"
                         >
                           +3d
                         </button>
@@ -1434,7 +1435,7 @@ export function EnquiriesCrmTab({
                           })
                         }
                         title="Clear follow-up"
-                        className="p-1.5 rounded-t-xl rounded-b-md bg-white border border-[#131313]/15 text-[#525252] hover:text-red-700"
+                        className="p-1.5 rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] text-white/60 hover:text-red-400"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -1444,9 +1445,9 @@ export function EnquiriesCrmTab({
               </div>
 
               {/* Estimated Budget + Team Notes */}
-              <div className="space-y-3 pt-2 border-t border-[#131313]/10">
+              <div className="space-y-3 pt-2 border-t border-white/10">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                  <label className="text-[11px] tracking-[0.14em] uppercase text-white/60">
                     Estimated Budget / Scope
                   </label>
                   <div className="flex flex-wrap gap-1.5 mb-1.5">
@@ -1458,7 +1459,7 @@ export function EnquiriesCrmTab({
                         className={`rounded-t-xl rounded-b-md px-2.5 py-1 text-[10px] tracking-wider border transition-colors ${
                           budgetDraft === preset
                             ? "bg-[#6366F1] text-white border-[#6366F1]"
-                            : "bg-white/80 text-[#525252] border-[#131313]/15 hover:border-[#6366F1]"
+                            : "bg-white/[0.08] text-[#F5F4F0] text-white/60 border-white/15 hover:border-[#6366F1]"
                         }`}
                       >
                         {preset}
@@ -1470,18 +1471,18 @@ export function EnquiriesCrmTab({
                     value={budgetDraft}
                     onChange={(e) => setBudgetDraft(e.target.value)}
                     placeholder="Or enter custom budget / sq.ft (e.g. 3BHK Full Turnkey · ₹18L)"
-                    className="w-full rounded-xl bg-white border border-[#131313]/15 px-3.5 py-2 text-xs"
+                    className="w-full rounded-xl bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-3.5 py-2 text-xs"
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.14em] uppercase text-[#525252]">
+                    <label className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.14em] uppercase text-white/60">
                       <StickyNote className="w-3.5 h-3.5" />
                       Private Studio Notes
                     </label>
                     {notesDirty && (
-                      <span className="text-[10px] text-amber-700 font-medium">
+                      <span className="text-[10px] text-amber-300 font-medium">
                         Unsaved changes
                       </span>
                     )}
@@ -1491,14 +1492,14 @@ export function EnquiriesCrmTab({
                     value={notesDraft}
                     onChange={(e) => setNotesDraft(e.target.value)}
                     placeholder="Add call summary, site address, dimensions, client material tastes, or next action..."
-                    className="w-full rounded-xl bg-white border border-[#131313]/15 px-3.5 py-2.5 text-xs leading-relaxed"
+                    className="w-full rounded-xl bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-3.5 py-2.5 text-xs leading-relaxed"
                   />
                   <div className="flex justify-end">
                     <button
                       type="button"
                       disabled={savingNotes}
                       onClick={handleSaveNotesAndBudget}
-                      className="rounded-t-xl rounded-b-md bg-[#131313] text-white px-5 py-2 text-[11px] tracking-[0.14em] uppercase hover:bg-[#6366F1] transition-colors"
+                      className="rounded-t-xl rounded-b-md bg-[#6366F1] text-white px-5 py-2 text-[11px] tracking-[0.14em] uppercase hover:bg-[#6366F1] transition-colors"
                     >
                       {savingNotes ? "Saving..." : "Save Notes & Budget"}
                     </button>
@@ -1507,9 +1508,9 @@ export function EnquiriesCrmTab({
               </div>
 
               {/* Smart WhatsApp Quick Reply Composer */}
-              <div className="rounded-2xl bg-[#131313]/[0.035] border border-[#131313]/10 p-4 space-y-3">
+              <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.14em] uppercase text-[#131313] font-medium">
+                  <p className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.14em] uppercase text-[#F5F4F0] font-medium">
                     <MessageCircle className="w-3.5 h-3.5 text-[#6366F1]" />
                     Quick WhatsApp Reply
                   </p>
@@ -1517,21 +1518,21 @@ export function EnquiriesCrmTab({
                     <button
                       type="button"
                       onClick={() => applyWaTemplate("intro")}
-                      className="rounded-t-xl rounded-b-md bg-white border border-[#131313]/15 px-2.5 py-1 text-[10px] uppercase tracking-wider hover:border-[#6366F1]"
+                      className="rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-2.5 py-1 text-[10px] uppercase tracking-wider hover:border-[#6366F1]"
                     >
                       Intro Call
                     </button>
                     <button
                       type="button"
                       onClick={() => applyWaTemplate("floorplan")}
-                      className="rounded-t-xl rounded-b-md bg-white border border-[#131313]/15 px-2.5 py-1 text-[10px] uppercase tracking-wider hover:border-[#6366F1]"
+                      className="rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-2.5 py-1 text-[10px] uppercase tracking-wider hover:border-[#6366F1]"
                     >
                       Ask Floor Plan
                     </button>
                     <button
                       type="button"
                       onClick={() => applyWaTemplate("sitevisit")}
-                      className="rounded-t-xl rounded-b-md bg-white border border-[#131313]/15 px-2.5 py-1 text-[10px] uppercase tracking-wider hover:border-[#6366F1]"
+                      className="rounded-t-xl rounded-b-md bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-2.5 py-1 text-[10px] uppercase tracking-wider hover:border-[#6366F1]"
                     >
                       Site Visit
                     </button>
@@ -1542,11 +1543,11 @@ export function EnquiriesCrmTab({
                   rows={2}
                   value={waDraft}
                   onChange={(e) => setWaDraft(e.target.value)}
-                  className="w-full rounded-xl bg-white border border-[#131313]/15 px-3.5 py-2 text-xs leading-relaxed"
+                  className="w-full rounded-xl bg-white/[0.08] border border-white/15 text-[#F5F4F0] px-3.5 py-2 text-xs leading-relaxed"
                 />
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] text-[#525252]">
+                  <span className="text-[11px] text-white/60">
                     Opens WhatsApp pre-filled to {activeEnquiry.phone}
                   </span>
                   <a

@@ -1,15 +1,15 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import Image from "next/image";
 import { connection } from "next/server";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { BRAND } from "@/lib/site-data";
 import { getLiveServices, getLiveSiteSettings } from "@/lib/live-data";
 import { GlossaryBackdrop } from "@/components/GlossaryShell";
 import { CustomSectionsBlock } from "@/components/CustomSectionsBlock";
 import { FloatingGlassBox } from "@/components/FloatingGlassBox";
 import { Reveal, StaggerItem } from "@/components/MotionPrimitives";
+import { FlowButton } from "@/components/ui/flow-button";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -168,13 +168,11 @@ async function LiveServicesContent() {
                 writing.
               </p>
               <div className="pt-2">
-                <Link
+                <FlowButton
+                  text="Explore a Partnership"
                   href="/contact"
-                  className="inline-flex items-center gap-2 rounded-t-xl rounded-b-md bg-white/15 backdrop-blur-xl border border-white/25 text-[#F5F5F5] px-6 py-3 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#6366F1]/80 transition-colors"
-                >
-                  Explore a Partnership
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+                  variant="dark"
+                />
               </div>
             </div>
           </div>

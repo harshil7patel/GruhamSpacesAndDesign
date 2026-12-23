@@ -29,11 +29,11 @@
 }
 
 body {
-  background-color: var(--bg-chalk);
+  background-color: #f6f5f2;
   background-image:
-    radial-gradient(at 15% 15%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
-    radial-gradient(at 85% 30%, rgba(198, 164, 100, 0.09) 0px, transparent 50%),
-    radial-gradient(at 50% 85%, rgba(15, 23, 42, 0.05) 0px, transparent 55%);
+    radial-gradient(at 14% 12%, rgba(99, 102, 241, 0.04) 0px, transparent 52%),
+    radial-gradient(at 88% 22%, rgba(198, 164, 100, 0.055) 0px, transparent 52%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(242, 240, 235, 0.25) 100%);
   background-attachment: fixed;
   color: var(--ink-dark);
   font-family: var(--font-montserrat), system-ui, sans-serif;
@@ -131,13 +131,16 @@ h4,
   color: var(--color-neutral-100);
   border: 1px solid rgba(255, 255, 255, 0.22);
   cursor: pointer;
+  transform-style: preserve-3d;
+  will-change: transform;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-  transition: background-color 0.3s ease, border-color 0.3s ease;
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .site-header-wrapper .nav-close-btn:hover {
   background: var(--color-primary);
   border-color: var(--color-primary);
+  box-shadow: 0 14px 36px rgba(99, 102, 241, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 .site-header-wrapper .menu-button-text {
@@ -159,11 +162,24 @@ h4,
 }
 
 .site-header-wrapper .icon-wrap {
-  width: 0.9rem;
-  height: 0.9rem;
+  width: 0.95rem;
+  height: 0.95rem;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform 0.45s var(--cubic-default);
+}
+
+.site-header-wrapper .nav-close-btn:hover .icon-wrap {
+  transform: rotate(90deg);
+}
+
+.site-header-wrapper .menu-button-icon {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform-box: fill-box;
+  transform-origin: center center;
 }
 
 .fullscreen-menu-container .nav-overlay-wrapper {
@@ -176,8 +192,9 @@ h4,
 .fullscreen-menu-container .overlay {
   position: absolute;
   inset: 0;
-  background: rgba(10, 10, 12, 0.65);
-  backdrop-filter: blur(6px);
+  background: rgba(17, 16, 13, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   cursor: pointer;
 }
 
@@ -203,18 +220,30 @@ h4,
 .fullscreen-menu-container .backdrop-layer {
   position: absolute;
   inset: 0;
-  background: rgba(19, 19, 19, 0.72);
-  backdrop-filter: blur(26px);
-  -webkit-backdrop-filter: blur(26px);
-  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgba(17, 16, 13, 0.97);
+  background-image:
+    linear-gradient(180deg, rgba(245, 239, 230, 0.03) 0%, transparent 42%),
+    linear-gradient(rgba(245, 239, 230, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 239, 230, 0.028) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+  backdrop-filter: blur(36px) saturate(110%);
+  -webkit-backdrop-filter: blur(36px) saturate(110%);
+  border-left: 1px solid rgba(245, 239, 230, 0.1);
+  box-shadow:
+    -24px 0 80px rgba(0, 0, 0, 0.6),
+    inset 1px 0 0 rgba(245, 239, 230, 0.08);
 }
 
 .fullscreen-menu-container .backdrop-layer.first {
-  background: rgba(99, 102, 241, 0.35);
+  background: #1c1a15;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .fullscreen-menu-container .backdrop-layer.second {
-  background: rgba(30, 27, 75, 0.45);
+  background: #161410;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .fullscreen-menu-container .ambient-background-shapes {
@@ -276,23 +305,27 @@ h4,
   text-transform: uppercase;
   letter-spacing: 0.015em;
   line-height: 0.96;
+  color: var(--color-neutral-100);
   transition: color 0.25s ease, transform 0.3s ease;
 }
 
 .fullscreen-menu-container .nav-link-hover-bg {
   position: absolute;
   inset: 0;
+  z-index: 1;
   background: #ebebeb;
   transform: scaleY(0);
   transform-origin: bottom;
   transition: transform 0.35s var(--cubic-default);
 }
 
-.fullscreen-menu-container .nav-link:hover .nav-link-hover-bg {
+.fullscreen-menu-container .nav-link:hover .nav-link-hover-bg,
+.fullscreen-menu-container .nav-link:focus-visible .nav-link-hover-bg {
   transform: scaleY(1);
 }
 
-.fullscreen-menu-container .nav-link:hover .nav-link-text {
+.fullscreen-menu-container .nav-link:hover .nav-link-text,
+.fullscreen-menu-container .nav-link:focus-visible .nav-link-text {
   color: #131313;
   transform: translateX(0.25rem);
 }
@@ -519,9 +552,9 @@ h4,
 .gruham-glow-ring,
 .gruham-glow-halo {
   position: absolute;
-  inset: -1px;
+  inset: 0;
   border-radius: inherit;
-  padding: var(--glowingeffect-border-width, 2px);
+  padding: var(--glowingeffect-border-width, 1.25px);
   background: var(--glow-ring-gradient);
   pointer-events: none;
   -webkit-mask:
@@ -536,11 +569,61 @@ h4,
 }
 
 .gruham-glow-ring {
-  opacity: calc(var(--active, 0) * var(--glow-intensity, 0.78));
+  opacity: calc(var(--active, 0) * var(--glow-intensity, 0.56));
 }
 
 .gruham-glow-halo {
-  padding: calc(var(--glowingeffect-border-width, 2px) + 2px);
-  filter: blur(8px);
-  opacity: calc(var(--active, 0) * var(--glow-intensity, 0.78) * 0.55);
+  padding: calc(var(--glowingeffect-border-width, 1.25px) + 1px);
+  filter: blur(3px);
+  opacity: calc(var(--active, 0) * var(--glow-intensity, 0.56) * 0.3);
+}
+
+/* ===== Studio Portal Dark Wood Background & Glass Controls ===== */
+.studio-portal-wood {
+  position: relative;
+  background-color: #140f0b;
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% 0%, rgba(198, 164, 100, 0.11), transparent 68%),
+    radial-gradient(ellipse 55% 40% at 85% 85%, rgba(99, 102, 241, 0.08), transparent 70%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 14px
+    ),
+    repeating-linear-gradient(
+      92deg,
+      rgba(42, 28, 18, 0.34) 0px,
+      rgba(20, 14, 10, 0.52) 18px,
+      rgba(34, 22, 14, 0.38) 38px,
+      rgba(16, 11, 8, 0.58) 64px
+    ),
+    linear-gradient(180deg, #1b130d 0%, #120d09 55%, #0e0a07 100%);
+  background-attachment: fixed;
+}
+
+.studio-portal-wood input:not([type="checkbox"]):not([type="radio"]),
+.studio-portal-wood textarea,
+.studio-portal-wood select {
+  background-color: rgba(18, 14, 11, 0.72) !important;
+  border-color: rgba(245, 239, 230, 0.16) !important;
+  color: #f5f4f0 !important;
+}
+
+.studio-portal-wood input::placeholder,
+.studio-portal-wood textarea::placeholder {
+  color: rgba(245, 239, 230, 0.38) !important;
+}
+
+.studio-portal-wood input:focus,
+.studio-portal-wood textarea:focus,
+.studio-portal-wood select:focus {
+  border-color: #818cf8 !important;
+  outline: none;
+}
+
+.studio-portal-wood select option {
+  background-color: #19130f;
+  color: #f5f4f0;
 }

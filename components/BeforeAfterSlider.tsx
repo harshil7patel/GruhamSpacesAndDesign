@@ -3,6 +3,7 @@
 import { useState, useRef } from "react";
 import Image from "next/image";
 import { MoveHorizontal } from "lucide-react";
+import { FloatingGlassBox } from "@/components/FloatingGlassBox";
 
 export function BeforeAfterSlider({
   beforeSrc,
@@ -31,7 +32,7 @@ export function BeforeAfterSlider({
   };
 
   return (
-    <div className="rounded-3xl bg-white/45 backdrop-blur-xl p-2 sm:p-3 border border-white/70 shadow-[0_20px_60px_rgba(19,19,19,0.12)]">
+    <FloatingGlassBox className="p-2 sm:p-2.5" innerClassName="border-white/75">
       <div
         ref={containerRef}
         role="slider"
@@ -100,6 +101,6 @@ export function BeforeAfterSlider({
           </div>
         </div>
       </div>
-    </div>
+    </FloatingGlassBox>
   );
 }
