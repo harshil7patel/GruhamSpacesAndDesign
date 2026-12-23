@@ -140,6 +140,43 @@ const GlowingEffect = memo(
     useEffect(() => {
       if (disabled) return;
 
+      const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+
+      if (isCoarsePointer) {
+        const updateTouchScrollGlow = () => {
+          if (animationFrameRef.current) {
+            cancelAnimationFrame(animationFrameRef.current);
+          }
+          animationFrameRef.current = requestAnimationFrame(() => {
+            const element = containerRef.current;
+            if (!element) return;
+            const { top, height, bottom } = element.getBoundingClientRect();
+            const vh = window.innerHeight || 1;
+            if (bottom < 0 || top > vh) {
+              element.style.setProperty("--active", "0");
+              return;
+            }
+            const centerRatio = (top + height * 0.5) / vh;
+            element.style.setProperty("--active", "0.72");
+            element.style.setProperty(
+              "--start",
+              String(Math.round(centerRatio * 220))
+            );
+          });
+        };
+
+        updateTouchScrollGlow();
+        window.addEventListener("scroll", updateTouchScrollGlow, {
+          passive: true,
+        });
+        return () => {
+          if (animationFrameRef.current) {
+            cancelAnimationFrame(animationFrameRef.current);
+          }
+          window.removeEventListener("scroll", updateTouchScrollGlow);
+        };
+      }
+
       const handleScroll = () => handleMove();
       const handlePointerMove = (e: PointerEvent) => handleMove(e);
 

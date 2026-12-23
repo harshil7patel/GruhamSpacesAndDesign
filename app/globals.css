@@ -34,11 +34,26 @@ body {
     radial-gradient(at 14% 12%, rgba(99, 102, 241, 0.04) 0px, transparent 52%),
     radial-gradient(at 88% 22%, rgba(198, 164, 100, 0.055) 0px, transparent 52%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(242, 240, 235, 0.25) 100%);
-  background-attachment: fixed;
   color: var(--ink-dark);
   font-family: var(--font-montserrat), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body,
+  .studio-portal-wood {
+    background-attachment: fixed;
+  }
+}
+
+@media (max-width: 767px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }
 
 h1,
@@ -68,7 +83,7 @@ h4,
 }
 
 .site-header-wrapper .header {
-  padding: 1rem 1.5rem;
+  padding: max(1rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) 1rem max(1.25rem, env(safe-area-inset-left));
 }
 
 .site-header-wrapper .container.is--full {
@@ -600,7 +615,6 @@ h4,
       rgba(16, 11, 8, 0.58) 64px
     ),
     linear-gradient(180deg, #1b130d 0%, #120d09 55%, #0e0a07 100%);
-  background-attachment: fixed;
 }
 
 .studio-portal-wood input:not([type="checkbox"]):not([type="radio"]),

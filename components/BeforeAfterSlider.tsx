@@ -21,6 +21,7 @@ export function BeforeAfterSlider({
   const [position, setPosition] = useState(50);
   const [hasInteracted, setHasInteracted] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const draggingRef = useRef(false);
 
   const updateFromClientX = (clientX: number) => {
     const el = containerRef.current;
@@ -46,13 +47,22 @@ export function BeforeAfterSlider({
           if (e.key === "ArrowRight") setPosition((p) => Math.min(96, p + 4));
         }}
         onPointerDown={(e) => {
+          draggingRef.current = true;
           e.currentTarget.setPointerCapture(e.pointerId);
           updateFromClientX(e.clientX);
         }}
         onPointerMove={(e) => {
-          if (e.buttons === 1) updateFromClientX(e.clientX);
+          if (draggingRef.current || e.buttons === 1) {
+            updateFromClientX(e.clientX);
+          }
         }}
-        className="relative aspect-[1656/1160] max-h-[76vh] mx-auto w-full overflow-hidden rounded-2xl bg-[#131313] select-none cursor-ew-resize focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
+        onPointerUp={() => {
+          draggingRef.current = false;
+        }}
+        onPointerCancel={() => {
+          draggingRef.current = false;
+        }}
+        className="relative aspect-[1656/1160] max-h-[76vh] mx-auto w-full overflow-hidden rounded-2xl bg-[#131313] select-none touch-none cursor-ew-resize focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
       >
         {/* After image (full background) */}
         <Image

@@ -877,7 +877,7 @@ const STILE = `
 }
 
 @media (max-width: 767px) {
-  .stone-house .sh-segment { height: 620svh; }
+  .stone-house .sh-segment { height: 480svh; }
   .stone-house .sh-part.sh-left,
   .stone-house .sh-part.sh-right { left: 20px; right: 20px; }
   .stone-house .sh-part.sh-top,
@@ -885,6 +885,9 @@ const STILE = `
   .stone-house .sh-part.sh-ink { color: var(--sh-bright); }
   .stone-house .sh-place { display: none; }
   .stone-house .sh-end { flex-direction: column; align-items: flex-start; gap: 24px; }
+  .stone-house .sh-end-sentence { font-size: clamp(40px, 11vw, 58px); }
+  .stone-house .sh-light-sentence { font-size: clamp(36px, 10vw, 52px); }
+  .stone-house .sh-scroll-cue { bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); }
   .stone-house .sh-achse { translate: none; text-align: left; }
 }
 
@@ -955,13 +958,28 @@ export function StoneHouseScrollHero({
   };
 
   useEffect(() => {
-    const tile = grainTile();
-    if (!tile) return;
-    for (const k of [grain.current, grainAfter.current]) {
-      if (!k) continue;
-      k.style.backgroundImage = `url(${tile.url})`;
-      k.style.backgroundSize = `${tile.size}px ${tile.size}px`;
+    let idleId: number | undefined;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+    const applyGrain = () => {
+      const tile = grainTile();
+      if (!tile) return;
+      for (const k of [grain.current, grainAfter.current]) {
+        if (!k) continue;
+        k.style.backgroundImage = `url(${tile.url})`;
+        k.style.backgroundSize = `${tile.size}px ${tile.size}px`;
+      }
+    };
+    if ("requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(applyGrain, { timeout: 1500 });
+    } else {
+      timerId = setTimeout(applyGrain, 800);
     }
+    return () => {
+      if (idleId !== undefined && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timerId !== undefined) clearTimeout(timerId);
+    };
   }, []);
 
   useEffect(() => {
@@ -978,6 +996,7 @@ export function StoneHouseScrollHero({
     let kicked = false;
     const wake = () => {
       if (kicked) return;
+      if (v.preload === "none") v.preload = "auto";
       v.muted = true;
       v.defaultMuted = true;
       v.setAttribute("muted", "");
@@ -990,7 +1009,16 @@ export function StoneHouseScrollHero({
         })
         .catch(() => {});
     };
-    wake();
+
+    let wakeIdleId: number | undefined;
+    let wakeTimerId: ReturnType<typeof setTimeout> | undefined;
+    if ("requestIdleCallback" in window) {
+      wakeIdleId = window.requestIdleCallback(wake, { timeout: 1400 });
+    } else {
+      wakeTimerId = setTimeout(wake, 1000);
+    }
+    window.addEventListener("scroll", wake, { once: true, passive: true });
+    window.addEventListener("touchstart", wake, { passive: true });
     window.addEventListener("touchend", wake, { passive: true });
     window.addEventListener("pointerup", wake, { passive: true });
 
@@ -1170,6 +1198,12 @@ export function StoneHouseScrollHero({
 
     return () => {
       awake.disconnect();
+      if (wakeIdleId !== undefined && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(wakeIdleId);
+      }
+      if (wakeTimerId !== undefined) clearTimeout(wakeTimerId);
+      window.removeEventListener("scroll", wake);
+      window.removeEventListener("touchstart", wake);
       window.removeEventListener("touchend", wake);
       window.removeEventListener("pointerup", wake);
       pause();
@@ -1188,6 +1222,7 @@ export function StoneHouseScrollHero({
             alt="Two steep green peaks rising from the sea at dusk, seen from a forested ridge"
             className="sh-poster-base"
             loading="eager"
+            fetchPriority="high"
             decoding="sync"
           />
 
@@ -1195,7 +1230,7 @@ export function StoneHouseScrollHero({
             <video
               ref={film}
               className="sh-film"
-              preload="auto"
+              preload="none"
               poster={FIRST_IMAGE}
               muted
               playsInline

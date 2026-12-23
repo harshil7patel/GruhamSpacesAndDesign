@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useReducedMotion } from "framer-motion";
@@ -14,13 +14,34 @@ export function EditorialProjectIndex({
   projects: ProjectItem[];
 }) {
   const [hoveredIdx, setHoveredIdx] = useState<number>(0);
+  const [nearViewport, setNearViewport] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
   const activeProject = projects[hoveredIdx] ?? projects[0];
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setNearViewport(true);
+          obs.disconnect();
+        }
+      },
+      { rootMargin: "700px 0px" }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   if (!projects.length || !activeProject) return null;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+    <div
+      ref={rootRef}
+      className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"
+    >
       {/* Left: Typographic index list */}
       <div className="lg:col-span-7 divide-y divide-[#141210]/15 border-y border-[#141210]/15">
         {projects.map((project, idx) => {
@@ -34,9 +55,18 @@ export function EditorialProjectIndex({
               onFocus={() => setHoveredIdx(idx)}
               className="group flex items-center justify-between gap-4 py-6 sm:py-7 transition-colors duration-300"
             >
-              <div className="flex items-baseline gap-5 sm:gap-8">
+              <div className="flex items-center gap-3.5 sm:gap-7 min-w-0">
+                <div className="relative w-14 h-11 rounded-xl overflow-hidden shrink-0 border border-[#141210]/15 lg:hidden">
+                  <Image
+                    src={project.image}
+                    alt={project.title}
+                    fill
+                    sizes="56px"
+                    className="object-cover"
+                  />
+                </div>
                 <span
-                  className={`text-xs tracking-[0.2em] font-medium transition-colors duration-300 ${
+                  className={`hidden sm:inline text-xs tracking-[0.2em] font-medium transition-colors duration-300 ${
                     isHovered ? "text-[#6366F1]" : "text-[#5A554E]"
                   }`}
                 >
@@ -104,8 +134,7 @@ export function EditorialProjectIndex({
                       src={project.image}
                       alt={project.title}
                       fill
-                      priority
-                      loading="eager"
+                      loading={nearViewport || idx === 0 ? "eager" : "lazy"}
                       decoding="async"
                       sizes="(max-width: 1024px) 100vw, 42vw"
                       className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
