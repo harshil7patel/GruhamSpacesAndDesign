@@ -137,6 +137,8 @@ export function AdminPortalClient() {
 
   // Data state
   const [projects, setProjects] = useState<ProjectRow[]>([]);
+  const projectsOrderRef = useRef<ProjectRow[]>([]);
+  projectsOrderRef.current = projects;
   const [services, setServices] = useState<ServiceRow[]>([]);
   const servicesOrderRef = useRef<ServiceRow[]>([]);
   servicesOrderRef.current = services;
@@ -542,7 +544,10 @@ export function AdminPortalClient() {
     };
 
     const runSave = async (
-      dataToSave: typeof basePayload & { gallery_images?: string[] }
+      dataToSave: typeof basePayload & {
+        gallery_images?: string[];
+        sort_order?: number;
+      }
     ) => {
       if (editingProjectId) {
         return supabase
@@ -550,7 +555,9 @@ export function AdminPortalClient() {
           .update(dataToSave)
           .eq("id", editingProjectId);
       }
-      return supabase.from("projects").insert(dataToSave);
+      return supabase
+        .from("projects")
+        .insert({ ...dataToSave, sort_order: projects.length + 1 });
     };
 
     let { error } = await runSave(fullPayload);
@@ -614,6 +621,35 @@ export function AdminPortalClient() {
     setConfirmDeleteId(null);
     await loadAllAdminData();
     showNotice(`Deleted "${p.title}".`);
+  };
+
+  const reorderProjects = async (nextOrder: ProjectRow[], msg: string) => {
+    if (!supabase) return;
+    const withOrder = nextOrder.map((item, idx) => ({
+      ...item,
+      sort_order: idx + 1,
+    }));
+    setProjects(withOrder);
+    projectsOrderRef.current = withOrder;
+
+    await Promise.all(
+      withOrder.map((item) =>
+        supabase
+          .from("projects")
+          .update({ sort_order: item.sort_order })
+          .eq("id", item.id)
+      )
+    );
+    showNotice(msg);
+  };
+
+  const moveProjectToFirst = async (projectId: string) => {
+    const idx = projects.findIndex((item) => item.id === projectId);
+    if (idx <= 0) return;
+    const next = [...projects];
+    const [picked] = next.splice(idx, 1);
+    next.unshift(picked);
+    await reorderProjects(next, `Moved "${picked.title}" to #1.`);
   };
 
   const seedDefaultProjects = async () => {
@@ -1337,6 +1373,136 @@ export function AdminPortalClient() {
     return matchesSearch && matchesCat;
   });
 
+  const renderProjectRowBody = (
+    p: ProjectRow,
+    positionIdx: number,
+    showHandle: boolean
+  ) => (
+    <>
+      <div className="flex items-center gap-3 min-w-0">
+        {showHandle && (
+          <GripVertical className="w-4 h-4 text-[#525252]/65 shrink-0" />
+        )}
+        <span className="font-mono text-xs font-semibold text-[#6366F1] w-5 shrink-0">
+          {String(positionIdx + 1).padStart(2, "0")}
+        </span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={p.image_url}
+          alt={p.title}
+          draggable={false}
+          className="w-16 h-12 rounded-lg object-cover shrink-0 border border-black/10"
+        />
+        <div className="space-y-0.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-medium text-[#131313] truncate">
+              {p.title}
+            </span>
+            {positionIdx === 0 && (
+              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-[#6366F1]/15 text-[#6366F1] font-semibold">
+                First
+              </span>
+            )}
+            <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-[#131313]/10 text-[#131313]">
+              {p.category}
+            </span>
+            {!p.published && (
+              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-amber-500/20 text-amber-900">
+                Hidden
+              </span>
+            )}
+          </div>
+          <p className="text-xs text-[#525252] truncate">
+            {p.status} · {p.summary}
+          </p>
+        </div>
+      </div>
+
+      <div
+        onPointerDown={(e) => e.stopPropagation()}
+        className="flex items-center gap-1.5 shrink-0"
+      >
+        <button
+          type="button"
+          disabled={positionIdx === 0}
+          onClick={() => moveProjectToFirst(p.id)}
+          title="Show First (#1)"
+          className="p-2 rounded-t-xl rounded-b-md bg-white/85 border border-[#131313]/15 hover:border-[#6366F1] disabled:opacity-35"
+        >
+          <ArrowUpToLine className="w-3.5 h-3.5" />
+        </button>
+        <a
+          href={`/projects/${p.slug}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Open live page"
+          className="p-2 rounded-t-xl rounded-b-md bg-white/85 border border-[#131313]/15 hover:border-[#6366F1]"
+        >
+          <ExternalLink className="w-3.5 h-3.5" />
+        </a>
+        <button
+          type="button"
+          onClick={() => toggleProjectFeatured(p)}
+          title={p.featured ? "Unfeature" : "Feature on Home"}
+          className={`p-2 rounded-t-xl rounded-b-md border transition-colors ${
+            p.featured
+              ? "bg-[#6366F1] border-[#6366F1] text-white"
+              : "bg-white/85 border-[#131313]/15 hover:border-[#6366F1]"
+          }`}
+        >
+          <Star className="w-3.5 h-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => startEditProject(p)}
+          title="Edit"
+          className="p-2 rounded-t-xl rounded-b-md bg-white/85 border border-[#131313]/15 hover:border-[#6366F1]"
+        >
+          <Pencil className="w-3.5 h-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => toggleProjectPublished(p)}
+          title={p.published ? "Hide" : "Show"}
+          className="p-2 rounded-t-xl rounded-b-md bg-white/85 border border-[#131313]/15 hover:border-[#6366F1]"
+        >
+          {p.published ? (
+            <Eye className="w-3.5 h-3.5" />
+          ) : (
+            <EyeOff className="w-3.5 h-3.5" />
+          )}
+        </button>
+        {confirmDeleteId === p.id ? (
+          <div className="inline-flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => deleteProject(p)}
+              className="rounded-t-xl rounded-b-md bg-red-600 text-white px-3 py-1 text-[10px] tracking-wider uppercase"
+            >
+              Confirm
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmDeleteId(null)}
+              className="rounded-t-xl rounded-b-md bg-white/80 border border-[#131313]/15 px-2.5 py-1 text-[10px] tracking-wider uppercase"
+            >
+              Cancel
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirmDeleteId(p.id)}
+            title="Delete"
+            className="p-2 rounded-t-xl rounded-b-md bg-white/85 border border-[#131313]/15 hover:border-red-500 text-red-700"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
+    </>
+  );
+
   return (
     <div className="w-full max-w-[1600px] mx-auto px-2 sm:px-6 space-y-8">
       {/* Header Bar */}
@@ -1738,9 +1904,18 @@ export function AdminPortalClient() {
           {/* Existing Projects List */}
           <div className="xl:col-span-7 bg-white/60 backdrop-blur-xl rounded-3xl p-7 sm:p-9 border border-white/60 shadow-lg space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-heading text-3xl text-[#131313]">
-                All Projects ({filteredProjects.length})
-              </h2>
+              <div>
+                <h2 className="font-heading text-3xl text-[#131313]">
+                  All Projects ({filteredProjects.length})
+                </h2>
+                {projects.length > 1 && (
+                  <p className="text-[11px] text-[#525252] mt-0.5">
+                    {projectFilterCat === "All" && !projectSearch.trim()
+                      ? "Press, hold & drag any project row to change its order live"
+                      : "Switch to All and clear search to drag-reorder, or click Show First (#1)"}
+                  </p>
+                )}
+              </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
@@ -1889,112 +2064,50 @@ export function AdminPortalClient() {
               <p className="text-sm text-[#525252] py-8 text-center">
                 No matching projects found.
               </p>
-            ) : (
-              <div className="divide-y divide-[#131313]/10">
-                {filteredProjects.map((p) => (
-                  <div
+            ) : projectFilterCat === "All" && !projectSearch.trim() ? (
+              <Reorder.Group
+                axis="y"
+                values={projects}
+                onReorder={(next) => {
+                  setProjects(next);
+                  projectsOrderRef.current = next;
+                }}
+                className="space-y-2.5"
+              >
+                {projects.map((p, idx) => (
+                  <Reorder.Item
                     key={p.id}
-                    className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    value={p}
+                    whileDrag={{
+                      scale: 1.018,
+                      boxShadow: "0 18px 38px rgba(19,19,19,0.14)",
+                      backgroundColor: "rgba(255,255,255,0.96)",
+                    }}
+                    onDragEnd={() => {
+                      void reorderProjects(
+                        projectsOrderRef.current,
+                        "Saved new project order."
+                      );
+                    }}
+                    className="rounded-2xl bg-white/70 border border-[#131313]/10 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-grab active:cursor-grabbing select-none hover:border-[#6366F1]/40 transition-colors"
                   >
-                    <div className="flex items-center gap-4 min-w-0">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={p.image_url}
-                        alt={p.title}
-                        className="w-16 h-12 rounded-lg object-cover shrink-0 border border-black/10"
-                      />
-                      <div className="space-y-0.5 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-medium text-[#131313] truncate">
-                            {p.title}
-                          </span>
-                          <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-[#131313]/10 text-[#131313]">
-                            {p.category}
-                          </span>
-                          {!p.published && (
-                            <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-t-xl rounded-b-md bg-amber-500/20 text-amber-900">
-                              Hidden
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-[#525252] truncate">
-                          {p.status} · {p.summary}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      <a
-                        href={`/projects/${p.slug}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title="Open live page"
-                        className="p-2 rounded-t-xl rounded-b-md bg-white/70 border border-[#131313]/15 hover:border-[#6366F1]"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => toggleProjectFeatured(p)}
-                        title={p.featured ? "Unfeature" : "Feature on Home"}
-                        className={`p-2 rounded-t-xl rounded-b-md border transition-colors ${
-                          p.featured
-                            ? "bg-[#6366F1] border-[#6366F1] text-white"
-                            : "bg-white/70 border-[#131313]/15 hover:border-[#6366F1]"
-                        }`}
-                      >
-                        <Star className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => startEditProject(p)}
-                        title="Edit"
-                        className="p-2 rounded-t-xl rounded-b-md bg-white/70 border border-[#131313]/15 hover:border-[#6366F1]"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => toggleProjectPublished(p)}
-                        title={p.published ? "Hide" : "Show"}
-                        className="p-2 rounded-t-xl rounded-b-md bg-white/70 border border-[#131313]/15 hover:border-[#6366F1]"
-                      >
-                        {p.published ? (
-                          <Eye className="w-3.5 h-3.5" />
-                        ) : (
-                          <EyeOff className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                      {confirmDeleteId === p.id ? (
-                        <div className="inline-flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => deleteProject(p)}
-                            className="rounded-t-xl rounded-b-md bg-red-600 text-white px-3 py-1 text-[10px] tracking-wider uppercase"
-                          >
-                            Confirm
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteId(null)}
-                            className="rounded-t-xl rounded-b-md bg-white/80 border border-[#131313]/15 px-2.5 py-1 text-[10px] tracking-wider uppercase"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(p.id)}
-                          title="Delete"
-                          className="p-2 rounded-t-xl rounded-b-md bg-white/70 border border-[#131313]/15 hover:border-red-500 text-red-700"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
+                    {renderProjectRowBody(p, idx, true)}
+                  </Reorder.Item>
                 ))}
+              </Reorder.Group>
+            ) : (
+              <div className="space-y-2.5">
+                {filteredProjects.map((p) => {
+                  const globalIdx = projects.findIndex((item) => item.id === p.id);
+                  return (
+                    <div
+                      key={p.id}
+                      className="rounded-2xl bg-white/70 border border-[#131313]/10 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      {renderProjectRowBody(p, globalIdx, false)}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
