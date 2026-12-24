@@ -251,6 +251,7 @@ create policy "Only admins can delete enquiries"
 -- 6. Storage bucket for project photos
 insert into storage.buckets (id, name, public)
 values ('project-photos', 'project-photos', true)
+
 on conflict (id) do nothing;
 
 drop policy if exists "Public can view project photos" on storage.objects;

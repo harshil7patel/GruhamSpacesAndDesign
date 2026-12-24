@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { ArrowRight } from "lucide-react";
 import { getLiveCustomSections, CustomSectionItem } from "@/lib/live-data";
+import { safeHref } from "@/lib/utils";
 import { FloatingGlassBox } from "@/components/FloatingGlassBox";
 import { Reveal } from "@/components/MotionPrimitives";
 
@@ -41,7 +42,7 @@ export async function CustomSectionsBlock({
                 {sec.cta_label && sec.cta_href && (
                   <div className="pt-2">
                     <Link
-                      href={sec.cta_href}
+                      href={safeHref(sec.cta_href)}
                       className="inline-flex items-center gap-2 rounded-t-xl rounded-b-md bg-[#131313]/85 backdrop-blur-xl border border-white/20 text-[#F5F5F5] px-6 py-3 text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#6366F1] transition-colors"
                     >
                       {sec.cta_label}
